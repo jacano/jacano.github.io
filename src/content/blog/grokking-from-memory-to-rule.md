@@ -31,7 +31,7 @@ There are 2,809 sums, because each first number from 0 to 52 can go with each se
 
 The whole network is one block. It reads the two numbers, lets them look at each other, and then answers.
 
-- Each number becomes a vector of 28 values. That vector is the _token_ for that number.
+- Each number is a _token_. One table turns a token into a vector of 28 values.
 - One _attention_ step. Each _token_ asks a question and offers an answer. The names for these are the query, the key and the value. The score of two tokens is the dot product of one query with the other key. A softmax turns the scores into weights, and each token collects a weighted mix of the two values.
 - A small _MLP_ follows: one hidden layer of the same width, a ReLU, and back to 28 values.
 - The two positions are added together, and one linear layer turns the result into 53 scores.
@@ -44,17 +44,17 @@ TorchSharp computes how much to change each number at every step, so the model i
 
 ## The jump
 
-![Accuracy against the training step. Training accuracy reaches 97% by step 1,000, holds near 98% while the unseen accuracy stays at 20%, then both rise: unseen accuracy reaches 60% at step 4,500, 95% at step 6,000 and 100% at step 7,000.](/blog/grokking-cliff.svg)
+![Accuracy against the training step. Training accuracy reaches 97% by step 1,000, holds near 98% while the unseen accuracy stays at 20%, and then the unseen line rises: 60% at step 4,500, 95% at step 6,000 and 100% at step 7,000.](/blog/grokking-cliff.svg)
 
 The blue line is the training sums, and the red line is the unseen ones. At step 1,000 the blue line is at 97% and the red line at 20%. The red line then stays at 20% for another 2,000 steps, while the blue line sits near 98% and touches 100% at step 4,000.
 
-The interesting part is what happens between step 4,000 and step 7,000. The network is not stuck. It already knows the answers to its own sums. During those steps it replaces what it memorized with a rule that also works for the sums it has not seen, and the red line climbs to meet the blue one.
+The interesting part is what happens between step 3,000 and step 7,000. The network is not stuck. It already knows the answers to its own sums. During those steps it replaces what it memorized with a rule that also works for the sums it has not seen, and the red line climbs to meet the blue one.
 
 ## What the loss shows
 
 Accuracy hides how sure the network is. The loss does not.
 
-![Cross-entropy loss on the answer, logarithmic scale, against the training step. The training loss falls below 0.3 by step 750, while the unseen loss rises to 11 at the same step and stays above 7 for 2,000 steps. After step 5,000 both fall, and the unseen loss ends at 0.07.](/blog/grokking-loss.svg)
+![Cross-entropy loss on the answer, logarithmic scale, against the training step. The training loss falls below 0.3 by step 750, while the unseen loss rises to 11 at the same step and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and it ends at 0.07, close to the training loss.](/blog/grokking-loss.svg)
 
 By step 750 the network pays 0.3 for each training sum, and 11 for each unseen sum. A loss of 11 on 53 answers means the network is not only wrong, it is confidently wrong: the right answer gets a chance of about one in sixty thousand. Memorizing the training sums made it worse on everything else.
 
@@ -74,7 +74,7 @@ The size of the numbers starts at 7.0, climbs to 18.1 in the first 750 steps whi
 
 ## Two ways to apply the same decay
 
-The same number can do different things, depending on where the optimizer applies it. Here the decay is part of the update that each step makes. The other common way is to shrink the numbers after the step, which is what the **AdamW** optimizer does. With AdamW this run never learns addition. It ends at 20.5% on the unseen sums, the same as the run with no decay at all, and the numbers end at a size of about 32 instead of 11.
+The same decay can do different things, depending on where the optimizer applies it. Here the decay is part of the update that each step makes. The other common way is to shrink the numbers after the step, which is what the **AdamW** optimizer does. With AdamW this run never learns addition. It ends at 20.5% on the unseen sums, about the same as the run with no decay at all, and the numbers end at a size of about 32 instead of 11.
 
 So weight decay means two different things, and one of them does nothing here.
 
@@ -82,13 +82,15 @@ So weight decay means two different things, and one of them does nothing here.
 
 With the decay at zero, the network memorizes the 562 sums and stops there. From step 1,000 to step 12,000, the accuracy on the unseen sums stays between 20.2% and 20.4%. The size of the numbers grows to 37, because nothing charges for them, and the unseen loss reaches 44.
 
+That level is the same one the main run holds before the jump, so a fifth of the unseen sums is what the table gives away for free. It never goes above that on its own.
+
 | run | unseen sums | size of the numbers |
 | --- | ---: | ---: |
 | with decay | 100% | 11.3 |
 | no decay | 20.2% | 37.0 |
 | AdamW | 20.5% | 31.9 |
 
-The three runs differ in one number and one command-line flag. The decay is what turns the table into the rule.
+The three runs differ in one number and one flag: how much decay, and where the optimizer applies it. The decay is what turns the table into the rule.
 
 ## Reproduce it
 
