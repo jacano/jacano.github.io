@@ -70,13 +70,15 @@ Nothing teaches the network to be unsure, so a sum it has never seen still gets 
 
 Both solutions fit the training sums equally well. **Adam**, the optimizer, is the rule that moves the numbers: at each step it nudges every number in the direction that makes the loss smaller, and it has no reason to shrink them. What decides here is **weight decay**, a second pull at every step: every number drifts a little towards zero, so none of them can grow for free. A table needs big numbers, one for each stored answer, while the rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
 
-![Size of the numbers and accuracy against the training step, each on its own axis. The size rises from 6.6 to 18.0 in the first 750 steps while the network memorizes, then falls to 11.3 as the rule appears. The accuracy on the unseen sums rises from 2% to 100%.](/blog/grokking-norm.svg)
+To follow this, one number has to stand for all 6,888 weights: square each one, add the squares, and take the square root. That number says how large the weights are together, and this article calls it the _size_ of the weights.
 
-The size of the numbers starts at 6.6, climbs to 18.0 in the first 750 steps while the network stores the table, and then falls to 11.3. Only the decay pulls them down, and it does so at every step, so the size falls while the unseen accuracy stays flat. It settles near 11 when the rule arrives.
+![Size of the weights and accuracy against the training step, each on its own axis. The size, the square root of the sum of the squares of the 6,888 weights, rises from 6.6 to 18.0 in the first 750 steps while the network memorizes, then falls to 11.3 as the rule appears. The accuracy on the unseen sums rises from 2% to 100%.](/blog/grokking-norm.svg)
+
+The size of the weights starts at 6.6, climbs to 18.0 in the first 750 steps while the network stores the table, and then falls to 11.3. Only the decay pulls it down, and it does so at every step, so the size falls while the unseen accuracy stays flat. It settles near 11 when the rule arrives.
 
 ## The control
 
-With the decay at zero, the network memorizes the training sums and stops there. From step 1,000 to step 12,000, the accuracy on the unseen sums stays between 20.0% and 20.1%, the size of the numbers grows to 38, and the unseen loss reaches 59.
+With the decay at zero, the network memorizes the training sums and stops there. From step 1,000 to step 12,000, the accuracy on the unseen sums stays between 20.0% and 20.1%, the size of the weights grows to 38, and the unseen loss reaches 59.
 
 That level is the same one the main run holds before the jump. The table reaches it and stops there. The two runs differ in one number: how much decay. That number decides between the table and the rule.
 
