@@ -52,13 +52,17 @@ The interesting part is what happens between step 3,000 and step 7,000. The netw
 
 ## What the loss shows
 
-Accuracy says how often the network is right. The loss says how much chance the network gives to the right answer, averaged over the sums: it is small when that chance is high, and it punishes a confident mistake hard.
+Accuracy counts the answers that come out right. The loss looks at the chance behind each answer, and it does not forgive a confident mistake.
 
-![Loss on the answer, logarithmic scale, against the training step. The training loss falls below 0.3 by step 750, while the unseen loss rises to 11 at the same step and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and it ends at 0.07, close to the training loss.](/blog/grokking-loss.svg)
+The network does not answer with a number. Its 53 scores become 53 chances that add up to 1, the same way the two attention weights did, and training pushes the chance of the right answer up. The loss charges for how much chance the right answer got: a chance of 90% costs 0.1, one in a thousand costs 7, and one in sixty thousand costs 11.
 
-By step 750 the training loss is 0.3 and the unseen loss is 11. A loss of 11 means the right answer gets about one in sixty thousand of the chance, so the network is not only wrong, it is confidently wrong. Memorizing the training sums made it worse on everything else.
+![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is one chance in 53 for the right answer. The training loss falls to 0.3 by step 750, while the unseen loss climbs to 11 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
 
-The unseen loss then falls with the accuracy, down to 0.07 at the end, which is about 93% for the right answer. Both curves finish together, which is what a rule looks like.
+At step 0 the two curves sit near 4, because the network is guessing and every answer gets one chance in 53. The blue line then falls to 0.3 as the network learns its 562 sums. The red line goes the other way: it climbs to 11, more than a thousand times less chance for the right answer than at the start.
+
+So memorizing did not leave the network undecided. On a sum it has never seen, it became wrong and sure of it.
+
+At step 3,000 the red line turns. It falls with the blue one, and both end below 0.08, which is more than 92% of the chance for the right answer, on the training sums and on the unseen ones. That is what a rule looks like.
 
 ## Why it happens
 
