@@ -38,8 +38,6 @@ The whole network is one block. It reads the two numbers, lets them look at each
 
 There is no table that says which position a number sits in, because the network does not need one. Addition does not care about the order, so the readout adds the two positions, and the answer cannot depend on which number arrived first.
 
-The 7,672 numbers break down like this: 1,484 in the table that turns a number into a vector, 3,136 in the _attention_ step, 1,568 in the two _MLP_ layers, and 1,484 in the readout.
-
 **TorchSharp**, the .NET version of PyTorch, computes how much to change each number at every step. That is why the network is one class and the training loop is a handful of lines.
 
 ## The jump
@@ -70,17 +68,11 @@ Two different solutions can explain the 562 training sums. The first is a lookup
 
 A table is also sure of itself. For a sum that is not in it, it still answers with confidence, which is why the unseen loss climbs before it falls.
 
-Both solutions fit the training sums equally well, and the training has no preference between them. **Adam**, the optimizer, is the rule that moves the numbers: at each step it nudges every number in the direction that makes the loss smaller, and it never asks how big the numbers are. What decides here is **weight decay**, a second pull inside the same step: every number drifts a little towards zero, so none of them can grow for free. A table needs big numbers, one for each stored answer, while the rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
+Both solutions fit the training sums equally well, and the training has no preference between them. **Adam**, the optimizer, is the rule that moves the numbers: at each step it nudges every number in the direction that makes the loss smaller, and it never asks how big the numbers are. What decides here is **weight decay**, a second pull at every step: every number drifts a little towards zero, so none of them can grow for free. A table needs big numbers, one for each stored answer, while the rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
 
 ![Size of the numbers and accuracy against the training step, each on its own axis. The size rises from 7.0 to 18.1 in the first 750 steps while the network memorizes, then falls to 11.3 as the rule appears. The accuracy on the unseen sums rises from 2% to 100%.](/blog/grokking-norm.svg)
 
 The size of the numbers starts at 7.0, climbs to 18.1 in the first 750 steps while the network stores the table, and then falls to 11.3. Only the decay pulls them down, and it does so at every step, so the size falls while the unseen accuracy waits. It settles near 11 when the rule is in place.
-
-## Two ways to apply the same decay
-
-The same decay can do different things, depending on where it goes. Here it is inside the step: Adam moves each number towards a smaller loss and, in the same motion, the decay pulls it a little towards zero. **AdamW** does the second part after the step, as a separate shrink. With AdamW this run never learns addition. It ends at 20.5% on the unseen sums, about the same as the run with no decay at all, and the numbers end at a size of about 32 instead of 11.
-
-So weight decay means two different things, and one of them does nothing here.
 
 ## The control
 
@@ -92,9 +84,8 @@ That level is the same one the main run holds before the jump, so a fifth of the
 | --- | ---: | ---: |
 | with decay | 100% | 11.3 |
 | no decay | 20.2% | 37.0 |
-| AdamW | 20.5% | 31.9 |
 
-The three runs differ in one number and one flag: how much decay, and where the optimizer applies it. The decay is what turns the table into the rule.
+The two runs differ in one number: how much decay. The decay is what turns the table into the rule.
 
 ## Reproduce it
 
