@@ -31,14 +31,14 @@ There are 2,809 sums, because each first number from 0 to 52 can go with each se
 
 The whole network is one block. It reads the two numbers, lets them look at each other, and then answers.
 
-- Each number is a _token_. One table turns a token into a vector of 28 values.
-- One _attention_ step. Each _token_ asks a question and offers an answer. The names for these are the query, the key and the value. The score of two tokens is the dot product of one query with the other key. A softmax turns the two scores into weights between 0 and 1 that add up to 1, so the bigger score gets the bigger share. Each token then collects a weighted mix of the two values.
-- A small _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative numbers into zero, and back to 28 values.
-- The two positions are added together, and one linear layer turns the result into 53 scores.
+- Each number is a _token_. One table turns a token into a vector, a list of 28 numbers.
+- One _attention_ step. Each _token_ asks a question and offers an answer. The names for these are the query, the key and the value. The score of two tokens is the dot product of one query with the other key: multiply the matching numbers and add them up. A softmax turns the two scores into weights between 0 and 1 that add up to 1, so the bigger score gets the bigger share. Each token then collects a weighted mix of the two values.
+- A small _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative numbers into zero, and back to 28 numbers.
+- The two positions are added together, and one last layer, the readout, turns the result into 53 scores.
 
 There is no table that says which slot a number sits in, because the model does not need one. Addition does not care about the order, so the readout adds the two positions, and the answer cannot depend on which number arrived first.
 
-The 7,672 numbers break down like this: 1,484 for the table of number vectors, 3,136 for the four _attention_ projections, 1,568 for the two _MLP_ layers, and 1,484 for the readout.
+The 7,672 numbers break down like this: 1,484 for the table of number vectors, 3,136 for the four tables in the _attention_ step, 1,568 for the two _MLP_ layers, and 1,484 for the readout.
 
 TorchSharp computes how much to change each number at every step, so the model is one class and the training loop is a handful of lines.
 
@@ -64,7 +64,7 @@ The unseen loss then falls with the accuracy, down to 0.07 at the end, which is 
 
 Two different solutions can explain the 562 training sums. The first is a table: store the answer to each of them. It is quick, and it says nothing about a sum that is not in the table. The second is addition modulo 53, which answers every sum.
 
-Both are possible, and the training has no preference between them. **Adam**, the usual optimizer, only pushes each answer to be a little less wrong at each step. What decides here is **weight decay**: at every step the training also pulls the numbers a little towards zero. A table needs big numbers, one for each stored answer, while the rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
+Both are possible, and the training has no preference between them. **Adam**, the optimizer, is the rule that moves the numbers: at each step it nudges every number in the direction that makes the loss smaller, and it never asks how big the numbers are. What decides here is **weight decay**, a second pull inside the same step: every number drifts a little towards zero, so none of them can grow for free. A table needs big numbers, one for each stored answer, while the rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
 
 This figure shows it:
 
@@ -74,7 +74,7 @@ The size of the numbers starts at 7.0, climbs to 18.1 in the first 750 steps whi
 
 ## Two ways to apply the same decay
 
-The same decay can do different things, depending on where the optimizer applies it. Here the decay is part of the update that each step makes. The other common way is to shrink the numbers after the step, which is what the **AdamW** optimizer does. With AdamW this run never learns addition. It ends at 20.5% on the unseen sums, about the same as the run with no decay at all, and the numbers end at a size of about 32 instead of 11.
+The same decay can do different things, depending on where it goes. Here it is inside the step: Adam moves each number towards a smaller loss and, in the same motion, the decay pulls it a little towards zero. **AdamW** does the second part after the step, as a separate shrink. With AdamW this run never learns addition. It ends at 20.5% on the unseen sums, about the same as the run with no decay at all, and the numbers end at a size of about 32 instead of 11.
 
 So weight decay means two different things, and one of them does nothing here.
 
