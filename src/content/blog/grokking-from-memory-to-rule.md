@@ -92,17 +92,16 @@ make run
 
 The run writes a CSV with one row every 250 steps and the figures of this article. The last 2,000 of its 12,000 steps make the changes smaller and smaller, down to zero, so the numbers stop moving and the run ends on the solution it found.
 
-After training, `make save` writes the network to disk and `make infer` asks for a sum:
-
-```bash
-make infer PAIR=12+35
-```
+At the end it answers four sums it never saw:
 
 ```
 inference 12+35 = 47  [ok]  top: 47 (97%), 6 (1%), 40 (0%)
+inference 7+44 = 51  [ok]  top: 51 (93%), 5 (1%), 39 (1%)
+inference 50+50 = 47  [ok]  top: 47 (97%), 13 (1%), 6 (1%)
+inference 0+13 = 13  [ok]  top: 13 (95%), 20 (2%), 32 (1%)
 ```
 
-`make explain` draws the same answer as 53 chances:
+It also draws the same answer as 53 chances:
 
 ![The chance the network gives to each of the 53 possible answers for 12 + 35: answer 47 takes 97%, and every other answer stays close to 0%, so the network solves one of the unseen sums.](/blog/grokking-probabilities.svg)
 
