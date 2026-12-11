@@ -7,7 +7,7 @@ excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 
 A small neural network learns to add numbers modulo 53. Inside it there are 7,672 numbers, which are its weights, and training only changes those.
 
-After 1,000 steps it answers 97% of the sums it trained on, and 20% of the unseen sums. Guessing would give 1.9%, because there are 53 possible answers. So the network has memorized its own sums, and little else.
+After 1,000 steps it answers 97% of the sums it trained on, and 20% of the unseen sums. Guessing would give 1/53, which is 1.9%. So the network has memorized its own sums, and little else.
 
 Then the rest arrives. From step 3,000 to step 7,000 the accuracy on the unseen sums goes to 100%: every one of them gets the right answer. A dip at step 9,000 takes it back to 92%, and step 10,000 returns it to 100%.
 
@@ -54,9 +54,9 @@ Accuracy counts the right answers. The loss looks at the chance behind each answ
 
 The network does not answer with one number. Its 53 scores become 53 chances, the same way the attention scores became weights, and training pushes the chance of the right answer up. The loss charges for how much chance the right answer got: a chance of 90% costs 0.1, one in a thousand costs 7, and one in sixty thousand costs 11.
 
-![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is one chance in 53 for the right answer. The training loss falls to 0.3 by step 750, while the unseen loss climbs to 11 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
+![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is 1/53 of the chance for the right answer. The training loss falls to 0.3 by step 750, while the unseen loss climbs to 11 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
 
-At step 0 the two curves sit near 4, because the network is guessing and every answer gets one chance in 53. The blue line then falls to 0.3 as the network learns the training sums. The red line goes the other way: it climbs to 11, more than a thousand times less chance for the right answer than at the start.
+At step 0 the two curves sit near 4, because the network is guessing and every answer gets 1/53 of the chance. The blue line then falls to 0.3 as the network learns the training sums. The red line goes the other way: it climbs to 11, more than a thousand times less chance for the right answer than at the start.
 
 Memorizing did not leave the network undecided: it gets four out of five unseen sums wrong, and on those it is sure of the wrong answer.
 
