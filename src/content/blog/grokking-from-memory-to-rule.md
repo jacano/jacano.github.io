@@ -38,7 +38,7 @@ The whole network is one block. It reads the two numbers, lets them look at each
 
 There is no table that says which position a number sits in, because the network does not need one. Addition does not care about the order, so the readout adds the two positions, and the answer cannot depend on which number arrived first.
 
-**TorchSharp**, the .NET version of PyTorch, computes how much to change each number at every step. That is why the network is one class and the training loop is a handful of lines.
+TorchSharp, the .NET version of PyTorch, computes how much to change each number at every step. That is why the network is one class and the training loop is a handful of lines.
 
 ## The jump
 
@@ -52,13 +52,13 @@ The network is not stuck, though. From step 3,000 it starts to trade what it mem
 
 Accuracy counts the answers that come out right. The loss looks at the chance behind each answer, and it does not forgive a confident mistake.
 
-The network does not answer with one number. Its 53 scores become 53 chances, the same way the two attention weights did, and training pushes the chance of the right answer up. The loss charges for how much chance the right answer got: a chance of 90% costs 0.1, one in a thousand costs 7, and one in sixty thousand costs 11.
+The network does not answer with one number. Its 53 scores become 53 chances, the same way the attention scores became weights, and training pushes the chance of the right answer up. The loss charges for how much chance the right answer got: a chance of 90% costs 0.1, one in a thousand costs 7, and one in sixty thousand costs 11.
 
 ![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is one chance in 53 for the right answer. The training loss falls to 0.3 by step 750, while the unseen loss climbs to 11 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
 
 At step 0 the two curves sit near 4, because the network is guessing and every answer gets one chance in 53. The blue line then falls to 0.3 as the network learns the training sums. The red line goes the other way: it climbs to 11, more than a thousand times less chance for the right answer than at the start.
 
-Memorizing did not leave the network undecided: it gets four unseen sums in five wrong, and on those it is sure of the wrong answer.
+Memorizing did not leave the network undecided: it gets four out of five unseen sums wrong, and on those it is sure of the wrong answer.
 
 At step 3,000 the red line turns. It falls with the blue one, and both end below 0.08, which is more than 92% of the chance for the right answer, on the training sums and on the unseen ones. That is what a rule looks like.
 
@@ -68,7 +68,7 @@ Two different solutions can explain the 562 training sums. The first is a lookup
 
 A lookup table has no way to be unsure: a sum that is not in it still gets a full answer, which is why the unseen loss climbs before it falls.
 
-Both solutions fit the training sums equally well, and the training has no preference between them. **Adam**, the optimizer, is the rule that moves the numbers: at each step it nudges every number in the direction that makes the loss smaller, and it never asks how big the numbers are. What decides here is **weight decay**, a second pull at every step: every number drifts a little towards zero, so none of them can grow for free. A table needs big numbers, one for each stored answer, while the rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
+Both solutions fit the training sums equally well. **Adam**, the optimizer, is the rule that moves the numbers: at each step it nudges every number in the direction that makes the loss smaller, and it never asks how big the numbers are. What decides here is **weight decay**, a second pull at every step: every number drifts a little towards zero, so none of them can grow for free. A table needs big numbers, one for each stored answer, while the rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
 
 ![Size of the numbers and accuracy against the training step, each on its own axis. The size rises from 7.0 to 18.1 in the first 750 steps while the network memorizes, then falls to 11.3 as the rule appears. The accuracy on the unseen sums rises from 2% to 100%.](/blog/grokking-norm.svg)
 
@@ -101,6 +101,8 @@ make infer PAIR=12+35
 ```
 inference 12+35 = 47  [ok]  top: 47 (98%), 21 (1%), 20 (0%)
 ```
+
+`make explain` draws the same answer as 53 chances:
 
 ![The chance the network gives to each of the 53 possible answers for 12 + 35: answer 47 takes 98%, and every other answer stays close to 0%, so the network solves one of the unseen sums.](/blog/grokking-probabilities.svg)
 
