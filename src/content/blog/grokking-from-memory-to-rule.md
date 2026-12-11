@@ -5,7 +5,7 @@ tag: 'Machine Learning'
 excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 ---
 
-A small neural network learns to add numbers below 53. Inside it there are 7,672 numbers, and training only changes those.
+A small neural network learns to add numbers modulo 53. Inside it there are 7,672 numbers, and training only changes those.
 
 After 1,000 steps it answers 97% of the sums it trained on, and 20% of the sums it has never seen. Guessing would give 1.9%, because there are 53 possible answers. So the network has its own sums by heart, and little else.
 
@@ -15,12 +15,12 @@ That late jump is **grokking**. The name comes from [Grokking: Generalization Be
 
 ## The task
 
-The answer is always a number from 0 to 52. When a sum reaches 53 or more, subtract 53:
+Add the two numbers, then divide by 53 and keep the remainder. That is addition modulo 53, and the answer is always a number from 0 to 52:
 
 ```
-12 + 35 = 47           already below 53
-40 + 30 = 70   →  17
-50 + 50 = 100  →  47
+12 + 35 = 47          below 53, so it stays
+40 + 30 = 70          70 - 53 = 17
+50 + 50 = 100         100 - 53 = 47
 ```
 
 The network reads two symbols, one for each number. It gives a score to each of the 53 answers, and the highest score is the answer.
@@ -62,9 +62,9 @@ The unseen loss then falls with the accuracy, down to 0.07 at the end. Both curv
 
 ## Why it happens
 
-Two different solutions can explain the 562 training sums. The first is a table: store the answer to each of them. It is quick, and it says nothing about a sum that is not in the table. The second is addition itself, which answers every sum.
+Two different solutions can explain the 562 training sums. The first is a table: store the answer to each of them. It is quick, and it says nothing about a sum that is not in the table. The second is addition modulo 53, which answers every sum.
 
-Both are possible, and the training has no preference between them. **Adam**, the usual optimizer, only pushes each answer to be a little less wrong at each step. What decides here is **weight decay**: at every step the training also pulls the numbers a little towards zero. A table needs big numbers, one for each stored answer, while addition needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
+Both are possible, and the training has no preference between them. **Adam**, the usual optimizer, only pushes each answer to be a little less wrong at each step. What decides here is **weight decay**: at every step the training also pulls the numbers a little towards zero. A table needs big numbers, one for each stored answer, while the rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
 
 This figure shows it:
 
