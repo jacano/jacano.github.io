@@ -23,7 +23,7 @@ Add the two numbers, then divide by 53 and keep the remainder. That is addition 
 50 + 50 = 100         100 - 53 = 47
 ```
 
-The network reads the two numbers and gives a score to each of the 53 answers. The highest score is the answer.
+The network reads the two numbers and gives a score to each of the 53 answers. The highest score is the answer it gives.
 
 There are 2,809 sums: 53 first numbers, each with 53 second numbers. I train on 562 of them. The other 2,247 are the unseen sums, and the network never sees them. A network can always repeat a sum it has seen, so the unseen sums are the only proof that it learned addition.
 
@@ -31,20 +31,20 @@ There are 2,809 sums: 53 first numbers, each with 53 second numbers. I train on 
 
 The whole network is one block. It reads the two numbers, lets them look at each other, and then answers.
 
-- Each number is a _token_. One table turns a token into a vector, a list of 28 numbers.
-- One _attention_ step. Each _token_ asks a question. The score of two tokens is the dot product of their two questions: multiply the matching numbers and add them up. A softmax turns the two scores into weights between 0 and 1 that add up to 1, so the bigger score gets the bigger share. Each token then collects a weighted mix of the two vectors.
-- A small _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative numbers into zero, and back to 28 numbers.
-- The two positions are added together, and one last layer, the readout, turns the result into 53 scores.
+- Each number is a _token_. One table, with a row for each of the 53 numbers, turns a token into a vector, a list of 28 numbers.
+- One _attention_ step. Each _token_ asks a question. The score of two tokens is the dot product of their two questions: multiply the matching numbers and add them up. A softmax turns the two scores into two shares between 0 and 1 that add up to 1, so the bigger score gets the bigger share. Each token then collects a weighted mix of the two vectors.
+- A small _MLP_ follows: a hidden layer of the same width as the vector, a ReLU that turns its negative entries into zero, and back to 28 numbers.
+- The two vectors, one per position, are added together, and one last layer, the readout, turns the sum into 53 scores.
 
-There is no table that says which position a number sits in, because the network does not need one. Addition does not care about the order, so the readout adds the two positions, and the answer cannot depend on which number arrived first.
+There is no table that says which position a number sits in, because the network does not need one. Addition does not care about the order, so the readout adds the two vectors, and the answer cannot depend on which number arrived first.
 
-TorchSharp, the .NET version of PyTorch, computes how much to change each number at every step. That is why the network is one class and the training loop is a few lines.
+TorchSharp, the .NET version of PyTorch, computes how much to change each weight at every step. That is why the network is one class and the training loop is a few lines.
 
 ## The jump
 
 ![Accuracy against the training step. Training accuracy reaches 96% by step 1,000 and holds near 98%, while the accuracy on the unseen sums stays at 20%. The unseen sums then rise to 47% at step 5,000 and 88% at step 6,000, fall back to 75% at step 8,250, and reach 100% at step 12,000.](/blog/grokking-cliff.svg)
 
-The blue line is the training sums, and the red line is the unseen sums. Between step 1,000 and step 3,000 the red line does not move, while the blue line holds near 98%.
+The blue line is the training sums, and the red line is the unseen sums. Between step 1,000 and step 3,000 the red line hardly moves, while the blue line holds near 98%.
 
 The network is not stuck, though. From step 4,000 it starts to trade what it memorized for a rule that also works on the unseen sums. The blue line is at 100% by step 5,500, and the red line climbs to meet it. The climb is not straight: at step 8,250 the red line falls back to 75%, and it reaches 100% at step 12,000.
 
@@ -52,7 +52,7 @@ The network is not stuck, though. From step 4,000 it starts to trade what it mem
 
 Accuracy counts the right answers. The loss looks at the chance behind each answer, and it does not forgive a confident mistake.
 
-The network does not answer with one number. Its 53 scores become 53 chances, the same way the attention scores became weights, and training pushes the chance of the right answer up. The loss charges for how much chance the right answer got: a chance of 90% costs 0.1, one in a thousand costs 7, and one in sixty thousand costs 11.
+The network does not answer with one number. Its 53 scores become 53 chances, the same way the attention scores became shares, and training pushes the chance of the right answer up. The loss charges for how much chance the right answer got: a chance of 90% costs 0.1, one in a thousand costs 7, and one in sixty thousand costs 11.
 
 ![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is 1/53 of the chance for the right answer. The training loss falls to 0.4 by step 750, while the unseen loss climbs to 12 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
 
@@ -64,23 +64,23 @@ From step 4,000 the red line turns. It falls with the blue one, and both end bel
 
 ## Why it happens
 
-Two different solutions can explain the 562 training sums. The first is a lookup table: store the answer to each of them. It is quick, and it says nothing about a sum that is not in the table. The second is addition modulo 53, which answers every sum.
+Two different solutions can explain the 562 training sums. The first is a lookup table: store one answer for each of the 562. It is quick, and it says nothing about a sum that is not in the table. The second is addition modulo 53, which answers every sum.
 
 Nothing teaches the network to be unsure, so a sum it has never seen still gets a confident answer. That is why the unseen loss climbs before it falls.
 
-Both solutions fit the training sums equally well. **Adam**, the optimizer, is the rule that moves the numbers: at each step it nudges every number in the direction that makes the loss smaller, and it has no reason to shrink them. What decides here is **weight decay**, a second pull at every step: every number drifts a little towards zero, so none of them can grow for free. A table needs big numbers, one for each stored answer, while the rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
+Both solutions fit the training sums equally well. **Adam**, the optimizer, is the rule that moves the weights: at each step it nudges each of the 6,888 weights in the direction that makes the loss smaller, and it has no reason to shrink them. What decides here is **weight decay**, a second pull at every step: each weight drifts a little towards zero, so none of them can grow for free. A table needs big weights, because each stored answer has to come out above the other 52 for that sum; the rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
 
 To follow this, one number has to stand for all 6,888 weights: square each one, add the squares, and take the square root. That number says how large the weights are together, and this article calls it the _size_ of the weights.
 
 ![Size of the weights and accuracy against the training step, each on its own axis. The size, the square root of the sum of the squares of the 6,888 weights, rises from 6.6 to 18.0 in the first 750 steps while the network memorizes, then falls to 11.3 as the rule appears. The accuracy on the unseen sums rises from 2% to 100%.](/blog/grokking-norm.svg)
 
-The size of the weights starts at 6.6, climbs to 18.0 in the first 750 steps while the network stores the table, and then falls to 11.3. Only the decay pulls it down, and it does so at every step, so the size falls while the unseen accuracy stays flat. It settles near 11 when the rule arrives.
+The size of the weights starts at 6.6, climbs to 18.0 in the first 750 steps while the network stores the table, and then falls to 11.3. Only the decay pulls the weights down, and it does so at every step, so their size falls while the unseen accuracy stays flat. It settles near 11 when the rule arrives.
 
 ## The control
 
 With the decay at zero, the network memorizes the training sums and stops there. From step 1,000 to step 12,000, the accuracy on the unseen sums stays between 20.0% and 20.1%, the size of the weights grows to 38, and the unseen loss reaches 59.
 
-That level is the same one the main run holds before the jump. The table reaches it and stops there. The two runs differ in one number: how much decay. That number decides between the table and the rule.
+That level is the same one the main run holds before the jump. The table reaches it and stops there. The two runs differ in one setting: how much decay. That number decides between the table and the rule.
 
 ## Reproduce it
 
@@ -92,7 +92,7 @@ cd grokking-torchsharp
 make run
 ```
 
-The run writes a CSV with one row every 250 steps and the figures of this article. The last 2,000 of its 12,000 steps make the changes smaller and smaller, down to zero, so the numbers stop moving and the run ends on the solution it found.
+The run writes a CSV with one row every 250 steps and the figures of this article. The last 2,000 of its 12,000 steps make each change to the weights smaller and smaller, down to zero, so the weights stop moving and the run ends on the solution it found.
 
 At the end it answers four sums it never saw:
 
