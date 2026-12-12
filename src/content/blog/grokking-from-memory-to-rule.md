@@ -5,7 +5,7 @@ tag: 'Machine Learning'
 excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 ---
 
-A small neural network learns to add numbers modulo 53. Inside it there are 6,888 numbers, which are its weights, and training only changes those.
+A small neural network learns to add numbers modulo 53. Inside it there are 6,888 weights, and training only changes those.
 
 After 1,000 steps it answers 96% of the sums it trained on, and 19% of the unseen sums. Guessing would give 1/53, which is 1.9%. So the network has memorized its own sums, and little else.
 
@@ -31,10 +31,12 @@ There are 2,809 sums: 53 first numbers, each with 53 second numbers. I train on 
 
 The whole network is one block. It reads the two numbers, lets them look at each other, and then answers.
 
-- Each number is a _token_. One table, with a row for each of the 53 numbers, turns a token into a vector, a list of 28 numbers.
-- One _attention_ step. Each _token_ asks a question. The score of two tokens is the dot product of their two questions: multiply the matching numbers and add them up. A softmax turns the two scores into two shares between 0 and 1 that add up to 1, so the bigger score gets the bigger share. Each token then collects a weighted mix of the two vectors.
-- A small _MLP_ follows: a hidden layer of the same width as the vector, a ReLU that turns its negative entries into zero, and back to 28 numbers.
+- Each number is a _token_. One table, with a row for each of the 53 numbers, turns a token into a vector, a list of 28 entries.
+- One _attention_ step. Each _token_ asks a question. The score of two tokens is the dot product of their two questions: multiply the matching entries and add them up. A softmax turns the two scores into two shares between 0 and 1 that add up to 1, so the bigger score gets the bigger share. Each token then collects a weighted mix of the two vectors.
+- A small _MLP_ follows: a hidden layer of the same width as the vector, a ReLU that turns its negative entries into zero, and back to a vector of 28 entries.
 - The two vectors, one per position, are added together, and one last layer, the readout, turns the sum into 53 scores.
+
+Two details of the code are not in that list: each step adds its result back to the vector it started from, and each step first rescales the vector so that its entries stay in a workable range. Both are housekeeping, and neither has weights of its own.
 
 There is no table that says which position a number sits in, because the network does not need one. Addition does not care about the order, so the readout adds the two vectors, and the answer cannot depend on which number arrived first.
 
@@ -64,7 +66,7 @@ From step 4,000 the red line turns. It falls with the blue one, and both end bel
 
 ## Why it happens
 
-Two different solutions can explain the 562 training sums. The first is a lookup table: store one answer for each of the 562. It is quick, and it says nothing about a sum that is not in the table. The second is addition modulo 53, which answers every sum.
+Two different solutions can explain the 562 training sums. The first is a lookup table: store one answer for each of the 562. It is fast to learn, and it says nothing about a sum that is not in the table. The second is addition modulo 53, which answers every sum.
 
 Nothing teaches the network to be unsure, so a sum it has never seen still gets a confident answer. That is why the unseen loss climbs before it falls.
 
@@ -111,6 +113,6 @@ It also draws the same answer as 53 chances:
 
 ## What I take from this
 
-Accuracy on the training sums says little on its own. In this run the network answers 99% of its training sums by step 4,000, and three of every four unseen sums are still wrong. Before that it does worse: memorizing makes it sure of the wrong answer. What the rule needs is very little: 28 numbers per position, 6,888 in total.
+Accuracy on the training sums says little on its own. In this run the network answers 99% of its training sums by step 4,000, and three of every four unseen sums are still wrong. Before that it does worse: memorizing makes it sure of the wrong answer. What the rule needs is very little: a vector of 28 entries at each position, and 6,888 weights in total.
 
 I am not a machine learning researcher. This was a small experiment, which I could reproduce from start to end, understand and enjoy watching. The code, the data and the logs are in [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp), so anyone who wants to see it happen can run it and watch the jump.
