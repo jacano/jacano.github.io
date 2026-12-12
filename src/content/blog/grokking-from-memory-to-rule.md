@@ -82,7 +82,7 @@ The size of the weights starts at 6.6, climbs to 18.0 in the first 750 steps whi
 
 With the decay at zero, the network memorizes the training sums and stops there. From step 1,000 to step 12,000, the accuracy on the unseen sums stays between 20.0% and 20.1%, the size of the weights grows to 38, and the unseen loss reaches 59.
 
-That level is the same one the main run holds before the jump. The table reaches it and stops there. The two runs differ in one setting: how much decay. That number decides between the table and the rule.
+That level is the same one the main run holds before the jump. The table reaches it and stops there. The two runs differ in one setting: how much decay. That setting decides between the table and the rule.
 
 ## Reproduce it
 
