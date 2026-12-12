@@ -25,7 +25,7 @@ Add the two numbers, then divide by 53 and keep the remainder. That is addition 
 
 The network reads the two numbers and gives a score to each of the 53 answers. The highest score is the answer it gives.
 
-There are 2,809 sums: 53 first numbers, each with 53 second numbers. I train on 562 of them. The other 2,247 are the unseen sums, and the network never sees them. A network can always repeat a sum it has seen, so the unseen sums are the only proof that it learned addition.
+Every pair of numbers from 0 to 52 gives one sum, so there are 53 × 53 = 2,809 sums. The program builds all of them when it starts; there is no data file. I train on 562 of them. The other 2,247 are the unseen sums, and the network never sees them. A network can always repeat a sum it has seen, so the unseen sums are the only proof that it learned addition.
 
 ## The model
 
