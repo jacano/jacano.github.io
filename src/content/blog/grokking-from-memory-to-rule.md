@@ -11,7 +11,7 @@ After 1,000 steps it answers 96% of the sums it trained on, and 19% of the unsee
 
 Then the rest arrives. From step 4,000 to step 6,000 the accuracy on the unseen sums goes from 25% to 88%, and at step 12,000 every one of them gets the right answer.
 
-That late jump is **grokking**. The name comes from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022), which saw it in small networks trained on small algorithmic tasks. The network here is one _transformer_ block, the kind that an _LLM_ stacks dozens of times. The experiment is two C# files and takes about 15 seconds.
+That late jump is **grokking**. The name comes from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022), which saw it in small networks trained on small algorithmic tasks. The network here is one _transformer_ block, the kind that an _LLM_ stacks dozens of times. The experiment is two C# files, and the run, 12,000 training steps, takes about 15 seconds.
 
 ## The task
 
