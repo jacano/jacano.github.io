@@ -56,7 +56,9 @@ The network is not stuck, though. From step 4,000 it starts to trade what it mem
 
 Accuracy counts the right answers. The loss looks at the chance behind each answer, and it does not forgive a confident mistake.
 
-The network does not answer with one number. Its 53 scores become 53 chances, the same way the attention scores became shares, and training pushes the chance of the right answer up. The loss charges for how much chance the right answer got: a chance of 90% costs 0.1, one in a thousand costs 7, and one in sixty thousand costs 11.
+The network does not answer with one number. Its 53 scores become 53 chances, the same way the attention scores became shares, and training pushes the chance of the right answer up.
+
+The loss is a price, and it rises as the chance of the right answer falls: a chance of 90% costs 0.1, one in a thousand costs 7, one in sixty thousand costs 11. Each time the chance falls by a factor of ten, the price rises by about 2.3, which is why the next figure puts the loss on a logarithmic scale.
 
 ![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is 1/53 of the chance for the right answer. The training loss falls to 0.4 by step 750, while the unseen loss climbs to 12 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
 
