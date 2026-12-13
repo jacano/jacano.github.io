@@ -25,7 +25,9 @@ Add the two numbers, then divide by 53 and keep the remainder. That is addition 
 
 The network reads the two numbers and gives a score to each of the 53 answers. The highest score is the answer it gives.
 
-Every pair of numbers from 0 to 52 gives one sum, so there are 53 × 53 = 2,809 sums. The program builds all of them when it starts; there is no data file. I train on 562 of them. The other 2,247 are the unseen sums, and the network never sees them. A network can always repeat a sum it has seen, so the unseen sums are the only proof that it learned addition.
+Every pair of numbers from 0 to 52 gives one sum, so there are 53 × 53 = 2,809 sums. The program builds all of them when it starts; there is no data file. I train on 562 of them, picked at random. The other 2,247 are the unseen sums, and the network never sees them.
+
+A network can always repeat a sum it has seen, so the unseen sums are the only proof that it learned addition. Each of the 12,000 steps reads 128 of the 562, drawn again at random, and moves every weight a little.
 
 ## The model
 
@@ -46,7 +48,7 @@ TorchSharp, the .NET version of PyTorch, computes how much to change each weight
 
 ![Accuracy against the training step. Training accuracy reaches 96% by step 1,000 and holds near 98%, while the accuracy on the unseen sums stays at 20%. The unseen sums then rise to 47% at step 5,000 and 88% at step 6,000, fall back to 75% at step 8,250, and reach 100% at step 12,000.](/blog/grokking-cliff.svg)
 
-The blue line is the training sums, and the red line is the unseen sums. Between step 1,000 and step 3,000 the red line hardly moves, while the blue line holds near 98%.
+The blue line is the accuracy on the training sums, and the red line is the accuracy on the unseen sums. Between step 1,000 and step 3,000 the red line hardly moves, while the blue line holds near 98%.
 
 The network is not stuck, though. From step 4,000 it starts to trade what it memorized for a rule that also works on the unseen sums. The blue line is at 100% by step 5,500, and the red line climbs to meet it. The climb is not straight: at step 8,250 the red line falls back to 75%, and it reaches 100% at step 12,000.
 
@@ -80,7 +82,7 @@ The size of the weights starts at 6.6, climbs to 18.0 in the first 750 steps whi
 
 ## The control
 
-With the decay at zero, the network memorizes the training sums and stops there. From step 1,000 to step 12,000, the accuracy on the unseen sums stays between 20.0% and 20.1%, the size of the weights grows to 38, and the unseen loss reaches 59.
+The same program has a flag for this: `--wd 0`. With the decay at zero, the network memorizes the training sums and stops there. From step 1,000 to step 12,000, the accuracy on the unseen sums stays between 20.0% and 20.1%, the size of the weights grows to 38, and the unseen loss reaches 59.
 
 That level is the same one the main run holds before the jump. The table reaches it and stops there. The two runs differ in one setting: how much decay. That setting decides between the table and the rule.
 
@@ -115,4 +117,4 @@ It also draws the same answer as 53 chances:
 
 Accuracy on the training sums says little on its own. In this run the network answers 99% of its training sums by step 4,000, and three of every four unseen sums are still wrong. Before that it does worse: memorizing makes it sure of the wrong answer. What the rule needs is very little: a vector of 28 entries at each position, and 6,888 weights in total.
 
-I am not a machine learning researcher. This was a small experiment, which I could reproduce from start to end, understand and enjoy watching. The code, the data and the logs are in [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp), so anyone who wants to see it happen can run it and watch the jump.
+I am not a machine learning researcher. This was a small experiment, which I could reproduce from start to end, understand and enjoy watching. The code and the log of the run are in [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp), so anyone who wants to see it happen can run it and watch the jump.
