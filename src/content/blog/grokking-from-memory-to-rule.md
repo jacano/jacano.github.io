@@ -40,7 +40,7 @@ The whole network is one block. It reads the two numbers, lets them look at each
 
 Two details of the code are not in that list: each step adds its result back to the vector it started from, and each step first rescales the vector so that its entries stay in a workable range. Both are housekeeping, and neither has weights of its own.
 
-There is no table that says which position a number sits in, because the network does not need one. Addition does not care about the order, so the readout adds the two vectors, and the answer cannot depend on which number arrived first.
+Nothing tells the network which position a number sits in: no second table, no index added to the vector. Addition does not care about the order, and the readout adds the two vectors, so the answer is the same whichever number arrived first. The model cannot tell the two operands apart, and it does not have to.
 
 TorchSharp, the .NET version of PyTorch, computes how much to change each weight at every step. That is why the network is one class and the training loop is a few lines.
 
