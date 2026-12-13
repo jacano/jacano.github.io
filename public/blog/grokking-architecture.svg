@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif">
+  <style>
+    .flow { stroke-dasharray: 10 14; animation: run 2.4s linear infinite; }
+    @keyframes run { to { stroke-dashoffset: -24; } }
+    @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+  </style>
+
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="headBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#93c5fd"/>
+    </marker>
+    <marker id="headFlow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="380" fill="#ffffff"/>
+  <text x="24" y="34" font-size="19" font-weight="600" fill="#0f172a">One block, and the path of one vector through it</text>
+  <text x="24" y="56" font-size="13" fill="#64748b">Both tokens carry a vector of 28 entries and take the same path, side by side.</text>
+
+  <!-- the two additions, drawn first so the boxes sit on top -->
+  <path d="M288,170 L288,104 L622,104 L622,150" fill="none" stroke="#93c5fd" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#headBlue)"/>
+  <path d="M636,170 L636,84 L918,84 L918,150" fill="none" stroke="#93c5fd" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#headBlue)"/>
+  <text x="455" y="98" font-size="12" fill="#3b82f6" text-anchor="middle">add the vector it started from</text>
+  <text x="777" y="78" font-size="12" fill="#3b82f6" text-anchor="middle">and again</text>
+
+  <!-- the main chain -->
+  <line x1="112" y1="170" x2="140" y2="170" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#head)"/>
+  <line x1="268" y1="170" x2="296" y2="170" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#head)"/>
+  <line x1="388" y1="170" x2="416" y2="170" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#head)"/>
+  <line x1="596" y1="170" x2="607" y2="170" stroke="#94a3b8" stroke-width="1.8"/>
+  <line x1="637" y1="170" x2="644" y2="170" stroke="#94a3b8" stroke-width="1.8"/>
+  <line x1="736" y1="170" x2="764" y2="170" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#head)"/>
+  <line x1="892" y1="170" x2="903" y2="170" stroke="#94a3b8" stroke-width="1.8"/>
+  <line x1="933" y1="170" x2="940" y2="170" stroke="#94a3b8" stroke-width="1.8"/>
+  <line x1="1028" y1="170" x2="1056" y2="170" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#head)"/>
+
+  <g>
+    <rect x="24" y="136" width="88" height="68" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="68" y="166" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">12 and 35</text>
+    <text x="68" y="188" font-size="12" fill="#64748b" text-anchor="middle">two tokens</text>
+  </g>
+  <g>
+    <rect x="140" y="136" width="128" height="68" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="204" y="166" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">embedding</text>
+    <text x="204" y="188" font-size="12" fill="#64748b" text-anchor="middle">a table, 53 × 28</text>
+  </g>
+  <g>
+    <rect x="296" y="136" width="92" height="68" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="342" y="166" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">rescale</text>
+    <text x="342" y="188" font-size="12" fill="#64748b" text-anchor="middle">no weights</text>
+  </g>
+  <g>
+    <rect x="416" y="136" width="180" height="68" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="506" y="162" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">attention</text>
+    <text x="506" y="182" font-size="12" fill="#64748b" text-anchor="middle">question · question,</text>
+    <text x="506" y="197" font-size="12" fill="#64748b" text-anchor="middle">softmax, weighted mix</text>
+  </g>
+  <g>
+    <circle cx="622" cy="170" r="15" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="622" y="176" font-size="16" fill="#2563eb" text-anchor="middle">+</text>
+  </g>
+  <g>
+    <rect x="644" y="136" width="92" height="68" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="690" y="166" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">rescale</text>
+    <text x="690" y="188" font-size="12" fill="#64748b" text-anchor="middle">no weights</text>
+  </g>
+  <g>
+    <rect x="764" y="136" width="128" height="68" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="828" y="164" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">MLP</text>
+    <text x="828" y="184" font-size="12" fill="#64748b" text-anchor="middle">28 → 28 → 28,</text>
+    <text x="828" y="199" font-size="12" fill="#64748b" text-anchor="middle">ReLU</text>
+  </g>
+  <g>
+    <circle cx="918" cy="170" r="15" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="918" y="176" font-size="16" fill="#2563eb" text-anchor="middle">+</text>
+  </g>
+  <g>
+    <rect x="940" y="136" width="88" height="68" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="984" y="166" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">sum</text>
+    <text x="984" y="188" font-size="12" fill="#64748b" text-anchor="middle">a + b</text>
+  </g>
+  <g>
+    <rect x="1056" y="136" width="120" height="68" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="1116" y="166" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">readout</text>
+    <text x="1116" y="188" font-size="12" fill="#64748b" text-anchor="middle">28 → 53 scores</text>
+  </g>
+
+  <!-- what the numbers look like after each stage -->
+  <text x="204" y="252" font-size="12" fill="#94a3b8" text-anchor="middle">2 vectors of 28</text>
+  <text x="506" y="252" font-size="12" fill="#94a3b8" text-anchor="middle">still 2 × 28</text>
+  <text x="828" y="252" font-size="12" fill="#94a3b8" text-anchor="middle">still 2 × 28</text>
+  <text x="984" y="252" font-size="12" fill="#94a3b8" text-anchor="middle">1 × 28</text>
+
+  <!-- the flow, animated -->
+  <line class="flow" x1="24" y1="300" x2="1160" y2="300" stroke="#60a5fa" stroke-width="2" marker-end="url(#headFlow)"/>
+  <text x="24" y="330" font-size="13" fill="#64748b">The vector moves from left to right. The dashed lines above are the two additions that keep a copy of it:</text>
+  <text x="24" y="348" font-size="13" fill="#64748b">without them the block has nothing to fall back on. Only the readout changes the width.</text>
+</svg>

@@ -9,7 +9,7 @@ A small neural network learns to add numbers modulo 53. Inside it there are 6,88
 
 After 1,000 steps it answers 96% of the sums it trained on, and 19% of the unseen sums. Every answer has 53 sums that give it, so guessing would give 1/53, which is 1.9%. So the network has memorized its own sums, and little else.
 
-Then the rest arrives. From step 4,000 to step 6,000 the accuracy on the unseen sums goes from 25% to 88%, and at step 12,000 every one of them gets the right answer.
+Then the rest arrives: slowly at first, then all at once, until every unseen sum gets the right answer.
 
 That late jump is **grokking**. The name comes from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022), which saw it in small networks trained on small algorithmic tasks. The network here is one _transformer_ block, the kind that an _LLM_ stacks dozens of times. The experiment is two C# files, and the run, 12,000 training steps, takes about 15 seconds.
 
@@ -32,6 +32,8 @@ A network can always repeat a sum it has seen, so the unseen sums are the only p
 ## The model
 
 The whole network is one block. It reads the two numbers, lets them look at each other, and then answers.
+
+![The block as a chain. Two tokens become two vectors of 28 entries; a rescale that has no weights; an attention step where the two vectors score each other and mix; the vector each token started from added back; another rescale; an MLP of 28 to 28 to 28 with a ReLU; the vector added back again; the two vectors added into one of 28 entries; and the readout, which turns 28 entries into 53 scores. A dashed line marks the flow from left to right.](/blog/grokking-architecture.svg)
 
 - Each number is a _token_. One table, with a row for each of the 53 numbers, turns a token into a vector, a list of 28 entries.
 - One _attention_ step. Each _token_ asks a question. The score of two tokens is the dot product of their two questions: multiply the matching entries and add them up. A softmax turns the two scores into two shares between 0 and 1 that add up to 1, so the bigger score gets the bigger share. Each token then collects a weighted mix of the two vectors.
@@ -84,9 +86,11 @@ The size of the weights starts at 6.6, climbs to 18.0 in the first 750 steps whi
 
 ## The control
 
-The same program has a flag for this: `--wd 0`. With the decay at zero, the network memorizes the training sums and stops there. From step 1,000 to step 12,000, the accuracy on the unseen sums stays between 20.0% and 20.1%, the size of the weights grows to 38, and the unseen loss reaches 59.
+The main run uses a decay of 0.005. `--wd 0` sets it to zero and changes nothing else.
 
-That level is the same one the main run holds before the jump. The table reaches it and stops there. The two runs differ in one setting: how much decay. That setting decides between the table and the rule.
+With the decay at zero, the network memorizes the training sums and stops there: from step 1,000 to step 12,000, the accuracy on the unseen sums stays between 20.0% and 20.1%, the size of the weights grows to 38, and the unseen loss reaches 59.
+
+That is the level the main run holds before its jump, and the table reaches it and stays. One setting, 0.005 instead of 0, is the difference between the table and the rule.
 
 ## Reproduce it
 
@@ -117,6 +121,8 @@ The run also draws the chances for `12 + 35`:
 
 ## What I take from this
 
-Accuracy on the training sums says little on its own. In this run the network answers 99% of its training sums by step 4,000, and three of every four unseen sums are still wrong. Before that it does worse: memorizing makes it sure of the wrong answer. What the rule needs is very little: a vector of 28 entries at each position, and 6,888 weights in total.
+The training accuracy is not evidence. It goes up while the model is only memorizing, and the unseen loss turns first: a run that looks stuck for thousands of steps is still moving underneath, and only that loss shows it.
+
+What it takes is small: one block, a vector of 28 entries at each position, and 6,888 weights in total.
 
 I am not a machine learning researcher. This was a small experiment, which I could reproduce from start to end, understand and enjoy watching. The code and the log of the run are in [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp), so anyone who wants to see it happen can run it and watch the jump.
