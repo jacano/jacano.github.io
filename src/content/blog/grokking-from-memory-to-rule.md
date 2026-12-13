@@ -36,7 +36,7 @@ The whole network is one block. It reads the two numbers, lets them look at each
 ![The block as a chain. Two tokens become two vectors of 28 entries; a rescale that has no weights; an attention step where the two vectors score each other and mix; the vector each token started from added back; another rescale; an MLP of 28 to 28 to 28 with a ReLU; the vector added back again; the two vectors added into one of 28 entries; and the readout, which turns 28 entries into 53 scores. A dashed line marks the flow from left to right.](/blog/grokking-architecture.svg)
 
 - Each number is a _token_. One table, with a row for each of the 53 numbers, turns a token into a vector, a list of 28 entries.
-- One _attention_ step. Each _token_ asks a question. The score of two tokens is the dot product of their two questions: multiply the matching entries and add them up. A softmax turns the two scores into two shares between 0 and 1 that add up to 1, so the bigger score gets the bigger share. Each token then collects a weighted mix of the two vectors.
+- One _attention_ step. Each _token_ asks a question. The score of two tokens is the dot product of their two questions: multiply the matching entries and add them up. A softmax turns the two scores into two shares between 0 and 1 that add up to 1, so the bigger score gets the bigger share. Each token then takes a weighted mix of the two vectors, and one projection turns that mix back into 28 entries.
 - A small _MLP_ follows: a hidden layer of the same width as the vector, a ReLU that turns its negative entries into zero, and back to a vector of 28 entries.
 - The two vectors, one per position, are added together, and one last layer, the readout, turns the sum into 53 scores.
 
@@ -50,9 +50,9 @@ TorchSharp, the .NET version of PyTorch, computes how much to change each weight
 
 ![Accuracy against the training step. Training accuracy reaches 96% by step 1,000 and holds near 98%, while the accuracy on the unseen sums stays at 20%. The unseen sums then rise to 47% at step 5,000 and 88% at step 6,000, fall back to 75% at step 8,250, and reach 100% at step 12,000.](/blog/grokking-cliff.svg)
 
-The blue line is the accuracy on the training sums, and the red line is the accuracy on the unseen sums. Between step 1,000 and step 3,000 the red line hardly moves, while the blue line holds near 98%.
+The blue line is the accuracy on the training sums, and the red line is the accuracy on the unseen sums. The gap between them is the story: near perfect on what the model studied, flat on everything else, for four thousand steps.
 
-The network is not stuck, though. From step 4,000 it starts to trade what it memorized for a rule that also works on the unseen sums. The blue line is at 100% by step 5,500, and the red line climbs to meet it. The climb is not straight: at step 8,250 the red line falls back to 75%, and it reaches 100% at step 12,000.
+Then the red line moves, and not in a straight line. At step 8,250 it falls back to 75% on its way up, because the model is moving from one way of answering to another, and for a while it is holding both.
 
 ## What the loss shows
 
@@ -90,7 +90,7 @@ The main run uses a decay of 0.005. `--wd 0` sets it to zero and changes nothing
 
 With the decay at zero, the network memorizes the training sums and stops there: from step 1,000 to step 12,000, the accuracy on the unseen sums stays between 20.0% and 20.1%, the size of the weights grows to 38, and the unseen loss reaches 59.
 
-That is the level the main run holds before its jump, and the table reaches it and stays. One setting, 0.005 instead of 0, is the difference between the table and the rule.
+That is the level the main run holds before its jump. One setting, 0.005 instead of 0, is the difference between the table and the rule.
 
 ## Reproduce it
 
