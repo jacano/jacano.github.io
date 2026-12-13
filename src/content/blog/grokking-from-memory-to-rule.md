@@ -7,7 +7,7 @@ excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 
 A small neural network learns to add numbers modulo 53. Inside it there are 6,888 weights, and training only changes those.
 
-After 1,000 steps it answers 96% of the sums it trained on, and 19% of the unseen sums. Guessing would give 1/53, which is 1.9%. So the network has memorized its own sums, and little else.
+After 1,000 steps it answers 96% of the sums it trained on, and 19% of the unseen sums. Every answer has 53 sums that give it, so guessing would give 1/53, which is 1.9%. So the network has memorized its own sums, and little else.
 
 Then the rest arrives. From step 4,000 to step 6,000 the accuracy on the unseen sums goes from 25% to 88%, and at step 12,000 every one of them gets the right answer.
 
