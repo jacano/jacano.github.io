@@ -25,7 +25,7 @@ Add the two numbers, then divide by 53 and keep the remainder. That is addition 
 
 The network reads the two numbers and gives a score to each of the 53 answers. The highest score is the answer it gives.
 
-Every pair of numbers from 0 to 52 gives one sum, so there are 53 × 53 = 2,809 sums. The program builds all of them when it starts; there is no data file. I train on 562 of them, picked at random. The other 2,247 are the unseen sums, and the network never sees them.
+Every pair of numbers from 0 to 52 gives one sum, so there are 53 × 53 = 2,809 sums. The program builds all of them when it starts; there is no data file. I train on 562 of them, picked at random. The other 2,247 are the unseen sums. I never train on them; I only measure what the network does with them.
 
 A network can always repeat a sum it has seen, so the unseen sums are the only proof that it learned addition. Each of the 12,000 steps reads 128 of the 562, drawn again at random, and moves every weight a little.
 
@@ -74,7 +74,7 @@ Nothing teaches the network to be unsure, so a sum it has never seen still gets 
 
 Both solutions fit the training sums equally well. **Adam**, the optimizer, is the rule that moves the weights: at each step it nudges each of the 6,888 weights in the direction that makes the loss smaller, and it has no reason to shrink them. What decides here is **weight decay**, a second pull at every step: each weight drifts a little towards zero, so none of them can grow for free. A table needs big weights, because each stored answer has to come out above the other 52 for that sum; the rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
 
-To follow this, one number has to stand for all 6,888 weights: square each one, add the squares, and take the square root. That number says how large the weights are together, and this article calls it the _size_ of the weights.
+To follow that trade, one number has to stand for all 6,888 weights: square each one, add the squares, and take the square root. That number says how large the weights are together, and this article calls it the _size_ of the weights.
 
 ![Size of the weights and accuracy against the training step, each on its own axis. The size, the square root of the sum of the squares of the 6,888 weights, rises from 6.6 to 18.0 in the first 750 steps while the network memorizes, then falls to 11.3 as the rule appears. The accuracy on the unseen sums rises from 2% to 100%.](/blog/grokking-norm.svg)
 
@@ -98,7 +98,7 @@ make run
 
 The run writes a CSV with one row every 250 steps and the figures of this article. The last 2,000 of its 12,000 steps make each change to the weights smaller and smaller, down to zero, so the weights stop moving and the run ends on the solution it found.
 
-At the end it answers four sums it never saw:
+At the end the network answers four sums it never trained on:
 
 ```
 inference 12+35 = 47  [ok]  top: 47 (97%), 6 (1%), 40 (0%)
@@ -107,7 +107,7 @@ inference 50+50 = 47  [ok]  top: 47 (97%), 13 (1%), 6 (1%)
 inference 0+13 = 13  [ok]  top: 13 (95%), 20 (2%), 32 (1%)
 ```
 
-It also draws the same answer as 53 chances:
+The run also draws the chances for `12 + 35`:
 
 ![The chance the network gives to each of the 53 possible answers for 12 + 35: answer 47 takes 97%, and every other answer stays close to 0%, so the network solves one of the unseen sums.](/blog/grokking-probabilities.svg)
 
