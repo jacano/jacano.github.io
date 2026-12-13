@@ -27,7 +27,7 @@ The network reads the two numbers and gives a score to each of the 53 answers. T
 
 Every pair of numbers from 0 to 52 gives one sum, so there are 53 × 53 = 2,809 sums. The program builds all of them when it starts; there is no data file. I train on 562 of them, picked at random. The other 2,247 are the unseen sums. I never train on them; I only measure what the network does with them.
 
-A network can always repeat a sum it has seen, so the unseen sums are the only proof that it learned addition. Each of the 12,000 steps reads 128 of the 562, drawn again at random, and moves every weight a little.
+A network can always repeat a sum it has seen, so the unseen sums are the only proof that it learned addition. Each of the 12,000 steps reads 128 of the 562, drawn again at random, and moves every weight a little. That number is a choice, and a narrow one: with 32 or 64 the step is too noisy to find the rule, and 256 works but takes longer.
 
 ## The model
 
