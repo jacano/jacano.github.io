@@ -62,7 +62,7 @@ The loss is a price, and it rises as the chance of the right answer falls: a cha
 
 ![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is 1/53 of the chance for the right answer. The training loss falls to 0.4 by step 750, while the unseen loss climbs to 12 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
 
-At step 0 the two curves sit near 4, because the network is guessing and every answer gets 1/53 of the chance. The blue line then falls to 0.4 as the network learns the training sums. The red line goes the other way: it climbs to 12, more than a thousand times less chance for the right answer than at the start.
+At step 0 the two curves sit near 4, because the network is guessing and every answer gets 1/53 of the chance. The blue line then falls to 0.4 as the network memorizes the training sums. The red line goes the other way: it climbs to 12, more than a thousand times less chance for the right answer than at the start.
 
 Memorizing did not leave the network undecided: it gets four out of five unseen sums wrong, and on those it is sure of the wrong answer.
 
