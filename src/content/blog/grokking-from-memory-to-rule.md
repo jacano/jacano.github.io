@@ -7,7 +7,7 @@ excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 
 The network is shown 562 sums. For 4,000 steps it gets about 20% of the 2,247 unseen sums right, measured at every checkpoint. That is 10 times chance, and still nowhere near the task. Then, in 8,000 steps, it answers all 2,247 right.
 
-That jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The interesting part is not that the network gets better. It is that it was already at 96% of the sums it had seen, measured at step 1,000. What changed was which of 2 solutions it was using.
+That jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The interesting part is not that the network gets better. It is that the network was already at 96% of the sums it had seen, measured at step 1,000. What changed was which of 2 solutions it was using.
 
 This is the measurement, the mechanism, and a 6,888-weight implementation you can run in 15 seconds. Its companion is [induction heads](/blog/induction-heads-the-jump-from-nothing-to-a-circuit/), where a network learns a task it could not do at all. The code is at [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp).
 

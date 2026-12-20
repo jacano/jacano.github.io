@@ -25,7 +25,7 @@ Nothing in the first copy can be guessed. The tokens come out of a hat, and the 
 
 ## The data
 
-The alphabet holds 96 _tokens_. A token is one symbol of the input, and a string holds between 8 and 32 of them. Nothing is stored: every example is built while the run is going. Any token can follow any other, which is what makes the first copy a dead end.
+The alphabet holds 96 _tokens_. A token is one symbol of the input, and a string carries between 8 and 32 of them. Nothing is stored: every example is built while the run is going. Any token can follow any other, which is what makes the first copy a dead end.
 
 Training is the loop that shows the network examples and corrects it after each one. It reads 128 strings at a time, and that group is one _batch_. Every string in a batch has the same length, picked once for the batch, and the next batch picks another. That matters. With a fixed length the network could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
 
@@ -112,7 +112,7 @@ This run is 59,648 weights on random strings. Olsson et al. found the same circu
 
 ## The control
 
-The control is the same run with 1 block instead of 3. It reaches −1.1 and gets 14% of the second copy right, measured on 24 batches, and no amount of training moves it. The whole effect is in the blocks that follow.
+The control is the same run with 1 block instead of 3. It reaches −1.1 and gets 14% of the second copy right, measured on the same 24 batches, and no amount of training moves it. The whole effect is in the blocks that follow.
 
 ```
 make run ARGS="--blocks 1"
