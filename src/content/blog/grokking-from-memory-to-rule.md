@@ -39,7 +39,7 @@ Every accuracy and loss below is measured on all 562 training sums and all 2,247
 
 Each number is a _token_. A token is one symbol of the input. A token becomes a _vector_: a list of 28 numbers. A table maps each token to its vector, one row each.
 
-![An animated diagram, read left to right. 3 tokens enter as boxes, 12, a plus sign, and 35. An arrow leads to a box of vectors, 28 numbers per position. An arrow leads to 1 block labelled attention, with 2 head dots joined by a line, and an MLP below it. An arrow leads to a column of 53 scores, one of them highlighted. Dashed connectors flow between the boxes and the block pulses.](/blog/grokking-architecture.svg)
+![An animated diagram, read left to right. 3 tokens enter as boxes, 12, a plus sign, and 35. An arrow leads to a box of vectors, 28 numbers per position. An arrow leads to 1 block labelled attention, with 1 head dot on the line that joins them, and an MLP below it. An arrow leads to a column of 53 scores, one of them highlighted. Dashed connectors flow between the boxes and the block pulses.](/blog/grokking-architecture.svg)
 
 *Figure 1. The chain, in motion: tokens, vectors, 1 block, and the scores.*
 
