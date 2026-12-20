@@ -23,7 +23,7 @@ At each position it rates each of the 96 tokens. The highest rating is its answe
 
 Nothing in the first copy can be guessed. The tokens come out of a hat, and the next one is as likely to be any of them. The second copy is the same string, so it can be guessed exactly, but only by a network that has worked out how to look back.
 
-The length moves between 8 and 32 tokens from one batch to the next. A batch is the 128 strings that one training step reads. That moving length matters. With a fixed one, a head could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
+The length moves between 8 and 32 tokens from one batch to the next. A batch is the 128 strings that one training step reads. That moving length matters. With a fixed one, the network could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
 
 ## The measure
 
@@ -66,6 +66,13 @@ The horizontal line is zero, which is as good as guessing. One block slides down
 | **3** | **0.01** | **100.0%** |
 
 Those three rows are single runs, measured on the same 24 batches. The score keeps the unit of the loss, so it reads directly: 2.3 points is a factor of ten in the chance. At −4.6 the network is about a hundred times more likely to give the right token on the second copy than on the first.
+
+| blocks | accuracy, three seeds | loss on the second copy |
+| ---: | --- | ---: |
+| 1 | 14.0%, 12.6%, 9.9% | 3.76, 3.72, 3.87 |
+| 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
+| 3 | 100.0%, 99.6%, 99.9% | 0.01, 0.04, 0.01 |
+Three runs per depth, measured on the same 24 batches. One block is always at the bottom of that range, and three is always at the top. The middle row moves: 92.1% in the worst run, 92.8% in the best.
 
 ## The circuit
 
@@ -124,6 +131,7 @@ Run it with `make run ARGS="--blocks 1"` and the jump disappears. That is the wh
 One task, one size, three seeds. The network is 59,648 weights and the strings are random tokens, so nothing here is measured on a real language model. The claim that the circuit carries in-context learning at scale comes from the papers cited, not from these runs.
 
 The other half of the pair is [grokking](/blog/grokking-from-memory-to-rule/). There, the network already answers every training sum and the jump is in generalisation. Here nothing is answered at the start.
+
 
 
 
