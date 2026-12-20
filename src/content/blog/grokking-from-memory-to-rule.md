@@ -5,11 +5,11 @@ tag: 'Machine Learning'
 excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 ---
 
-A small neural network learns to add numbers modulo 53. Inside it there are 6,888 weights, and training only changes those.
+At step 1,000 the network answers 96% of the 562 sums it trained on. On the 2,247 it never saw, measured the same way, it gets 19% right. Guessing would give 1.9%, so it has memorized its own sums and little else. It stays there for four thousand steps. Then it learns to add.
 
-After 1,000 steps it answers 96% of the sums it trained on, and 19% of the unseen sums. Guessing would give 1.9%, so it has memorized its own sums and little else.
+That late jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The interesting part is not that the network gets better. It is that the network was already perfect on everything it could see, and the thing that changed was which of two solutions it was using.
 
-That late jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The network is one _transformer_ block, the kind a large model stacks dozens of times. It is two C# files, and the run, 12,000 steps, takes about 15 seconds.
+This is the measurement, the mechanism, and a 6,888-weight implementation you can run in fifteen seconds. The code is at [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp).
 
 ## The task
 
@@ -90,15 +90,15 @@ The main run uses a decay of 0.005. `--wd 0` sets it to zero and changes nothing
 
 One setting is the difference between the table and the rule.
 
-## Why it matters
+## What the numbers do not say
 
-The usual advice is to stop training when the validation loss stops improving. This run shows what that advice misses: the network can still be improving underneath, and the number that matters can turn after four thousand flat steps.
+**"Stop when the validation loss stops improving."** This run is the counter-example. The unseen accuracy sits at about 20% for four thousand steps, and then moves to 100%. A run that looks stuck can still be changing which solution it uses.
 
-The turn comes from a competition. Two solutions fit the training sums equally well, and weight decay decides between them, because a table needs larger weights than a rule. That is the argument for a long run, and for weight decay itself: they give the cheaper solution time to win.
+**"Memorizing is the end of learning."** It is the start. The table and the rule fit the training sums equally well, and the score is identical on the run that stops there. What changes is the size of the weights, and that is what the decay turns into an advantage.
 
-One limit: the long plateau needs a small dataset. A model trained on trillions of tokens cannot memorize them all, so it is pushed to generalize from the start.
+**"Grokking is a bigger model doing something smarter."** It is the same model, the same data and the same loss. The expensive solution loses because it is expensive. And the long plateau needs a small dataset: a model trained on trillions of tokens cannot memorize them all, so it is pushed to generalize from the start.
 
-## Reproduce it
+## Run it
 
 You need the .NET SDK 11 or newer. The first build downloads PyTorch's native library, a few hundred megabytes.
 
@@ -118,13 +118,15 @@ inference 50+50 = 47  [ok]  top: 47 (97%), 13 (1%), 6 (1%)
 inference 0+13 = 13  [ok]  top: 13 (95%), 20 (2%), 32 (1%)
 ```
 
-Those four lines are the output measured on sums the network never saw, and all four are right.
+Those four lines are the output, measured on sums the network never saw, and all four are right.
 
 ![The chance the network gives to each of the 53 possible answers for 12 + 35: answer 47 takes 97%, and every other answer stays close to 0%, so the network solves one of the unseen sums.](/blog/grokking-probabilities.svg)
 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+
+Run it with `make run ARGS="--wd 0"` and the network never gets there. That is the whole experiment: one number, and the difference between a table and a rule.
 
 ## Scope
 

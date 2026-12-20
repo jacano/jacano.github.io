@@ -5,33 +5,31 @@ tag: 'Machine Learning'
 excerpt: 'A network of 59,648 weights learns to repeat a string, and a circuit appears inside it.'
 ---
 
-A small network reads a random string, and then the same string again. Inside it there are 59,648 weights, and training only changes those.
+For three million tokens the network is guessing. Then, in about three hundred thousand, it answers every token right. The weights did not change shape; they changed job.
 
-Nothing in the first copy can be guessed. The tokens come out of a hat of 96, one after another, and the next one is as likely to be any of them. The second copy is the same string, so it can be guessed exactly: the token that followed this one last time is the token that follows it now. To use that, the network has to find the earlier copy, and nobody tells it how. That is what it learns, and the learning arrives as a cliff.
+That jump is the smallest example of a capability appearing from nothing, and the circuit behind it is the one that makes a prompt work: the model reads what you wrote, and copies what came after it last time.
 
-That circuit is the **induction head**, described in [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The paper found it in small _transformers_ and argued that it carries in-context learning: the ability to use the prompt itself as data.
-
-Two numbers carry the story. The **loss** is a price, and the price of an answer is set by the chance the network gives it: a chance of nine in ten costs 0.1, one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3, so a blind guess among 96 tokens costs 4.56.
-
-On the first copy the price never moves from 4.6. On the second it falls to 0.01, and every token comes out right.
+Here is the measurement, the circuit, and a 59,648-weight implementation you can run in three minutes. The observation comes from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022); the code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
 
 ## The task
 
-One example is a string, then the same string again:
+The network reads a random string, and then the same string again:
 
 ```
 7 42 3 91 15 68 ... | 7 42 3 91 15 68 ...
 ```
 
-The network reads it left to right, and at each position it rates each of the 96 tokens. The one it rates highest is its answer.
+At each position it rates each of the 96 tokens, and the highest score is its answer. Nothing in the first copy can be guessed: the tokens come out of a hat, and the next one is as likely to be any of them. The second copy is the same string, so it can be guessed exactly, but only by a network that has worked out how to look back.
 
 The length moves between 8 and 32 tokens from one batch to the next. A batch is the 128 strings that one training step reads. That moving length matters. With a fixed one, a head could learn to look a fixed distance back, which breaks the moment the repeat gets longer or shorter.
 
 ## The measure
 
-Every number below comes from the same place: 24 batches of 128 strings, drawn once from a seed, never trained on. At each checkpoint the network answers the second copy of each string.
+Every number below comes from the same place: 24 batches of 128 strings, drawn once from a seed, never trained on.
 
-**Right** is the share of those answers that hit the exact token. **Price** is the mean loss on the second copy. **Score** is that price minus the price on the first copy, so zero means the repeat was worth nothing to the network.
+**Right** is the share of the second copy the network answers with the exact token. **Price** is the mean loss on the second copy, and the loss is the chance the network gave to the right token turned into a number: a chance of nine in ten costs 0.1, one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3. **Score** is that price minus the price on the first copy, so zero means the repeat was worth nothing to the network.
+
+A blind guess among 96 tokens costs 4.56. That is where every run starts.
 
 ## The model
 
@@ -84,29 +82,17 @@ Each row is the mean attention of one head over the queries of the second copy. 
 
 Block 2 does the second. A head looks for the position whose previous token is the token it is reading now. That position is `p - L + 1`, the copy from last time, and the token sitting there is the answer. It puts 0.955 of its attention on that position, and copies the token it finds.
 
-The two ends are the circuit, and they cannot be the same block. The block that finds the previous token would have to write it down before reading it, and one attention step happens all at once. This is the ablation the paper asks for: remove block 0 or block 2, and the network is back to guessing.
+The two ends are the circuit, and they cannot be the same block. The block that finds the previous token would have to write it down before reading it, and one attention step happens all at once.
 
-## What it takes
+## What the numbers do not say
 
-The table below is the same measurement over three runs per depth.
+**A falling score is not proof.** One block reaches −1.1 and gets 14% right on the same sample, which is fourteen times chance and nowhere near the task. If you stop at the loss gap, you cannot tell a habit from a circuit. The share of right answers is what separates them.
 
-| blocks | right, three runs | price on the second copy |
-| ---: | --- | ---: |
-| 1 | 14.0%, 12.6%, 9.9% | 3.76, 3.72, 3.87 |
-| 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
-| 3 | 100.0%, 99.6%, 99.9% | 0.01, 0.04, 0.01 |
+**It is not a trick about position.** Shuffle the second copy and the answer is gone. Put four random tokens between the two copies and it stays, at the same price. The network follows the tokens, not their places.
 
-Three runs means three random starts, each one set by a seed; every run is measured on the same 24 batches. One block is right one time in eight: enough to look like progress, nowhere near the task. Two blocks are right nine times in ten. Three are always right.
+**It is not about size.** One block with more width still cannot do it, because the circuit needs two steps in two places. Depth, not parameters, is what makes it possible here.
 
-Two controls say the network is reading, not counting. Shuffle the second copy and the answer is gone. Put four random tokens between the two copies and it stays, at the same price.
-
-## Why it matters
-
-Nothing in the training asked for this circuit. It asked for the next token, and the network built the circuit on its own. That is the part worth keeping: a _transformer_ is not a stack of opaque matrices, and gradient descent assembles small algorithms inside it. This is the first one that was found, measured, and then switched off to prove it was doing the work.
-
-Olsson et al. report the same circuit in large models, where it copies a name from earlier in the prompt, holds a format, or continues a pattern. That is a claim about those models, not about this one.
-
-## Reproduce it
+## Run it
 
 ```
 git clone https://github.com/jacano/induction-heads
@@ -114,13 +100,14 @@ cd induction-heads
 make run
 ```
 
-You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes. The run takes about three minutes, writes one row every 25 steps, prints the table of heads, and draws the three figures.
+You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes. The run takes about three minutes, writes one row every 25 steps, prints the head table, and draws the three figures.
+
+Run it with `make run ARGS="--blocks 1"` and the jump disappears. That is the whole experiment: same data, same schedule, one less block.
 
 ## Scope
 
 One task, one size, three seeds. The network is 59,648 weights and the strings are random tokens, so nothing here is measured on a real language model. The claim that the circuit carries in-context learning at scale comes from the papers cited, not from these runs.
 
 The other half of the pair is [grokking](/blog/grokking-from-memory-to-rule/). There, the network already answers every training sum and the jump is in generalisation. Here nothing is answered at the start.
-
 
 
