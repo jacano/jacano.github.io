@@ -29,7 +29,7 @@ The alphabet holds 96 _tokens_. A token is one symbol of the input, and a string
 
 Training is the loop that shows the network examples and corrects it after each one. It reads 128 strings at a time, and that group is one _batch_. Every string in a batch has the same length, drawn once for the batch, and the next batch draws another. That matters. With a fixed length the network could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
 
-The measurement uses its own 24 batches, drawn once from a seed and never trained on.
+The measurement uses its own 24 batches, drawn once and never trained on.
 
 ## The measure
 
@@ -75,7 +75,7 @@ The horizontal line is zero, which is as good as guessing. 1 block slides down t
 
 Those 3 rows are single runs, measured on the same 24 batches. The score is a difference of losses. At −4.6 the network gives the right token about 100 times more chance on the second copy than on the first.
 
-| blocks | accuracy, 3 seeds | loss on the second copy |
+| blocks | accuracy, 3 runs | loss on the second copy |
 | ---: | --- | ---: |
 | 1 | 14.0%, 12.6%, 9.9% | 3.76, 3.72, 3.87 |
 | 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
@@ -140,6 +140,3 @@ the same tokens, shuffled              10.19    2.9 %
 Those 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
-
-
-
