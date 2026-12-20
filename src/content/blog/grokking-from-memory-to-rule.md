@@ -74,6 +74,8 @@ The table below is the same run, measured at six checkpoints.
 | 12,000 | 100.0% | 100.0% | 11.3 |
 Every row is one checkpoint of the run, measured on all 562 training sums and all 2,247 unseen ones.
 
+An early stop would have ended this run at step 4,000, with 25% on the unseen sums and the rule still ahead.
+
 ## Why it happens
 
 Two solutions explain the 562 training sums. One is a lookup table: one answer for each, fast to learn, and it says nothing about a sum that is not in it. The other is addition modulo 53, which answers every sum.
@@ -86,21 +88,13 @@ Both fit the training sums equally well. **Weight decay** decides between them. 
 
 The size of the weights is the square root of the sum of the squares. It rises from 6.6 to 18.0 while the network stores the table, and falls to 11.3 as the rule appears. Only the decay pulls it down, at every step, and it settles near 11 when the rule arrives.
 
+One limit: the long plateau needs a small dataset. A language model trained on trillions of tokens cannot memorize them all, so it is pushed to generalize from the start. That the same trade explains long training and weight decay in other networks is an argument, not a measurement here.
+
 ## The control
 
 The main run uses a decay of 0.005. `--wd 0` sets it to zero and changes nothing else. The network then memorizes and stops. The unseen accuracy stays between 20.0% and 20.1% for the whole run, the size grows to 38, and the unseen loss reaches 59.
 
 One setting is the difference between the table and the rule.
-
-## What the numbers do not say
-
-**"Stop when the validation loss stops improving."** This run is the counter-example. The unseen accuracy sits at about 20% for four thousand steps, then moves to 100%. A run that looks stuck can still be changing which solution it uses.
-
-**"Memorizing is the end of learning."** It is the start. The table and the rule fit the training sums equally well, and the accuracy cannot tell them apart. What changes is the size of the weights, and the decay turns that into an advantage.
-
-**"Grokking is a bigger network doing something smarter."** It is the same network, the same data and the same loss. The expensive solution loses because it is expensive. And the long plateau needs a small dataset. A language model trained on trillions of tokens cannot memorize them all, so it is pushed to generalize from the start.
-
-That the same trade explains long training and weight decay in other networks is an argument, not a measurement here.
 
 ## Run it
 
@@ -132,4 +126,3 @@ Those four lines are the output, measured on sums the network never saw, and all
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
 
 Run it with `make run ARGS="--wd 0"` and the network never gets there. That is the whole experiment: one number, and the difference between a table and a rule.
-

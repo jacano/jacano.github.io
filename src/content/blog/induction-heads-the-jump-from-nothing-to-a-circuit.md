@@ -75,6 +75,8 @@ Those three rows are single runs, measured on the same 24 batches. The score is 
 
 Three runs per depth, each from a different seed (the number that fixes the random draws), measured on the same 24 batches. One block is always at the bottom of that range, and three is always at the top. The middle row moves: 92.1% in the worst run, 92.8% in the best. The moment of the jump moves too: the three-block runs arrive between 3.2 and 7.9 million tokens.
 
+One block gets 14% of the second copy right: about fourteen times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. The share of right answers can.
+
 ## The circuit
 
 ![Two panels against tokens seen. Above, the loss on the first copy stays at 4.6 while the loss on the second copy falls to almost nothing at about three million tokens. Below, the attention of one head on the token that followed the earlier copy rises from 0.04 to 0.9 in the same window.](/blog/induction-birth.svg)
@@ -96,15 +98,9 @@ Block 2 does the second. A head looks for the position whose previous token is t
 
 The two ends are the circuit, and they cannot be the same block. The block that finds the previous token would have to write it down before reading it, and one attention step happens all at once.
 
-## What the numbers do not say
+Two controls say the circuit follows tokens and not places. Shuffle the second copy and the answer is gone. Put four random tokens between the copies and it stays, at the same loss.
 
-**A falling score is not proof.** One block reaches −1.1 and gets 14% of the second copy right on the same sample. That is fourteen times chance, and nowhere near the task. If you stop at the loss, you cannot tell a habit from a circuit.
-
-**It is not a trick about position.** Shuffle the second copy and the answer is gone. Put four random tokens between the two copies and it stays, at the same loss. The network follows the tokens, not their places.
-
-**Two steps need two places.** One block cannot do it. Two can. A third changes nothing. The circuit needs one step to write the previous token and another to read it, and one attention step happens all at once.
-
-**It is not a language model.** The strings are random tokens and the network is 59,648 weights. Olsson et al. found the same circuit in large language models, where it copies a name from the prompt or holds a format. That is a claim about those models, not about this run.
+This run is 59,648 weights on random strings. Olsson et al. found the same circuit in large language models, where it copies a name from the prompt, holds a format, or continues a pattern.
 
 ## Run it
 
@@ -130,3 +126,4 @@ Those three rows are measured on the same 24 batches. The first is the repeat. O
 The column the program calls *right* is the accuracy defined above.
 
 Run it with `make run ARGS="--blocks 1"` and the jump disappears. That is the whole experiment: same data, same schedule, one less block.
+
