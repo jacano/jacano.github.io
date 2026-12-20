@@ -34,7 +34,7 @@ The whole network is one block: one _attention_ step, one _MLP_, and one readout
 *Figure 1. One block: attention, then an MLP, then the readout.*
 
 - Each number is a _token_. One table turns it into a _vector_ of 28 numbers.
-- One _attention_ step. Each token builds a _query_, and the match between two is the dot product of their queries. A softmax turns the matches into shares that add to one, each token takes a weighted mix, and one projection turns it back into 28 numbers.
+- One _attention_ step. Each token builds a _query_ from its vector, and the match between two is the dot product of their queries. A softmax turns the matches into shares that add to one, each token takes a weighted mix, and one projection turns it back into 28 numbers.
 - A small _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative entries into zero, and back to 28 numbers.
 - The two vectors, one per position, are added together, and one readout turns the sum into 53 numbers, one per answer.
 
@@ -58,7 +58,7 @@ Then the red line moves, and not in a straight line. At step 8,250 it falls back
 
 Accuracy counts right answers. The loss looks at the chance behind each answer, and it does not forgive a confident mistake. It is a price: a chance of nine in ten costs 0.1, one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3, which is why the figure uses a logarithmic scale.
 
-At step 0 both curves sit near 4, which is 1/53 of the chance. The blue line falls to 0.4 as the network memorizes. The red line goes the other way, and climbs to 12. That is a thousand times less chance than at the start: on four of five unseen sums, the network is sure of the wrong answer.
+At step 0 both curves sit near 4, which is 1/53 of the chance. The blue line falls to 0.4 as the network memorizes. The red line goes the other way, and climbs to 12. That is more than a thousand times less chance than at the start: on four of five unseen sums, the network is sure of the wrong answer.
 
 From step 4,000 the red line turns, and both end below 0.08. That is what a rule looks like.
 
@@ -134,3 +134,5 @@ Run it with `make run ARGS="--wd 0"` and the network never gets there. That is t
 ## Scope
 
 One task, one size. The numbers come from the run in the repository, on 562 sums and 2,247 unseen ones. The argument that the same trade explains long training and weight decay in other networks is an argument, not a measurement.
+
+
