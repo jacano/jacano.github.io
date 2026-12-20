@@ -33,7 +33,7 @@ Training reads 128 of the 562 at a time, and that group is one _batch_, drawn ag
 
 Every number below is measured on all 562 training sums and all 2,247 unseen ones.
 
-**Accuracy** is the share answered exactly right. **Loss** is the price of one answer, set by the chance the network gave to the right answer. A chance of 9 in 10 costs 0.1; 1 in 1,000 costs 7. Each time the chance falls by a factor of 10, the price rises by about 2.3, which is why the loss figure uses a logarithmic scale.
+**Accuracy** is the share answered exactly right. **Loss** says how wrong one answer was. It is 0 when the network is sure and right, 3.97 when it is guessing among 53, and more than 3.97 when it is sure and wrong.
 
 ## The network
 
@@ -61,11 +61,11 @@ The blue line is the accuracy on the training sums, the red line on the unseen o
 
 Then the red line moves, and not in a straight line. At step 8,250 it falls back to 75% on its way up. The network is moving from one way of answering to another, and for a while it holds both.
 
-![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is 1/53 of the chance for the right answer. The training loss falls to 0.4 by step 750, while the unseen loss climbs to 12 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
+![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is a blind guess among 53 answers. The training loss falls to 0.4 by step 750, while the unseen loss climbs to 12 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
 
 *Figure 3. The loss on the right answer, on a logarithmic scale.*
 
-At step 0 both curves sit near 4, which is 1/53 of the chance. The blue line falls to 0.4 as the network memorizes. The red line goes the other way, and climbs to 12. That is more than 1,000 times less chance than at the start: on 4 of 5 unseen sums, the network is sure of the wrong answer.
+At step 0 both curves sit near 4, which is a blind guess among 53. The blue line falls to 0.4 as the network memorizes. The red line goes the other way, and climbs to 12, far above the guessing line. On 4 of 5 unseen sums, the network is sure of the wrong answer.
 
 From step 4,000 the red line turns, and both end below 0.08. That is what a rule looks like.
 
@@ -133,6 +133,8 @@ Those 4 lines are the output, measured on sums the network never saw, and all 4 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+
+
 
 
 

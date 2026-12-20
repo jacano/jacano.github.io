@@ -42,7 +42,6 @@ GRAPHS = {
         "readout": ["blocks"],
         "answer": ["tokens"],
         "loss": ["answer"],
-        "price": ["loss"],
         "chance": ["loss"],
         "score": ["loss"],
         "accuracy": ["answer"],
@@ -66,7 +65,6 @@ GRAPHS = {
         "weights": ["network"],
         "answer": ["numbers"],
         "loss": ["answer"],
-        "price": ["loss"],
         "accuracy": ["answer"],
         "training": ["network"],
         "batch": ["training"],
@@ -122,3 +120,4 @@ def check(name, graph):
 if __name__ == "__main__":
     total = sum(check(name, graph) for name, graph in GRAPHS.items())
     sys.exit(1 if total else 0)
+

@@ -33,11 +33,9 @@ The measurement uses its own 24 batches, drawn once from a seed and never traine
 
 ## The measure
 
-**Loss** is the price of one answer, set by the chance the network gave to the right answer. A chance of 9 in 10 costs 0.1; 1 in 1,000 costs 7. Each time the chance falls by a factor of 10, the price rises by about 2.3. The loss in the tables is the mean over the second copy.
+**Loss** says how wrong one answer was. It is 0 when the network is sure and right, 4.56 when it is guessing among 96 tokens, and more than 4.56 when it is sure and wrong. The loss in the tables is the mean over the second copy.
 
-**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing. **Accuracy** is the share of the second copy answered exactly right.
-
-A blind guess among 96 tokens costs 4.56. That is where every run starts.
+**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. **Accuracy** is the share of the second copy answered exactly right.
 
 ## The network
 
@@ -73,7 +71,7 @@ The horizontal line is zero, which is as good as guessing. 1 block slides down t
 | 2 | 0.29 | 92.7% |
 | **3** | **0.01** | **100.0%** |
 
-Those 3 rows are single runs, measured on the same 24 batches. The score is a difference of losses, so 2.3 points is a factor of 10 in the chance. At −4.6 the network is about 100 times more likely to give the right token on the second copy than on the first.
+Those 3 rows are single runs, measured on the same 24 batches. The score is a difference of losses. At −4.6 the network gives the right token about 100 times more chance on the second copy than on the first.
 
 | blocks | accuracy, 3 seeds | loss on the second copy |
 | ---: | --- | ---: |
@@ -140,6 +138,7 @@ the same tokens, shuffled              10.19    2.9 %
 Those 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
 
 
 
