@@ -5,7 +5,7 @@ tag: 'Machine Learning'
 excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 ---
 
-At step 1,000 the network answers 96% of the 562 sums it trained on. On the 2,247 it never saw, measured the same way, it gets 19% right. Guessing would give 1.9%, so it has memorized its own sums and little else. It stays there for four thousand steps. Then it learns to add.
+At step 1,000 the network answers 96% of the 562 sums it trained on. On the 2,247 it never saw, measured the same way, it gets 19% right. Guessing would give 1.9%, so it has memorized its own sums and little else. It stays near that for four thousand steps. Then it learns to add.
 
 That late jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The interesting part is not that the network gets better. It is that the network was already perfect on everything it could see, and the thing that changed was which of two solutions it was using.
 
@@ -27,7 +27,7 @@ Each step reads 128 of the 562, drawn again at random. That number is a narrow c
 
 ## The network
 
-The whole network is one block: one _attention_ step, one _MLP_, and one readout.
+The whole network is one block: one _attention_ step, one _MLP_ (a small feed-forward layer), and one readout.
 
 ![The block as a chain. Two tokens become two vectors of 28 entries; a rescale that has no weights; an attention step where the two vectors compare with each other and mix; the vector each token started from added back; another rescale; an MLP of 28 to 28 to 28 with a ReLU; the vector added back again; the two vectors added into one of 28 entries; and the readout, which turns 28 entries into 53 numbers. A dashed line marks the flow from left to right.](/blog/grokking-architecture.svg)
 
@@ -134,5 +134,6 @@ Run it with `make run ARGS="--wd 0"` and the network never gets there. That is t
 ## Scope
 
 One task, one size. The numbers come from the run in the repository, on 562 sums and 2,247 unseen ones. The argument that the same trade explains long training and weight decay in other networks is an argument, not a measurement.
+
 
 
