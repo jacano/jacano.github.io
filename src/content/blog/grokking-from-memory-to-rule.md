@@ -25,20 +25,23 @@ Every pair from 0 to 52 gives one sum, so there are 53 × 53 = 2,809. The progra
 
 Each step reads 128 of the 562, drawn again at random. That number is a narrow choice. With 32 or 64 the step is too noisy to find the rule.
 
+## The measure
+
+Every number below is measured on all 562 training sums and all 2,247 unseen ones.
+
+**Accuracy** is the share answered with the exact number. **Loss** is the price of one answer, set by the chance the network gave to the right one. A chance of nine in ten costs 0.1; one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3, which is why the loss figure uses a logarithmic scale.
+
 ## The network
 
-The whole network is one block: one _attention_ step, one _MLP_ (a small feed-forward layer), and one readout.
+![An animated diagram, read left to right. Three tokens enter as boxes, 12, a plus sign, and 35. An arrow leads to a box of vectors, 28 numbers per position. An arrow leads to one block labelled attention, with two head dots joined by a line, and an MLP below it. An arrow leads to a column of 53 scores, one of them highlighted. Dashed connectors flow between the boxes and the block pulses.](/blog/grokking-architecture.svg)
 
-![The block as a chain. Two tokens become two vectors of 28 entries; a rescale that has no weights; an attention step where the two vectors compare with each other and mix; the vector each token started from added back; another rescale; an MLP of 28 to 28 to 28 with a ReLU; the vector added back again; the two vectors added into one of 28 entries; and the readout, which turns 28 entries into 53 numbers. A dashed line marks the flow from left to right.](/blog/grokking-architecture.svg)
+*Figure 1. The chain, in motion: tokens, vectors, one block, and the scores.*
 
-*Figure 1. One block: attention, then an MLP, then the readout.*
+Each number becomes a _vector_: a list of 28 numbers. One table does that, with a row for each of the 53 numbers. Then one _block_: one _attention_ step, one _MLP_, and the sums that carry both forward.
 
-- Each number is a _token_. One table turns it into a _vector_ of 28 numbers.
-- One _attention_ step. Each token builds a _query_ from its vector, and the match between two is the dot product of their queries. A softmax turns the matches into shares that add to one, each token takes a weighted mix, and one projection turns it back into 28 numbers.
-- A small _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative entries into zero, and back to 28 numbers.
-- The two vectors, one per position, are added together, and one readout turns the sum into 53 numbers, one per answer.
+The attention step is the interesting part. Each token builds a _query_ from its vector, and the match between two is the dot product of their queries. A softmax turns the matches into shares that add to one, each token takes a weighted mix, and one projection turns it back into 28 numbers.
 
-Two details are housekeeping, with no weights. Each step adds its result back to the vector it started from, and rescales it first, so the entries stay in a workable range.
+The _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative entries into zero, and back to 28 numbers. Then one readout turns the sum of the two vectors into 53 numbers, one per answer.
 
 Nothing tells the network which position a number sits in: no position table, no index. Addition does not care about the order, and the readout adds the two vectors. The network cannot tell the operands apart, and it does not have to.
 
@@ -55,8 +58,6 @@ Then the red line moves, and not in a straight line. At step 8,250 it falls back
 ![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is 1/53 of the chance for the right answer. The training loss falls to 0.4 by step 750, while the unseen loss climbs to 12 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
 
 *Figure 3. The loss on the right answer, on a logarithmic scale.*
-
-Accuracy counts right answers. The loss looks at the chance behind each answer, and it does not forgive a confident mistake. It is a price: a chance of nine in ten costs 0.1, one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3, which is why the figure uses a logarithmic scale.
 
 At step 0 both curves sit near 4, which is 1/53 of the chance. The blue line falls to 0.4 as the network memorizes. The red line goes the other way, and climbs to 12. That is more than a thousand times less chance than at the start: on four of five unseen sums, the network is sure of the wrong answer.
 
@@ -76,7 +77,7 @@ Every row is one checkpoint of the run, measured on all 562 training sums and al
 
 An early stop would have ended this run at step 4,000, with 25% on the unseen sums and the rule still ahead.
 
-## Why it happens
+## The mechanism
 
 Two solutions explain the 562 training sums. One is a lookup table: one answer for each, fast to learn, and it says nothing about a sum that is not in it. The other is addition modulo 53, which answers every sum.
 
@@ -92,9 +93,11 @@ One limit: the long plateau needs a small dataset. A language model trained on t
 
 ## The control
 
-The main run uses a decay of 0.005. `--wd 0` sets it to zero and changes nothing else. The network then memorizes and stops. The unseen accuracy stays between 20.0% and 20.1% for the whole run, the size grows to 38, and the unseen loss reaches 59.
+The control is the same run with the decay at zero. `--wd 0` sets it to zero and changes nothing else. The network then memorizes and stops. The unseen accuracy, measured on the same 2,247 sums, stays between 20.0% and 20.1% for the whole run, the size of the weights grows to 38, and the unseen loss reaches 59.
 
-One setting is the difference between the table and the rule.
+```
+make run ARGS="--wd 0"
+```
 
 ## Run it
 
@@ -125,4 +128,3 @@ Those four lines are the output, measured on sums the network never saw, and all
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
 
-Run it with `make run ARGS="--wd 0"` and the network never gets there. That is the whole experiment: one number, and the difference between a table and a rule.

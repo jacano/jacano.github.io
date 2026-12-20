@@ -37,6 +37,10 @@ A blind guess among 96 tokens costs 4.56. That is where every run starts.
 
 ## The network
 
+![An animated diagram, read left to right. Three tokens enter as boxes. An arrow leads to a box of vectors, 64 numbers per position. An arrow leads to three blocks in a row, each labelled attention with two head dots. An arrow leads to a column of 96 scores, one of them highlighted. Dashed connectors flow between the boxes and the three blocks light in sequence.](/blog/induction-architecture.svg)
+
+*Figure 1. The chain, in motion: tokens, vectors, three blocks, and the scores.*
+
 Each token becomes a _vector_: a list of 64 numbers. One table does that, with a row for each of the 96 tokens. A second table gives each position its own vector, which is how the network knows where in the string it is.
 
 Then three _blocks_, and nothing else. A block is one _attention_ step, with a rescale before it and a sum after it. There is no feed-forward layer, the dense layer that usually follows attention.
@@ -55,7 +59,7 @@ A last rescale is followed by one final layer, the readout, which turns the vect
 
 ![Induction score against tokens seen, for one, two and three blocks. One block falls to −1.1 and stays there. Two blocks fall to −4.5. Three blocks fall to −4.6 at about three million tokens.](/blog/induction-jump.svg)
 
-*Figure 1. The same measurement for three depths. One block learns a habit and stops; two and three learn the task.*
+*Figure 2. The same measurement for three depths. One block learns a habit and stops; two and three learn the task.*
 
 The horizontal line is zero, which is as good as guessing. One block slides down to −1.1 and never crosses. Two blocks reach −4.5. Three fall at about three million tokens, and that is where the answers start coming out right.
 
@@ -77,11 +81,11 @@ Three runs per depth, each from a different seed (the number that fixes the rand
 
 One block gets 14% of the second copy right: about fourteen times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. The share of right answers can.
 
-## The circuit
+## The mechanism
 
 ![Two panels against tokens seen. Above, the loss on the first copy stays at 4.6 while the loss on the second copy falls to almost nothing at about three million tokens. Below, the attention of one head on the token that followed the earlier copy rises from 0.04 to 0.9 in the same window.](/blog/induction-birth.svg)
 
-*Figure 2. The loss and the head, in the same window.*
+*Figure 3. The loss and the head, in the same window.*
 
 A block holds two **heads**. Each head is one way of looking: its own query, its own keys, its own share of the attention. Above, the loss on the second copy falls. Below, one head goes from 0.04 to 0.9 of its attention on the position that holds the answer.
 
@@ -101,6 +105,14 @@ The two ends are the circuit, and they cannot be the same block. The block that 
 Two controls say the circuit follows tokens and not places. Shuffle the second copy and the answer is gone. Put four random tokens between the copies and it stays, at the same loss.
 
 This run is 59,648 weights on random strings. Olsson et al. found the same circuit in large language models, where it copies a name from the prompt, holds a format, or continues a pattern.
+
+## The control
+
+The control is the same run with one block instead of three. It reaches −1.1 and gets 14% of the second copy right, measured on the same 24 batches, and no amount of training moves it. The whole effect is in the blocks that follow.
+
+```
+make run ARGS="--blocks 1"
+```
 
 ## Run it
 
@@ -124,6 +136,4 @@ the same tokens, shuffled              10.19    2.9 %
 Those three rows are measured on the same 24 batches. The first is the repeat. On the other two the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
-
-Run it with `make run ARGS="--blocks 1"` and the jump disappears. That is the whole experiment: same data, same schedule, one less block.
 
