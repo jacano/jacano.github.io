@@ -98,13 +98,24 @@ The two ends are the circuit, and they cannot be the same block. The block that 
 
 ## Run it
 
+You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes.
+
 ```
 git clone https://github.com/jacano/induction-heads
 cd induction-heads
 make run
 ```
 
-You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes. The run takes about three minutes. It writes one row every 25 steps, prints the head table, and draws the three figures.
+The run takes about three minutes. It writes one row every 25 steps and draws the three figures. At the end it prints the controls and the table of heads:
+
+```
+what the network is shown          second copy   right
+the same string twice                   0.01  100.0 %
+a different string                      9.92    1.0 %
+the same tokens, shuffled              10.19    2.9 %
+```
+
+Those three rows are measured on the same 24 batches. The first is the repeat. On the other two the network is worse than guessing, because it is sure there is a copy and there is none.
 
 Run it with `make run ARGS="--blocks 1"` and the jump disappears. That is the whole experiment: same data, same schedule, one less block.
 
@@ -113,5 +124,7 @@ Run it with `make run ARGS="--blocks 1"` and the jump disappears. That is the wh
 One task, one size, three seeds. The network is 59,648 weights and the strings are random tokens, so nothing here is measured on a real language model. The claim that the circuit carries in-context learning at scale comes from the papers cited, not from these runs.
 
 The other half of the pair is [grokking](/blog/grokking-from-memory-to-rule/). There, the network already answers every training sum and the jump is in generalisation. Here nothing is answered at the start.
+
+
 
 

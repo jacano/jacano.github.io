@@ -102,7 +102,7 @@ One setting is the difference between the table and the rule.
 
 ## Run it
 
-You need the .NET SDK 11 or newer. The first build downloads PyTorch's native library, a few hundred megabytes.
+You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes.
 
 ```
 git clone https://github.com/jacano/grokking-torchsharp
@@ -134,3 +134,4 @@ Run it with `make run ARGS="--wd 0"` and the network never gets there. That is t
 ## Scope
 
 One task, one size. The numbers come from the run in the repository, on 562 sums and 2,247 unseen ones. The argument that the same trade explains long training and weight decay in other networks is an argument, not a measurement.
+
