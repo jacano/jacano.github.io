@@ -135,8 +135,9 @@ what the network is shown          second copy   right
 the same string twice                   0.01  100.0 %
 a different string                      9.92    1.0 %
 the same tokens, shuffled              10.19    2.9 %
+the same string, 4 in between           0.01  100.0 %
 ```
 
-The 3 rows are measured the same way. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
+Those 4 rows are measured the same way. The first and the last show the repeat, with 4 random tokens in the way of the last. The middle 2 are worse than guessing, because the network is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.

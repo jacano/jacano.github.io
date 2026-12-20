@@ -63,11 +63,11 @@ The blue line is the accuracy on the training sums, the red line on the unseen o
 
 Then the red line moves, and not in a straight line. At step 8,250 it falls back to 75% on its way up. The network is moving from one way of answering to another, and for a while it holds both.
 
-![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is a blind guess among 53 answers. The training loss falls to 0.4 by step 750, while the unseen loss climbs to 12 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
+![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is a blind guess among 53 answers. The training loss falls to about 0.35 by step 750, while the unseen loss climbs to 12 and stays above 7 for about 3,000 steps. After step 5,000 the unseen loss falls too, and both end at or below 0.07.](/blog/grokking-loss.svg)
 
 *Figure 3. The loss on the right answer, on a logarithmic scale.*
 
-At step 0 both curves sit near 4, which is a blind guess among 53. The blue line falls to 0.4 as the network memorizes. The red line goes the other way, and climbs to 12, far above the guessing line. On 80% of the unseen sums, the network is sure of the wrong answer.
+At step 0 both curves sit near 4, which is a blind guess among 53. The blue line falls to about 0.35 as the network memorizes. The red line goes the other way, and climbs to 12, far above the guessing line. On 80% of the unseen sums, the network is sure of the wrong answer.
 
 From step 4,000 the red line turns, and both end below 0.08. That is what a rule looks like.
 
