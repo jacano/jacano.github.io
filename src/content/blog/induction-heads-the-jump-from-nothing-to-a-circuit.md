@@ -73,7 +73,7 @@ The horizontal line is zero, which is as good as guessing. The 1-block line slid
 | 2 | 0.29 | 92.7% |
 | **3** | **0.01** | **100.0%** |
 
-Those 3 rows are single runs, measured on the same 24 batches. The score is a difference of losses. At −4.6 the network gives the right token about 100 times more chance on the second copy than on the first.
+Those 3 rows are single runs, measured on the same 24 batches. At −4.6 the network gives the right token about 100 times more chance on the second copy than on the first.
 
 | blocks | accuracy, 3 runs | loss on the second copy |
 | ---: | --- | ---: |
@@ -81,7 +81,7 @@ Those 3 rows are single runs, measured on the same 24 batches. The score is a di
 | 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
 | 3 | 100.0%, 99.6%, 99.9% | 0.01, 0.04, 0.01 |
 
-Every depth gets 3 runs, each from a different seed. The seed is the number that fixes the random draws. All runs are measured on the same 24 batches. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves: 92.1% in the worst run, 92.8% in the best. The moment of the jump moves too: the 3-block runs arrive between 3.2 and 7.9 million tokens.
+Every depth gets 3 runs, measured on the same 24 batches. A seed is the number that fixes the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the 3-block runs arrive between 3.2 and 7.9 million tokens.
 
 The 1-block run gets 14% of the second copy right: about 14 times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. The share of right answers can.
 
@@ -112,7 +112,7 @@ This run is 59,648 weights on random strings. Olsson et al. found the same circu
 
 ## The control
 
-The control is the same run with 1 block instead of 3. It reaches −1.1 and gets 14% of the second copy right, measured on the same 24 batches, and no amount of training moves it. The whole effect is in the blocks that follow.
+The control is the same run with 1 block instead of 3. It reaches −1.1 and gets 14% of the second copy right, measured on 24 batches, and no amount of training moves it. The whole effect is in the blocks that follow.
 
 ```
 make run ARGS="--blocks 1"
@@ -140,6 +140,8 @@ the same tokens, shuffled              10.19    2.9 %
 Those 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
+
 
 
 

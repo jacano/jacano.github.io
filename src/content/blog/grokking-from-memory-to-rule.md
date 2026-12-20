@@ -71,7 +71,7 @@ At step 0 both curves sit near 4, which is a blind guess among 53. The blue line
 
 From step 4,000 the red line turns, and both end below 0.08. That is what a rule looks like.
 
-The table below is the same run, measured at 6 checkpoints.
+The table below is the same run, at 6 checkpoints.
 
 | step | training sums | unseen sums | size of the weights |
 | ---: | ---: | ---: | ---: |
@@ -81,7 +81,7 @@ The table below is the same run, measured at 6 checkpoints.
 | 6,000 | 100.0% | 88.2% | 12.9 |
 | 8,250 | 93.8% | 75.3% | 13.5 |
 | 12,000 | 100.0% | 100.0% | 11.3 |
-Every row is one checkpoint of the run, measured on all 562 training sums and all 2,247 unseen ones.
+Each row is measured on all 562 training sums and all 2,247 unseen ones.
 
 An early stop would have ended this run at step 4,000, with 25% on the unseen sums and the rule still ahead.
 
@@ -135,6 +135,9 @@ Those 4 lines are the output, measured on sums the network never saw, and all 4 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+
+
+
 
 
 
