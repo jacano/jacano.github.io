@@ -7,7 +7,7 @@ excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 
 A small neural network learns to add numbers modulo 53. Inside it there are 6,888 weights.
 
-After 1,000 steps it answers 96% of the sums it trained on, and 19% of the unseen sums. Guessing would give 1.9%, so it has memorized its own sums and little else. Then the rest arrives: slowly at first, then all at once, until every unseen sum is right.
+After 1,000 steps it answers 96% of the sums it trained on, and 19% of the unseen sums. Guessing would give 1.9%, so it has memorized its own sums and little else.
 
 That late jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The network is one _transformer_ block, the kind a large model stacks dozens of times. It is two C# files, and the run, 12,000 steps, takes about 15 seconds.
 
@@ -31,12 +31,12 @@ The whole network is one block.
 
 ![The block as a chain. Two tokens become two vectors of 28 entries; a rescale that has no weights; an attention step where the two vectors score each other and mix; the vector each token started from added back; another rescale; an MLP of 28 to 28 to 28 with a ReLU; the vector added back again; the two vectors added into one of 28 entries; and the readout, which turns 28 entries into 53 scores. A dashed line marks the flow from left to right.](/blog/grokking-architecture.svg)
 
-- Each number is a _token_. One table, with a row for each of the 53 numbers, turns a token into a vector of 28 entries.
-- One _attention_ step. Each token asks a question, and the score of two tokens is the dot product of their questions. A softmax turns the two scores into two shares that add to one, each token takes a weighted mix of the two vectors, and one projection turns the mix back into 28 entries.
+- Each number is a _token_. One table turns it into a vector of 28 entries.
+- One _attention_ step. Each token asks a question, and the score of two is the dot product of their questions. A softmax turns the scores into shares that add to one, each token takes a weighted mix, and one projection turns it back into 28 entries.
 - A small _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative entries into zero, and back to 28 entries.
 - The two vectors, one per position, are added together, and one readout turns the sum into 53 scores.
 
-Two details are housekeeping, with no weights of their own: each step adds its result back to the vector it started from, and each step first rescales the vector so that its entries stay in a workable range.
+Two details are housekeeping, with no weights: each step adds its result back to the vector it started from, and rescales it first, so the entries stay in a workable range.
 
 Nothing tells the network which position a number sits in: no position table, no index. Addition does not care about the order, and the readout adds the two vectors, so the model cannot tell the operands apart, and it does not have to.
 
@@ -98,3 +98,4 @@ inference 0+13 = 13  [ok]  top: 13 (95%), 20 (2%), 32 (1%)
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
 
 The training accuracy is not evidence: it goes up while the network only memorizes, and the unseen loss turns first. The code and the log of the run are in [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp), so anyone can run it and watch the jump.
+
