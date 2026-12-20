@@ -83,7 +83,7 @@ The table below is the same run, at 6 checkpoints.
 | 12,000 | 100.0% | 100.0% | 11.3 |
 Each row is measured on all 562 training sums and all 2,247 unseen ones.
 
-An early stop would have ended this run at step 4,000, with 25% on the unseen sums and the rule still ahead.
+An early stop would have ended this run at step 4,000, with about 25% on the unseen sums and the rule still ahead.
 
 ## Inside the jump
 

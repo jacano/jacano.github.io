@@ -5,7 +5,7 @@ tag: 'Machine Learning'
 excerpt: 'A network of 59,648 weights learns to repeat a string, and a circuit appears inside it.'
 ---
 
-The network is shown random strings, then the same string again. For 3 million tokens it gets 1% of the repeated string right, measured on batches it never trained on. That is what chance gives. Then, in 300,000 tokens, it answers every token right.
+The network is shown random strings, then the same string again. For 3 million tokens it is guessing: 1 token in 96 comes out right. Then, in 300,000 tokens, it answers every token right.
 
 That jump is an **induction head**, from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The interesting part is not that the network learns to copy. It is that nothing was added. The same 59,648 numbers changed job, and the circuit appeared inside them.
 
@@ -29,7 +29,7 @@ The alphabet holds 96 _tokens_. A token is one symbol of the input, and a string
 
 Training is the loop that shows the network examples and corrects it after each one. It reads 128 strings at a time, and that group is one _batch_. Every string in a batch has the same length, picked once for the batch, and the next batch picks another. That matters. With a fixed length the network could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
 
-The measurement uses its own 24 batches, drawn once and never trained on.
+The loss is measured on 24 batches of 128 strings, drawn once and never trained on. The accuracy is measured on 128 more strings of 24 tokens.
 
 ## The measure
 
@@ -73,7 +73,7 @@ The horizontal line is zero, which is as good as guessing. The 1-block line slid
 | 2 | 0.29 | 92.7% |
 | **3** | **0.01** | **100.0%** |
 
-Those 3 rows are single runs, measured on the same 24 batches. At −4.6 the network gives the right token about 100 times more chance on the second copy than on the first.
+Those 3 rows are single runs, measured the same way. At −4.6 the network gives the right token about 100 times more chance on the second copy than on the first.
 
 | blocks | accuracy, 3 runs | loss on the second copy |
 | ---: | --- | ---: |
@@ -81,7 +81,7 @@ Those 3 rows are single runs, measured on the same 24 batches. At −4.6 the net
 | 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
 | 3 | 100.0%, 99.6%, 99.9% | 0.01, 0.04, 0.01 |
 
-Every depth gets 3 runs, measured on the same 24 batches. A seed is the number that sets the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the 3-block runs arrive between 3.2 and 7.9 million tokens.
+Every depth gets 3 runs, measured the same way. A seed is the number that sets the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the 3-block runs arrive between 3.2 and 7.9 million tokens.
 
 The 1-block run gets 14% of the second copy right: about 14 times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. The share of right answers can.
 
@@ -112,7 +112,7 @@ This run is 59,648 weights on random strings. Olsson et al. found the same circu
 
 ## The control
 
-The control is the same run with 1 block instead of 3. It reaches −1.1 and gets 14% of the second copy right, measured on the same 24 batches, and no amount of training moves it. The whole effect is in the blocks that follow.
+The control is the same run with 1 block instead of 3. It reaches −1.1 and gets 14% of the second copy right, measured the same way, and no amount of training moves it. The whole effect is in the blocks that follow.
 
 ```
 make run ARGS="--blocks 1"
@@ -137,6 +137,6 @@ a different string                      9.92    1.0 %
 the same tokens, shuffled              10.19    2.9 %
 ```
 
-The 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
+The 3 rows are measured the same way. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
