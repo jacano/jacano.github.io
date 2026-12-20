@@ -5,9 +5,9 @@ tag: 'Machine Learning'
 excerpt: 'A network of 59,648 weights learns to repeat a string, and a circuit appears inside it.'
 ---
 
-For 3 million tokens the network is guessing. Then, over the next 300,000 tokens, it answers every token right.
+The network is shown random strings, then the same string again. For 3 million tokens it gets about 1 in 100 right, which is chance. Then, in 300,000 tokens, it answers every token right.
 
-That jump is an **induction head**, from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The interesting part is not that the network learns to copy. It is that nothing was added: the same 59,648 numbers changed job, and the circuit appeared inside them.
+That jump is an **induction head**, from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The interesting part is not that the network learns to copy. It is that nothing was added. The same 59,648 numbers changed job, and the circuit appeared inside them.
 
 This is the measurement, the mechanism, and a 59,648-weight implementation you can run in 3 minutes. Its companion is [grokking, the jump from memory to rule](/blog/grokking-from-memory-to-rule/), where the network already knows the answers and the jump is in generalisation. The code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
 
@@ -140,6 +140,9 @@ the same tokens, shuffled              10.19    2.9 %
 Those 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
+
+
 
 
 
