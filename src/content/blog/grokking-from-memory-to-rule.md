@@ -72,6 +72,14 @@ The main run uses a decay of 0.005. `--wd 0` sets it to zero and changes nothing
 
 One setting is the difference between the table and the rule.
 
+## Why it matters
+
+The usual advice is to stop training when the validation loss stops improving. This run shows what that advice misses: the network can still be improving underneath, and the number that matters can turn after four thousand flat steps.
+
+The turn comes from a competition. Two solutions fit the training sums equally well, and weight decay decides between them, because a table needs larger weights than a rule. That is the argument for a long run, and for a decay at all: they give the cheaper solution time to win.
+
+One limit: the long plateau needs a small dataset. A model trained on trillions of tokens cannot memorize them all, so it is pushed to generalize from the start.
+
 ## Reproduce it
 
 You need the .NET SDK 11 or newer. The first build downloads PyTorch's native library, a few hundred megabytes.
@@ -98,4 +106,5 @@ inference 0+13 = 13  [ok]  top: 13 (95%), 20 (2%), 32 (1%)
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
 
 The training accuracy is not evidence: it goes up while the network only memorizes, and the unseen loss turns first. The code and the log of the run are in [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp), so anyone can run it and watch the jump.
+
 
