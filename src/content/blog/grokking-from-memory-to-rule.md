@@ -5,15 +5,15 @@ tag: 'Machine Learning'
 excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 ---
 
-The network trains on 562 sums. After a thousand steps it answers 96% of those, and 19% of the 2,247 it never saw, measured the same way. Guessing would give 1.9%, so it has memorized its own sums and little else. It stays near that for four thousand steps. Then it learns to add.
+The network trains on 562 sums. After 1,000 steps it answers 96% of those, and 19% of the 2,247 it never saw, measured the same way. Guessing would give 1.9%, so it has memorized its own sums and little else. It stays near that for 4,000 steps. Then it learns to add.
 
-That late jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The interesting part is not that the network gets better. It is that the network was already perfect on everything it could see, and the thing that changed was which of two solutions it was using.
+That late jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The interesting part is not that the network gets better. It is that the network was already perfect on everything it could see, and the thing that changed was which of 2 solutions it was using.
 
-This is the measurement, the mechanism, and a 6,888-weight implementation you can run in fifteen seconds. Its companion is [induction heads](/blog/induction-heads-the-jump-from-nothing-to-a-circuit/), where a network learns a task it could not do at all. The code is at [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp).
+This is the measurement, the mechanism, and a 6,888-weight implementation you can run in 15 seconds. Its companion is [induction heads](/blog/induction-heads-the-jump-from-nothing-to-a-circuit/), where a network learns a task it could not do at all. The code is at [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp).
 
 ## The task
 
-Add the two numbers, then divide by 53 and keep the remainder. The answer is always a number from 0 to 52:
+Add the 2 numbers, then divide by 53 and keep the remainder. The answer is always a number from 0 to 52:
 
 ```
 12 + 35 = 47          below 53, so it stays
@@ -33,23 +33,23 @@ Training reads 128 of the 562 at a time, and that group is one _batch_, drawn ag
 
 Every number below is measured on all 562 training sums and all 2,247 unseen ones.
 
-**Accuracy** is the share answered exactly right. **Loss** is the price of one answer, set by the chance the network gave to the right answer. A chance of nine in ten costs 0.1; one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3, which is why the loss figure uses a logarithmic scale.
+**Accuracy** is the share answered exactly right. **Loss** is the price of one answer, set by the chance the network gave to the right answer. A chance of 9 in 10 costs 0.1; 1 in 1,000 costs 7. Each time the chance falls by a factor of 10, the price rises by about 2.3, which is why the loss figure uses a logarithmic scale.
 
 ## The network
 
 Each number is a _token_. A token becomes a _vector_: a list of 28 numbers. One table does that, with a row for each token.
 
-![An animated diagram, read left to right. Three tokens enter as boxes, 12, a plus sign, and 35. An arrow leads to a box of vectors, 28 numbers per position. An arrow leads to one block labelled attention, with two head dots joined by a line, and an MLP below it. An arrow leads to a column of 53 scores, one of them highlighted. Dashed connectors flow between the boxes and the block pulses.](/blog/grokking-architecture.svg)
+![An animated diagram, read left to right. 3 tokens enter as boxes, 12, a plus sign, and 35. An arrow leads to a box of vectors, 28 numbers per position. An arrow leads to 1 block labelled attention, with 2 head dots joined by a line, and an MLP below it. An arrow leads to a column of 53 scores, one of them highlighted. Dashed connectors flow between the boxes and the block pulses.](/blog/grokking-architecture.svg)
 
-*Figure 1. The chain, in motion: tokens, vectors, one block, and the scores.*
+*Figure 1. The chain, in motion: tokens, vectors, 1 block, and the scores.*
 
-Then one _block_. A block is one _attention_ step, with a rescale before it and a sum after it, followed by one _MLP_.
+Then 1 _block_. A block is one _attention_ step, with a rescale before it and a sum after it, followed by one _MLP_.
 
 The attention step is the interesting part. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. In this block the query is also the key, because one table does both jobs. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched, and one projection turns that mix back into 28 numbers.
 
-The _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative entries into zero, and back to 28 numbers. Then the readout turns the sum of the two vectors into one number per answer. There are 53, from 0 to 52.
+The _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative entries into zero, and back to 28 numbers. Then the readout turns the sum of the 2 vectors into one number per answer. There are 53, from 0 to 52.
 
-Nothing tells the network which position a number sits in: no position table, no index. Addition does not care about the order, and the readout adds the two vectors. The network cannot tell the operands apart, and it does not have to.
+Nothing tells the network which position a number sits in: no position table, no index. Addition does not care about the order, and the readout adds the 2 vectors. The network cannot tell the operands apart, and it does not have to.
 
 ## The jump
 
@@ -57,7 +57,7 @@ Nothing tells the network which position a number sits in: no position table, no
 
 *Figure 2. Accuracy on the 562 training sums and on the 2,247 unseen ones.*
 
-The blue line is the accuracy on the training sums, the red line on the unseen ones. The network is near perfect on what it studied, and flat on everything else, for four thousand steps.
+The blue line is the accuracy on the training sums, the red line on the unseen ones. The network is near perfect on what it studied, and flat on everything else, for 4,000 steps.
 
 Then the red line moves, and not in a straight line. At step 8,250 it falls back to 75% on its way up. The network is moving from one way of answering to another, and for a while it holds both.
 
@@ -65,11 +65,11 @@ Then the red line moves, and not in a straight line. At step 8,250 it falls back
 
 *Figure 3. The loss on the right answer, on a logarithmic scale.*
 
-At step 0 both curves sit near 4, which is 1/53 of the chance. The blue line falls to 0.4 as the network memorizes. The red line goes the other way, and climbs to 12. That is more than a thousand times less chance than at the start: on four of five unseen sums, the network is sure of the wrong answer.
+At step 0 both curves sit near 4, which is 1/53 of the chance. The blue line falls to 0.4 as the network memorizes. The red line goes the other way, and climbs to 12. That is more than 1,000 times less chance than at the start: on 4 of 5 unseen sums, the network is sure of the wrong answer.
 
 From step 4,000 the red line turns, and both end below 0.08. That is what a rule looks like.
 
-The table below is the same run, measured at six checkpoints.
+The table below is the same run, measured at 6 checkpoints.
 
 | step | training sums | unseen sums | size of the weights |
 | ---: | ---: | ---: | ---: |
@@ -85,7 +85,7 @@ An early stop would have ended this run at step 4,000, with 25% on the unseen su
 
 ## The mechanism
 
-Two solutions explain the 562 training sums. One is a lookup table: one answer for each, fast to learn, and it says nothing about a sum that is not in it. The other is addition modulo 53, which answers every sum.
+2 solutions explain the 562 training sums. The first is a lookup table: one answer for each, fast to learn, and it says nothing about a sum that is not in it. The other is addition modulo 53, which answers every sum.
 
 Both fit the training sums equally well. **Weight decay** decides between them. At every step each weight drifts a little towards zero, so none can grow for free. A table needs big weights, because each stored answer has to come out above the other 52 for that sum. The rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
 
@@ -117,7 +117,7 @@ make run
 
 The run writes a CSV with one row every 250 steps and the figures of this article. The last 2,000 of its 12,000 steps take the learning rate to zero, so the run ends on the solution it found.
 
-At the end the network answers four sums it never trained on:
+At the end the network answers 4 sums it never trained on:
 
 ```
 inference 12+35 = 47  [ok]  top: 47 (97%), 6 (1%), 40 (0%)
@@ -126,13 +126,16 @@ inference 50+50 = 47  [ok]  top: 47 (97%), 13 (1%), 6 (1%)
 inference 0+13 = 13  [ok]  top: 13 (95%), 20 (2%), 32 (1%)
 ```
 
-Those four lines are the output, measured on sums the network never saw, and all four are right.
+Those 4 lines are the output, measured on sums the network never saw, and all 4 are right.
 
 ![The chance the network gives to each of the 53 possible answers for 12 + 35: answer 47 takes 97%, and every other answer stays close to 0%, so the network solves one of the unseen sums.](/blog/grokking-probabilities.svg)
 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+
+
+
 
 
 
