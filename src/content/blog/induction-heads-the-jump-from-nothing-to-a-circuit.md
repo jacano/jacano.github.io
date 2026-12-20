@@ -85,7 +85,7 @@ Every depth gets 3 runs, each from a different seed (the number that fixes the r
 
 1 block gets 14% of the second copy right: about 14 times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. The share of right answers can.
 
-## The mechanism
+## Inside the jump
 
 ![2 panels against tokens seen. Above, the loss on the first copy stays at 4.6 while the loss on the second copy falls to almost nothing at about 3 million tokens. Below, the attention of one head on the token that followed the earlier copy rises from 0.04 to 0.9 in the same window.](/blog/induction-birth.svg)
 
@@ -140,6 +140,7 @@ the same tokens, shuffled              10.19    2.9 %
 Those 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
 
 
 

@@ -85,7 +85,7 @@ Every row is one checkpoint of the run, measured on all 562 training sums and al
 
 An early stop would have ended this run at step 4,000, with 25% on the unseen sums and the rule still ahead.
 
-## The mechanism
+## Inside the jump
 
 2 solutions explain the 562 training sums. The first is a lookup table: one answer for each, fast to learn, and it says nothing about a sum that is not in it. The other is addition modulo 53, which answers every sum.
 
@@ -135,6 +135,7 @@ Those 4 lines are the output, measured on sums the network never saw, and all 4 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+
 
 
 
