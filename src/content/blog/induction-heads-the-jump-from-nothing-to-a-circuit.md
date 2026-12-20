@@ -39,7 +39,7 @@ The measurement uses its own 24 batches, drawn once and never trained on.
 
 ## The network
 
-A token becomes a _vector_: a list of 64 numbers. A table maps each token to its vector, one row per token. A second table gives each position its own vector, which is how the network knows where in the string it is.
+A token becomes a _vector_: a list of 64 numbers. A table maps each token to its vector, one row each. A second table gives each position its own vector, which is how the network knows where in the string it is.
 
 ![An animated diagram, read left to right. 3 tokens enter as boxes. An arrow leads to a box of vectors, 64 numbers per position. An arrow leads to 3 blocks in a row, each labelled block 0, block 1, block 2 with 2 head dots. An arrow leads to a column of 96 scores, one of them highlighted. Dashed connectors flow between the boxes and the 3 blocks light in sequence.](/blog/induction-architecture.svg)
 
@@ -81,7 +81,7 @@ Those 3 rows are single runs, measured on the same 24 batches. At −4.6 the net
 | 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
 | 3 | 100.0%, 99.6%, 99.9% | 0.01, 0.04, 0.01 |
 
-Every depth gets 3 runs, measured on the same 24 batches. A seed is the number that fixes the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the 3-block runs arrive between 3.2 and 7.9 million tokens.
+Every depth gets 3 runs, measured on the same 24 batches. A seed is the number that sets the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the 3-block runs arrive between 3.2 and 7.9 million tokens.
 
 The 1-block run gets 14% of the second copy right: about 14 times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. The share of right answers can.
 
@@ -137,13 +137,6 @@ a different string                      9.92    1.0 %
 the same tokens, shuffled              10.19    2.9 %
 ```
 
-Those 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
+The 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
-
-
-
-
-
-
-
