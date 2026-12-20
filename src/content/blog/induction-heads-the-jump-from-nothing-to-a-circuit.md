@@ -39,7 +39,7 @@ The measurement uses its own 24 batches, drawn once and never trained on.
 
 ## The network
 
-A token becomes a _vector_: a list of 64 numbers. One table does that, with a row for each token. A second table gives each position its own vector, which is how the network knows where in the string it is.
+A token becomes a _vector_: a list of 64 numbers. A table does that: one row for each token, and the row is the vector. A second table gives each position its own vector, which is how the network knows where in the string it is.
 
 ![An animated diagram, read left to right. 3 tokens enter as boxes. An arrow leads to a box of vectors, 64 numbers per position. An arrow leads to 3 blocks in a row, each labelled block 0, block 1, block 2 with 2 head dots. An arrow leads to a column of 96 scores, one of them highlighted. Dashed connectors flow between the boxes and the 3 blocks light in sequence.](/blog/induction-architecture.svg)
 
@@ -63,9 +63,9 @@ A last rescale is followed by one final layer, the readout, which turns the vect
 
 ![Induction score against tokens seen, for 1, 2 and 3 blocks. 1 block falls to −1.1 and stays there. 2 blocks fall to −4.5. 3 blocks fall to −4.6 at about 3 million tokens.](/blog/induction-jump.svg)
 
-*Figure 2. The same measurement for 3 depths. 1 block learns a habit and stops; 2 and 3 learn the task.*
+*Figure 2. The same measurement for 3 depths. The 1-block run learns a habit and stops; the 2- and 3-block runs learn the task.*
 
-The horizontal line is zero, which is as good as guessing. 1 block slides down to −1.1 and never crosses. 2 blocks reach −4.5. 3 blocks fall at about 3 million tokens, and that is where the answers start coming out right.
+The horizontal line is zero, which is as good as guessing. The 1-block line slides down to −1.1 and never crosses. The 2-block line reaches −4.5. The 3-block line falls at about 3 million tokens, and that is where the answers start coming out right.
 
 | blocks | loss on the second copy | accuracy |
 | ---: | ---: | ---: |
@@ -81,9 +81,9 @@ Those 3 rows are single runs, measured on the same 24 batches. The score is a di
 | 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
 | 3 | 100.0%, 99.6%, 99.9% | 0.01, 0.04, 0.01 |
 
-Every depth gets 3 runs, each from a different seed (the number that fixes the random draws), measured on the same 24 batches. 1 block is always at the bottom of that range, and 3 is always at the top. The middle row moves: 92.1% in the worst run, 92.8% in the best. The moment of the jump moves too: the 3-block runs arrive between 3.2 and 7.9 million tokens.
+Every depth gets 3 runs, each from a different seed. The seed is the number that fixes the random draws. All runs are measured on the same 24 batches. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves: 92.1% in the worst run, 92.8% in the best. The moment of the jump moves too: the 3-block runs arrive between 3.2 and 7.9 million tokens.
 
-1 block gets 14% of the second copy right: about 14 times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. The share of right answers can.
+The 1-block run gets 14% of the second copy right: about 14 times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. The share of right answers can.
 
 ## Inside the jump
 
@@ -106,7 +106,7 @@ Block 2 does the second. A head looks for the position whose previous token is t
 
 Both ends are the circuit, and they cannot be the same block. The block that finds the previous token would have to write it down before reading it, and one attention step happens all at once.
 
-2 controls say the circuit follows tokens and not places. Shuffle the second copy and the answer is gone. Put 4 random tokens between the copies and it stays, at the same loss.
+The 2 controls say the circuit follows tokens and not places. Shuffle the second copy and the answer is gone. Put 4 random tokens between the copies and it stays, at the same loss.
 
 This run is 59,648 weights on random strings. Olsson et al. found the same circuit in large language models, where it copies a name from the prompt, holds a format, or continues a pattern.
 
@@ -140,3 +140,5 @@ the same tokens, shuffled              10.19    2.9 %
 Those 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
+

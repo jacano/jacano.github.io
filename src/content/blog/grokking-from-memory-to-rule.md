@@ -27,7 +27,7 @@ Every pair from 0 to 52 gives one sum, so there are 53 × 53 = 2,809. Nothing is
 
 The run trains on 562 of them, picked with a shuffle, and measures the other 2,247, which the network never sees. That is the only proof that it learned addition: a network can always repeat a sum it has seen.
 
-Training is the loop that shows the network examples and corrects it after each one. It reads 128 of the 562 at a time, and that group is one _batch_, drawn again at random. That number is a narrow choice. With 32 or 64 the step is too noisy to find the rule.
+Training is the loop that shows the network examples and corrects it after each one. It reads 128 of the 562 at a time, and that group is one _batch_, drawn again at random. A batch of 128 is a narrow choice. With 32 or 64 the step is too noisy to find the rule.
 
 ## The measure
 
@@ -37,7 +37,7 @@ Every accuracy and loss below is measured on all 562 training sums and all 2,247
 
 ## The network
 
-Each number is a _token_. A token is one symbol of the input. A token becomes a _vector_: a list of 28 numbers. One table does that, with a row for each token.
+Each number is a _token_. A token is one symbol of the input. A token becomes a _vector_: a list of 28 numbers. A table does that: one row for each token, and the row is the vector.
 
 ![An animated diagram, read left to right. 3 tokens enter as boxes, 12, a plus sign, and 35. An arrow leads to a box of vectors, 28 numbers per position. An arrow leads to 1 block labelled attention, with 2 head dots joined by a line, and an MLP below it. An arrow leads to a column of 53 scores, one of them highlighted. Dashed connectors flow between the boxes and the block pulses.](/blog/grokking-architecture.svg)
 
@@ -47,7 +47,7 @@ Then 1 _block_. A block is one _attention_ step, with 2 small helpers. The first
 
 The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. In this block the query is also the key, because one table does both jobs. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched, and one projection turns that mix back into 28 numbers.
 
-The _MLP_ follows: a linear layer of 28 to 28, then a ReLU that turns every negative entry into zero, then 28 numbers again. Then the readout turns the sum of the 2 vectors into one number per answer. There are 53, from 0 to 52.
+The _MLP_ follows: a linear layer of 28 to 28, a ReLU that turns every negative entry into zero, and 28 numbers again. Then the readout turns the sum of the 2 vectors into one number per answer. There are 53, from 0 to 52.
 
 Everything the network learns is in its _weights_: 6,888 numbers.
 
@@ -87,7 +87,7 @@ An early stop would have ended this run at step 4,000, with 25% on the unseen su
 
 ## Inside the jump
 
-2 solutions explain the 562 training sums. The first is a lookup table: one answer for each, fast to learn, and it says nothing about a sum that is not in it. The other is addition modulo 53, which answers every sum.
+There are 2 ways to pass the training sums. The first is a lookup table: one answer for each, fast to learn, and it says nothing about a sum that is not in it. The other is addition modulo 53, which answers every sum.
 
 Both fit the training sums equally well. **Weight decay** decides between them. At every step each weight drifts a little towards zero, so none can grow for free. A table needs big weights, because each stored answer has to come out above the other 52 for that sum. The rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
 
@@ -135,3 +135,5 @@ Those 4 lines are the output, measured on sums the network never saw, and all 4 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+
+
