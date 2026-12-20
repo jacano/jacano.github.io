@@ -25,9 +25,9 @@ Nothing in the first copy can be guessed. The tokens come out of a hat, and the 
 
 ## The data
 
-The alphabet holds 96 tokens, and a string holds between 8 and 32 of them. Nothing is stored: every example is built while the run is going. Any token can follow any other, which is what makes the first copy a dead end.
+The alphabet holds 96 _tokens_. A token is one symbol, and a string holds between 8 and 32 of them. Nothing is stored: every example is built while the run is going. Any token can follow any other, which is what makes the first copy a dead end.
 
-Training reads 128 strings at a time, and that group is one _batch_. Every string in a batch has the same length, drawn once for the batch, and the next batch draws another. That matters. With a fixed length the network could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
+Training is the loop that shows the network examples and corrects it after each one. It reads 128 strings at a time, and that group is one _batch_. Every string in a batch has the same length, drawn once for the batch, and the next batch draws another. That matters. With a fixed length the network could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
 
 The measurement uses its own 24 batches, drawn once from a seed and never trained on.
 
@@ -45,9 +45,11 @@ Each token becomes a _vector_: a list of 64 numbers. One table does that, with a
 
 *Figure 1. The chain, in motion: tokens, vectors, 3 blocks, and the scores.*
 
-Then 3 _blocks_, and nothing else. A block is one _attention_ step, with a rescale before it and a sum after it. There is no feed-forward layer, the dense layer that usually follows attention.
+Then 3 _blocks_, and nothing else. A block is one _attention_ step, with two small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. There is no feed-forward layer, the dense layer that usually follows attention.
 
-The attention step is the interesting part. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched. One projection turns that mix back into 64 numbers.
+The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched. One projection turns that mix back into 64 numbers.
+
+Everything the network learns is in its _weights_.
 
 | blocks | weights |
 | ---: | ---: |
@@ -138,6 +140,8 @@ the same tokens, shuffled              10.19    2.9 %
 Those 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
+
 
 
 
