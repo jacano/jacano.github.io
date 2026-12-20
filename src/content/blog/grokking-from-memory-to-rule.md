@@ -27,7 +27,7 @@ Every pair from 0 to 52 gives one sum, so there are 53 × 53 = 2,809. Nothing is
 
 The run trains on 562 of them, picked with a shuffle, and measures the other 2,247, which the network never sees. That is the only proof that it learned addition: a network can always repeat a sum it has seen.
 
-Training is the loop that shows the network examples and corrects it after each one. It reads 128 of the 562 at a time, and that group is one _batch_, drawn again at random. A batch of 128 is a narrow choice. With 32 or 64 the step is too noisy to find the rule.
+Training is the loop that shows the network examples and corrects it after each one. It reads 128 of the 562 at a time, and that group is one _batch_, drawn again at random. The batch size matters: with 32 or 64 the step is too noisy to find the rule.
 
 ## The measure
 
@@ -37,7 +37,7 @@ Every accuracy and loss below is measured on all 562 training sums and all 2,247
 
 ## The network
 
-Each number is a _token_. A token is one symbol of the input. A token becomes a _vector_: a list of 28 numbers. A table does that: one row for each token, and the row is the vector.
+Each number is a _token_. A token is one symbol of the input. A token becomes a _vector_: a list of 28 numbers. A table maps each token to its vector, one row per token.
 
 ![An animated diagram, read left to right. 3 tokens enter as boxes, 12, a plus sign, and 35. An arrow leads to a box of vectors, 28 numbers per position. An arrow leads to 1 block labelled attention, with 2 head dots joined by a line, and an MLP below it. An arrow leads to a column of 53 scores, one of them highlighted. Dashed connectors flow between the boxes and the block pulses.](/blog/grokking-architecture.svg)
 
@@ -135,6 +135,8 @@ Those 4 lines are the output, measured on sums the network never saw, and all 4 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+
+
 
 
 
