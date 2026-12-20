@@ -7,9 +7,9 @@ excerpt: 'A network of 59,648 weights learns to repeat a string, and a circuit a
 
 For three million tokens the network is guessing. Then, in about three hundred thousand, it answers every token right. The weights did not change shape; they changed job.
 
-That jump is the smallest example of a capability appearing from nothing, and the circuit behind it is the one that makes a prompt work: the model reads what you wrote, and copies what came after it last time.
+That jump is the smallest example of a capability appearing from nothing. The circuit behind it is the one that makes a prompt work: the network reads what you wrote, and copies what came after it last time.
 
-Here is the measurement, the circuit, and a 59,648-weight implementation you can run in three minutes. The observation comes from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022); the code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
+Here is the measurement, the circuit, and a 59,648-weight implementation you can run in three minutes. The observation comes from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
 
 ## The task
 
@@ -19,25 +19,29 @@ The network reads a random string, and then the same string again:
 7 42 3 91 15 68 ... | 7 42 3 91 15 68 ...
 ```
 
-At each position it rates each of the 96 tokens, and the highest score is its answer. Nothing in the first copy can be guessed: the tokens come out of a hat, and the next one is as likely to be any of them. The second copy is the same string, so it can be guessed exactly, but only by a network that has worked out how to look back.
+At each position it rates each of the 96 tokens. The highest rating is its answer.
 
-The length moves between 8 and 32 tokens from one batch to the next. A batch is the 128 strings that one training step reads. That moving length matters. With a fixed one, a head could learn to look a fixed distance back, which breaks the moment the repeat gets longer or shorter.
+Nothing in the first copy can be guessed. The tokens come out of a hat, and the next one is as likely to be any of them. The second copy is the same string, so it can be guessed exactly, but only by a network that has worked out how to look back.
+
+The length moves between 8 and 32 tokens from one batch to the next. A batch is the 128 strings that one training step reads. That moving length matters. With a fixed one, a head could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
 
 ## The measure
 
 Every number below comes from the same place: 24 batches of 128 strings, drawn once from a seed, never trained on.
 
-**Right** is the share of the second copy the network answers with the exact token. **Price** is the mean loss on the second copy, and the loss is the chance the network gave to the right token turned into a number: a chance of nine in ten costs 0.1, one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3. **Score** is that price minus the price on the first copy, so zero means the repeat was worth nothing to the network.
+**Loss** is the mean over the second copy. The loss of one answer is a price, set by the chance the network gave to the right token. A chance of nine in ten costs 0.1; one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3.
+
+**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing. **Accuracy** is the share of the second copy answered with the exact token.
 
 A blind guess among 96 tokens costs 4.56. That is where every run starts.
 
-## The model
+## The network
 
 Each token becomes a _vector_: a list of 64 numbers. One table does that, with a row for each of the 96 tokens. A second table gives each position its own vector, which is how the network knows where in the string it is.
 
-Then three _blocks_, and nothing else. A block is one _attention_ step, with a rescale before it and a sum after it; there is no feed-forward layer, the dense layer that usually follows attention.
+Then three _blocks_, and nothing else. A block is one _attention_ step, with a rescale before it and a sum after it. There is no feed-forward layer, the dense layer that usually follows attention.
 
-The attention step is the interesting part. Each position builds a _query_ from its vector, and every position it is allowed to see offers a _key_. The match between a query and a key becomes a number, higher for a better match, and a softmax turns the numbers of a position into shares that add to one, so the best match takes the largest share. Each position then takes a weighted mix of the _values_, the vectors of the positions it matched, and one projection turns that mix back into 64 numbers.
+The attention step is the interesting part. Each position builds a _query_ from its vector, and every position it is allowed to see offers a _key_. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each position then takes a weighted mix of the _values_, the vectors of the positions it matched. One projection turns that mix back into 64 numbers.
 
 | blocks | weights |
 | ---: | ---: |
@@ -55,21 +59,21 @@ A last rescale is followed by one final layer, the readout, which turns the vect
 
 The horizontal line is zero, which is as good as guessing. One block slides down to −1.1 and never crosses. Two blocks reach −4.5. Three fall at about three million tokens, and that is where the answers start coming out right.
 
-| blocks | price on the second copy | right |
+| blocks | loss on the second copy | accuracy |
 | ---: | ---: | ---: |
 | 1 | 3.76 | 14.0% |
 | 2 | 0.29 | 92.7% |
 | **3** | **0.01** | **100.0%** |
 
-Those three rows are single runs, measured on the same 24 batches. The score keeps the unit of the price, so it reads directly: 2.3 points is a factor of ten in the chance. At −4.6 the network is about a hundred times more likely to give the right token on the second copy than on the first.
+Those three rows are single runs, measured on the same 24 batches. The score keeps the unit of the loss, so it reads directly: 2.3 points is a factor of ten in the chance. At −4.6 the network is about a hundred times more likely to give the right token on the second copy than on the first.
 
 ## The circuit
 
 ![Two panels against tokens seen. Above, the loss on the first copy stays at 4.6 while the loss on the second copy falls to almost nothing at about three million tokens. Below, the attention of one head on the token that followed the earlier copy rises from 0.04 to 0.9 in the same window.](/blog/induction-birth.svg)
 
-*Figure 2. The price and the head, in the same window.*
+*Figure 2. The loss and the head, in the same window.*
 
-A block holds two **heads**, and each head is one way of looking: its own query, its own keys, its own share of the attention. Above, the price on the second copy falls. Below, one head goes from 0.04 to 0.9 of its attention on the position that holds the answer.
+A block holds two **heads**. Each head is one way of looking: its own query, its own keys, its own share of the attention. Above, the loss on the second copy falls. Below, one head goes from 0.04 to 0.9 of its attention on the position that holds the answer.
 
 | block | head | previous token | after the earlier copy |
 | ---: | ---: | ---: | ---: |
@@ -78,7 +82,7 @@ A block holds two **heads**, and each head is one way of looking: its own query,
 | 2 | 0 | 0.028 | 0.507 |
 | 2 | 1 | 0.000 | **0.955** |
 
-Each row is the mean attention of one head over the queries of the second copy. Block 0 does the first step: its head moves the token at `p - 1` into position `p`, so every position now carries, underneath its own token, the token that came before it.
+Each row is the mean attention of one head over the queries of the second copy. Block 0 does the first step. Its head moves the token at `p - 1` into position `p`, so every position now carries, underneath its own token, the token that came before it.
 
 Block 2 does the second. A head looks for the position whose previous token is the token it is reading now. That position is `p - L + 1`, the copy from last time, and the token sitting there is the answer. It puts 0.955 of its attention on that position, and copies the token it finds.
 
@@ -86,11 +90,11 @@ The two ends are the circuit, and they cannot be the same block. The block that 
 
 ## What the numbers do not say
 
-**A falling score is not proof.** One block reaches −1.1 and gets 14% right on the same sample, which is fourteen times chance and nowhere near the task. If you stop at the loss gap, you cannot tell a habit from a circuit. The share of right answers is what separates them.
+**A falling score is not proof.** One block reaches −1.1 and gets 14% of the second copy right on the same sample. That is fourteen times chance, and nowhere near the task. If you stop at the loss, you cannot tell a habit from a circuit.
 
-**It is not a trick about position.** Shuffle the second copy and the answer is gone. Put four random tokens between the two copies and it stays, at the same price. The network follows the tokens, not their places.
+**It is not a trick about position.** Shuffle the second copy and the answer is gone. Put four random tokens between the two copies and it stays, at the same loss. The network follows the tokens, not their places.
 
-**It is not about size.** One block with more width still cannot do it, because the circuit needs two steps in two places. Depth, not parameters, is what makes it possible here.
+**It is not about size.** One block with more width still cannot do it, because the circuit needs two steps in two places. Depth makes it possible here, not the number of weights.
 
 ## Run it
 
@@ -100,7 +104,7 @@ cd induction-heads
 make run
 ```
 
-You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes. The run takes about three minutes, writes one row every 25 steps, prints the head table, and draws the three figures.
+You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes. The run takes about three minutes. It writes one row every 25 steps, prints the head table, and draws the three figures.
 
 Run it with `make run ARGS="--blocks 1"` and the jump disappears. That is the whole experiment: same data, same schedule, one less block.
 

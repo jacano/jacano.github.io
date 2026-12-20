@@ -21,26 +21,26 @@ Add the two numbers, then divide by 53 and keep the remainder. The answer is alw
 50 + 50 = 100         100 - 53 = 47
 ```
 
-Every pair from 0 to 52 gives one sum, so there are 53 × 53 = 2,809. The program builds all of them when it starts; there is no data file. I train on 562, picked at random, and measure the other 2,247, which the network never sees. That is the only proof that it learned addition: a network can always repeat a sum it has seen.
+Every pair from 0 to 52 gives one sum, so there are 53 × 53 = 2,809. The program builds all of them when it starts; there is no data file. I train on 562, picked at random, and measure the other 2,247, which the network never sees. That is the only proof that it learned addition. A network can always repeat a sum it has seen.
 
-Each step reads 128 of the 562, drawn again at random. That number is a narrow choice: with 32 or 64 the step is too noisy to find the rule.
+Each step reads 128 of the 562, drawn again at random. That number is a narrow choice. With 32 or 64 the step is too noisy to find the rule.
 
-## The model
+## The network
 
 The whole network is one block: one _attention_ step, one _MLP_, and one readout.
 
-![The block as a chain. Two tokens become two vectors of 28 entries; a rescale that has no weights; an attention step where the two vectors score each other and mix; the vector each token started from added back; another rescale; an MLP of 28 to 28 to 28 with a ReLU; the vector added back again; the two vectors added into one of 28 entries; and the readout, which turns 28 entries into 53 scores. A dashed line marks the flow from left to right.](/blog/grokking-architecture.svg)
+![The block as a chain. Two tokens become two vectors of 28 entries; a rescale that has no weights; an attention step where the two vectors compare with each other and mix; the vector each token started from added back; another rescale; an MLP of 28 to 28 to 28 with a ReLU; the vector added back again; the two vectors added into one of 28 entries; and the readout, which turns 28 entries into 53 numbers. A dashed line marks the flow from left to right.](/blog/grokking-architecture.svg)
 
 *Figure 1. One block: attention, then an MLP, then the readout.*
 
-- Each number is a _token_. One table turns it into a vector of 28 entries.
-- One _attention_ step. Each token asks a question, and the score of two is the dot product of their questions. A softmax turns the scores into shares that add to one, each token takes a weighted mix, and one projection turns it back into 28 entries.
-- A small _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative entries into zero, and back to 28 entries.
-- The two vectors, one per position, are added together, and one readout turns the sum into 53 scores.
+- Each number is a _token_. One table turns it into a _vector_ of 28 numbers.
+- One _attention_ step. Each token asks a question, and the match between two is the dot product of their questions. A softmax turns the matches into shares that add to one, each token takes a weighted mix, and one projection turns it back into 28 numbers.
+- A small _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative entries into zero, and back to 28 numbers.
+- The two vectors, one per position, are added together, and one readout turns the sum into 53 numbers, one per answer.
 
-Two details are housekeeping, with no weights: each step adds its result back to the vector it started from, and rescales it first, so the entries stay in a workable range.
+Two details are housekeeping, with no weights. Each step adds its result back to the vector it started from, and rescales it first, so the entries stay in a workable range.
 
-Nothing tells the network which position a number sits in: no position table, no index. Addition does not care about the order, and the readout adds the two vectors, so the model cannot tell the operands apart, and it does not have to.
+Nothing tells the network which position a number sits in: no position table, no index. Addition does not care about the order, and the readout adds the two vectors. The network cannot tell the operands apart, and it does not have to.
 
 ## The jump
 
@@ -48,15 +48,17 @@ Nothing tells the network which position a number sits in: no position table, no
 
 *Figure 2. Accuracy on the 562 training sums and on the 2,247 unseen ones.*
 
-The blue line is the accuracy on the training sums, the red line on the unseen ones. Near perfect on what the network studied, flat on everything else, for four thousand steps. Then the red line moves, and not in a straight line: at step 8,250 it falls back to 75% on its way up, because the network is moving from one way of answering to another, and for a while it holds both.
+The blue line is the accuracy on the training sums, the red line on the unseen ones. The network is near perfect on what it studied, and flat on everything else, for four thousand steps.
+
+Then the red line moves, and not in a straight line. At step 8,250 it falls back to 75% on its way up. The network is moving from one way of answering to another, and for a while it holds both.
 
 ![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is 1/53 of the chance for the right answer. The training loss falls to 0.4 by step 750, while the unseen loss climbs to 12 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
 
-*Figure 3. The price of the right answer, on a logarithmic scale.*
+*Figure 3. The loss on the right answer, on a logarithmic scale.*
 
 Accuracy counts right answers. The loss looks at the chance behind each answer, and it does not forgive a confident mistake. It is a price: a chance of nine in ten costs 0.1, one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3, which is why the figure uses a logarithmic scale.
 
-At step 0 both curves sit near 4, which is 1/53 of the chance. The blue line falls to 0.4 as the network memorizes. The red line goes the other way and climbs to 12, a thousand times less chance than at the start: on four of five unseen sums the network is sure of the wrong answer.
+At step 0 both curves sit near 4, which is 1/53 of the chance. The blue line falls to 0.4 as the network memorizes. The red line goes the other way, and climbs to 12. That is a thousand times less chance than at the start: on four of five unseen sums, the network is sure of the wrong answer.
 
 From step 4,000 the red line turns, and both end below 0.08. That is what a rule looks like.
 
@@ -76,27 +78,27 @@ Every row is one checkpoint of the run, measured on all 562 training sums and al
 
 Two solutions explain the 562 training sums. One is a lookup table: one answer for each, fast to learn, and it says nothing about a sum that is not in it. The other is addition modulo 53, which answers every sum.
 
-Both fit the training sums equally well. **Weight decay** decides between them: at every step each weight drifts a little towards zero, so none can grow for free. A table needs big weights, because each stored answer has to come out above the other 52 for that sum; the rule needs smaller ones. The table becomes more expensive as the run goes on, and the cheaper solution wins.
+Both fit the training sums equally well. **Weight decay** decides between them. At every step each weight drifts a little towards zero, so none can grow for free. A table needs big weights, because each stored answer has to come out above the other 52 for that sum. The rule needs smaller ones. So the table becomes more expensive as the run goes on, and the cheaper solution wins.
 
 ![Size of the weights and accuracy against the training step, each on its own axis. The size, the square root of the sum of the squares of the 6,888 weights, rises from 6.6 to 18.0 in the first 750 steps while the network memorizes, then falls to 11.3 as the rule appears. The accuracy on the unseen sums rises from 2% to 100%.](/blog/grokking-norm.svg)
 
 *Figure 4. The size of the weights, and the unseen accuracy, in the same run.*
 
-The size of the weights, the square root of the sum of the squares, rises from 6.6 to 18.0 while the network stores the table, and falls to 11.3 as the rule appears. Only the decay pulls it down, at every step, and it settles near 11 when the rule arrives.
+The size of the weights is the square root of the sum of the squares. It rises from 6.6 to 18.0 while the network stores the table, and falls to 11.3 as the rule appears. Only the decay pulls it down, at every step, and it settles near 11 when the rule arrives.
 
 ## The control
 
-The main run uses a decay of 0.005. `--wd 0` sets it to zero and changes nothing else. The network then memorizes and stops: the unseen accuracy stays between 20.0% and 20.1% for the whole run, the size grows to 38, and the unseen loss reaches 59.
+The main run uses a decay of 0.005. `--wd 0` sets it to zero and changes nothing else. The network then memorizes and stops. The unseen accuracy stays between 20.0% and 20.1% for the whole run, the size grows to 38, and the unseen loss reaches 59.
 
 One setting is the difference between the table and the rule.
 
 ## What the numbers do not say
 
-**"Stop when the validation loss stops improving."** This run is the counter-example. The unseen accuracy sits at about 20% for four thousand steps, and then moves to 100%. A run that looks stuck can still be changing which solution it uses.
+**"Stop when the validation loss stops improving."** This run is the counter-example. The unseen accuracy sits at about 20% for four thousand steps, then moves to 100%. A run that looks stuck can still be changing which solution it uses.
 
-**"Memorizing is the end of learning."** It is the start. The table and the rule fit the training sums equally well, and the score is identical on the run that stops there. What changes is the size of the weights, and that is what the decay turns into an advantage.
+**"Memorizing is the end of learning."** It is the start. The table and the rule fit the training sums equally well, and the accuracy cannot tell them apart. What changes is the size of the weights, and the decay turns that into an advantage.
 
-**"Grokking is a bigger model doing something smarter."** It is the same model, the same data and the same loss. The expensive solution loses because it is expensive. And the long plateau needs a small dataset: a model trained on trillions of tokens cannot memorize them all, so it is pushed to generalize from the start.
+**"Grokking is a bigger network doing something smarter."** It is the same network, the same data and the same loss. The expensive solution loses because it is expensive. And the long plateau needs a small dataset. A language model trained on trillions of tokens cannot memorize them all, so it is pushed to generalize from the start.
 
 ## Run it
 
@@ -111,6 +113,7 @@ make run
 The run writes a CSV with one row every 250 steps and the figures of this article. The last 2,000 of its 12,000 steps take the learning rate to zero, so the run ends on the solution it found.
 
 At the end the network answers four sums it never trained on:
+
 ```
 inference 12+35 = 47  [ok]  top: 47 (97%), 6 (1%), 40 (0%)
 inference 7+44 = 51  [ok]  top: 51 (93%), 5 (1%), 39 (1%)
@@ -130,4 +133,4 @@ Run it with `make run ARGS="--wd 0"` and the network never gets there. That is t
 
 ## Scope
 
-One task, one size. The numbers come from the run in the repository, on 562 sums and 2,247 unseen ones. The argument that the same trade explains long training and weight decay in other models is an argument, not a measurement.
+One task, one size. The numbers come from the run in the repository, on 562 sums and 2,247 unseen ones. The argument that the same trade explains long training and weight decay in other networks is an argument, not a measurement.
