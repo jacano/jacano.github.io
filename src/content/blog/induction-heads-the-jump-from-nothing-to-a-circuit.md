@@ -5,7 +5,7 @@ tag: 'Machine Learning'
 excerpt: 'A network of 59,648 weights learns to repeat a string, and a circuit appears inside it.'
 ---
 
-The network is shown random strings, then the same string again. For 3 million tokens it gets about 1 in 100 right, which is chance. Then, in 300,000 tokens, it answers every token right.
+The network is shown random strings, then the same string again. For 3 million tokens it gets 1% of the repeated string right, measured on batches it never trained on. That is what chance gives. Then, in 300,000 tokens, it answers every token right.
 
 That jump is an **induction head**, from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The interesting part is not that the network learns to copy. It is that nothing was added. The same 59,648 numbers changed job, and the circuit appeared inside them.
 
@@ -45,7 +45,7 @@ Each token becomes a _vector_: a list of 64 numbers. One table does that, with a
 
 *Figure 1. The chain, in motion: tokens, vectors, 3 blocks, and the scores.*
 
-Then 3 _blocks_, and nothing else. A block is one _attention_ step, with two small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. There is no feed-forward layer, the dense layer that usually follows attention.
+Then 3 _blocks_, and nothing else. A block is one _attention_ step, with 2 small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. There is no feed-forward layer, the dense layer that usually follows attention.
 
 The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched. One projection turns that mix back into 64 numbers.
 
@@ -140,6 +140,10 @@ the same tokens, shuffled              10.19    2.9 %
 Those 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
+
+
+
 
 
 

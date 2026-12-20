@@ -5,7 +5,7 @@ tag: 'Machine Learning'
 excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 ---
 
-The network is shown 562 sums. For 4,000 steps it gets about 20 in 100 right on the ones it has not seen, ten times chance and nowhere near the task. Then, in 8,000 steps, it answers all 2,247 right.
+The network is shown 562 sums. For 4,000 steps it gets about 20% of the 2,247 unseen sums right, measured at every checkpoint. That is 10 times chance, and still nowhere near the task. Then, in 8,000 steps, it answers all 2,247 right.
 
 That jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The interesting part is not that the network gets better. It is that it was already at 96% of the sums it had seen, measured at step 1,000. What changed was which of 2 solutions it was using.
 
@@ -43,7 +43,7 @@ Each number is a _token_, one symbol of the input. A token becomes a _vector_: a
 
 *Figure 1. The chain, in motion: tokens, vectors, 1 block, and the scores.*
 
-Then 1 _block_. A block is one _attention_ step, with two small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. Then comes the _MLP_.
+Then 1 _block_. A block is one _attention_ step, with 2 small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. Then comes the _MLP_.
 
 The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. In this block the query is also the key, because one table does both jobs. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched, and one projection turns that mix back into 28 numbers.
 
@@ -67,7 +67,7 @@ Then the red line moves, and not in a straight line. At step 8,250 it falls back
 
 *Figure 3. The loss on the right answer, on a logarithmic scale.*
 
-At step 0 both curves sit near 4, which is a blind guess among 53. The blue line falls to 0.4 as the network memorizes. The red line goes the other way, and climbs to 12, far above the guessing line. On 4 of 5 unseen sums, the network is sure of the wrong answer.
+At step 0 both curves sit near 4, which is a blind guess among 53. The blue line falls to 0.4 as the network memorizes. The red line goes the other way, and climbs to 12, far above the guessing line. On 80% of the unseen sums, the network is sure of the wrong answer.
 
 From step 4,000 the red line turns, and both end below 0.08. That is what a rule looks like.
 
@@ -135,6 +135,10 @@ Those 4 lines are the output, measured on sums the network never saw, and all 4 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+
+
+
+
 
 
 
