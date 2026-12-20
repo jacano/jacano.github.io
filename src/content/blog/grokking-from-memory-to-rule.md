@@ -27,7 +27,7 @@ Each step reads 128 of the 562, drawn again at random. That number is a narrow c
 
 ## The model
 
-The whole network is one block.
+The whole network is one block: one _attention_ step, one _MLP_, and one readout.
 
 ![The block as a chain. Two tokens become two vectors of 28 entries; a rescale that has no weights; an attention step where the two vectors score each other and mix; the vector each token started from added back; another rescale; an MLP of 28 to 28 to 28 with a ReLU; the vector added back again; the two vectors added into one of 28 entries; and the readout, which turns 28 entries into 53 scores. A dashed line marks the flow from left to right.](/blog/grokking-architecture.svg)
 
@@ -106,6 +106,7 @@ inference 0+13 = 13  [ok]  top: 13 (95%), 20 (2%), 32 (1%)
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
 
 The training accuracy is not evidence: it goes up while the network only memorizes, and the unseen loss turns first. The code and the log of the run are in [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp), so anyone can run it and watch the jump.
+
 
 
 
