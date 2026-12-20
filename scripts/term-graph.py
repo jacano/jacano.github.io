@@ -69,6 +69,7 @@ GRAPHS = {
         "price": ["loss"],
         "accuracy": ["answer"],
         "training": ["network"],
+        "batch": ["training"],
         "step": ["training"],
         "weight decay": ["weights", "training"],
     },

@@ -33,15 +33,15 @@ The measurement uses its own 24 batches, drawn once from a seed and never traine
 
 ## The measure
 
-**Loss** is the price of one answer, set by the chance the network gave to the right token. A chance of nine in ten costs 0.1; one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3. The loss in the tables is the mean over the second copy.
+**Loss** is the price of one answer, set by the chance the network gave to the right answer. A chance of nine in ten costs 0.1; one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3. The loss in the tables is the mean over the second copy.
 
-**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing. **Accuracy** is the share of the second copy answered with the exact token.
+**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing. **Accuracy** is the share of the second copy answered exactly right.
 
 A blind guess among 96 tokens costs 4.56. That is where every run starts.
 
 ## The network
 
-Each token becomes a _vector_: a list of 64 numbers. One table does that, with a row for each of the 96 tokens. A second table gives each position its own vector, which is how the network knows where in the string it is.
+Each token becomes a _vector_: a list of 64 numbers. One table does that, with a row for each token. A second table gives each position its own vector, which is how the network knows where in the string it is.
 
 ![An animated diagram, read left to right. Three tokens enter as boxes. An arrow leads to a box of vectors, 64 numbers per position. An arrow leads to three blocks in a row, each labelled block 0, block 1, block 2 with two head dots. An arrow leads to a column of 96 scores, one of them highlighted. Dashed connectors flow between the boxes and the three blocks light in sequence.](/blog/induction-architecture.svg)
 
@@ -49,7 +49,7 @@ Each token becomes a _vector_: a list of 64 numbers. One table does that, with a
 
 Then three _blocks_, and nothing else. A block is one _attention_ step, with a rescale before it and a sum after it. There is no feed-forward layer, the dense layer that usually follows attention.
 
-The attention step is the interesting part. Each position builds a _query_ from its vector, and every position it is allowed to see offers a _key_. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each position then takes a weighted mix of the _values_, the vectors of the positions it matched. One projection turns that mix back into 64 numbers.
+The attention step is the interesting part. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched. One projection turns that mix back into 64 numbers.
 
 | blocks | weights |
 | ---: | ---: |
@@ -57,7 +57,7 @@ The attention step is the interesting part. Each position builds a _query_ from 
 | 2 | 43,200 |
 | **3** | **59,648** |
 
-A last rescale is followed by one final layer, the readout, which turns the vector at each position into 96 numbers, one per token. The readout weights are the same table as the input, read from the other side. One table, two jobs.
+A last rescale is followed by one final layer, the readout, which turns the vector at each position into one number per answer. There are 96, one per token. The readout weights are the same table as the input, read from the other side. One table, two jobs.
 
 ## The jump
 
@@ -140,5 +140,8 @@ the same tokens, shuffled              10.19    2.9 %
 Those three rows are measured on the same 24 batches. The first is the repeat. On the other two the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
+
+
 
 
