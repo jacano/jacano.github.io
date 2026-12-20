@@ -5,27 +5,31 @@ tag: 'Machine Learning'
 excerpt: 'A network of 59,648 weights learns to repeat a string, and a circuit appears inside it.'
 ---
 
-A small network reads a random string, and then the same string again. It has 59,648 weights.
+A small network reads a random string, and then the same string again. Inside it there are 59,648 weights, and training only changes those.
 
-The first reading costs 4.6, the price of a guess among 96 _tokens_. The second starts at the same price and ends at 0.01, with every token right. That fall is an **induction head**: a circuit that finds the earlier copy of the token it is reading, and copies what came after it. It is the smallest machine behind in-context learning.
+Nothing in the first reading can be guessed. The tokens come out of a hat of 96, one after another, and the next one is as likely to be any of them. The second reading is the same string, so it can be guessed exactly: the token that followed this one last time is the token that follows it now. To use that, the network has to find the earlier copy, and nobody tells it how. That is what it learns, and the learning arrives as a cliff.
+
+Two numbers carry the story. The **loss** is a price, and the price of an answer is set by the chance the network gives it: a chance of 90% costs 0.1, one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3, so a blind guess among 96 tokens costs 4.56.
+
+On the first reading the price never moves from 4.6. On the second it falls to 0.01, and every token comes out right. Between those two numbers sits a circuit: an **induction head**, the smallest machine behind in-context learning, the thing that lets a model learn from its own input.
 
 ## The task
 
-One example is a string of tokens, then the same string again:
+One example is a string, then the same string again:
 
 ```
 7 42 3 91 15 68 ... | 7 42 3 91 15 68 ...
 ```
 
-The network reads it left to right and gives a score to each of the 96 tokens at each position. The loss is the price of the right token: a chance of 90% costs 0.1, one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3.
+The network reads it left to right, and at each position it gives a score to each of the 96 tokens. The one it scores highest is its answer.
 
-The length moves between 8 and 32 tokens from batch to batch, so no head can learn to look a fixed distance back. The only way to the answer is to read the tokens.
+The length moves between 8 and 32 tokens from batch to batch. That is not decoration. With a fixed length, a head could learn to look a fixed distance back, which looks like the same trick and is not: it would break the moment the repeat got longer or shorter. With the length moving, the only way to the answer is to read the tokens.
 
 ## The model
 
-Each token becomes a vector of 64 numbers, and a second table adds where in the string it sits. Then three blocks of _attention_, and nothing else: no MLP.
+Each token becomes a vector of 64 numbers, and a second table adds where in the string it sits. Then three blocks of _attention_, and nothing else.
 
-A block rescales the vectors and lets the positions look at each other. One position asks a question, every earlier position offers a key, and the matching entries multiplied and added give a score. A softmax turns the scores into shares, each position takes a weighted mix of the values, and one projection turns the mix back into 64 numbers. The result is added to the vector it came from.
+A block does one thing. It rescales the vectors, lets the positions look at each other, and adds the result back. Looking is a match, and it is weighted: a position asks a question, every earlier position offers a key, and the two are matched entry by entry. A softmax turns the scores into shares that add to one, so the closest match takes the largest share. Each position then takes a weighted mix of the values it found, and one projection turns that mix back into 64 numbers.
 
 | blocks | weights |
 | ---: | ---: |
@@ -33,13 +37,13 @@ A block rescales the vectors and lets the positions look at each other. One posi
 | 2 | 43,200 |
 | **3** | **59,648** |
 
-A last rescale is followed by one readout. The readout weights are the same table as the input, read from the other side.
+A last rescale is followed by one readout, and the readout weights are the same table as the input, read from the other side. One table, two jobs.
 
 ## The jump
 
 ![Induction score against tokens seen, for one, two and three blocks. One block falls to −1.1 and stays there. Two blocks fall to −4.5. Three blocks fall to −4.6 at about three million tokens.](/blog/induction-jump.svg)
 
-The horizontal line is zero, which is as good as guessing. One block falls to −1.1 and stops. Two fall to −4.5. Three fall to −4.6 at about three million tokens.
+The horizontal line is zero, which is as good as guessing. One block slides down to −1.1 and stops: it learns something cheap about repeats and never finds the rule. Two blocks reach −4.5. Three fall at about three million tokens, and that is where the tokens start coming out right.
 
 | blocks | second copy | right |
 | ---: | ---: | ---: |
@@ -47,13 +51,13 @@ The horizontal line is zero, which is as good as guessing. One block falls to �
 | 2 | 0.29 | 92.7% |
 | **3** | **0.01** | **100.0%** |
 
-The score is a difference of two prices, and each 2.3 of difference is a factor of ten in the chance. A score of −4.6 means the network is about a hundred times more likely to give the right token on the second reading than on the first.
+The score is the difference between two prices, so it keeps the same unit: 2.3 of difference is a factor of ten in the chance. At −4.6 the network is about a hundred times more likely to give the right token on the second reading than on the first.
 
 ## The circuit
 
 ![Two panels against tokens seen. Above, the loss on the first copy stays at 4.6 while the loss on the second copy falls to almost nothing at about three million tokens. Below, the attention of one head on the token that followed the earlier copy rises from 0.04 to 0.9 in the same window.](/blog/induction-birth.svg)
 
-The loss and the circuit move in the same window. The second reading falls, and one head goes from 0.04 to 0.9 of its attention on the position that holds the answer.
+The two panels are the same run, seen from two sides. Above, the second reading falls. Below, one head goes from 0.04 to 0.9 of its attention on the position that holds the answer. The loss and the circuit move together, and the circuit is two steps long.
 
 | block | head | previous token | after the earlier copy |
 | ---: | ---: | ---: | ---: |
@@ -62,9 +66,11 @@ The loss and the circuit move in the same window. The second reading falls, and 
 | 2 | 0 | 0.028 | 0.507 |
 | 2 | 1 | 0.000 | **0.955** |
 
-Block 0 sends the previous token forward: head 0 moves the token at `p - 1` into position `p`. Block 2 reads it: a head looks for the position whose previous token is the token it is reading now, which is `p - L + 1`, and copies what sits there.
+Block 0 does the first step. Its head moves the token at `p - 1` into position `p`, so every position now carries, underneath its own token, the token that came before it.
 
-The two ends are the circuit. Remove block 0 or block 2 and the network is back to guessing. One block cannot hold both ends, because the block that finds the previous token has nowhere to keep it if it is also the block that must read it.
+Block 2 does the second. A head looks for the position whose previous token is the token it is reading now. That position is `p - L + 1`, the copy from last time, and the token sitting there is the answer. It puts 0.955 of its attention on that position, and copies the token it finds.
+
+The two ends are the circuit, and they cannot be the same block. The block that finds the previous token would have to write it down before reading it, and one attention step happens all at once. Remove block 0 or block 2 and the network is back to guessing.
 
 ## What it takes
 
@@ -74,9 +80,9 @@ The two ends are the circuit. Remove block 0 or block 2 and the network is back 
 | 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
 | 3 | 100.0%, 99.6%, 99.9% | 0.01, 0.04, 0.01 |
 
-One block is right one time in eight. Two are right nine times in ten. Three are always right.
+One block is right one time in eight: enough to look like progress, nowhere near the task. Two blocks are right nine times in ten. Three are always right.
 
-Shuffle the second copy and the answer is gone. Put four random tokens between the two copies and it stays, at the same cost. The network finds the earlier copy by what the tokens are, not by where they sit.
+The controls say the network is reading, not counting. Shuffle the second copy and the answer is gone. Put four random tokens between the two copies and it stays, at the same price. What it follows is the tokens, not their places.
 
 ## Reproduce it
 
@@ -86,6 +92,7 @@ cd induction-heads
 make run
 ```
 
-You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes. The run takes about three minutes, writes one row every 25 steps, prints the table of heads and draws the three figures.
+You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes. The run takes about three minutes, writes one row every 25 steps, prints the table of heads, and draws the three figures.
 
-The other article of the pair is [grokking](/blog/grokking-from-memory-to-rule/). There the jump is in generalisation; here it is in what the network can do at all.
+The other half of the pair is [grokking](/blog/grokking-from-memory-to-rule/). There, the network already answers every training sum and the jump is in generalisation. Here nothing is answered at the start. The jump is from nothing to a circuit, and the only thing that decides is depth.
+
