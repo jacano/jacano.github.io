@@ -11,7 +11,7 @@ Nothing in the first reading can be guessed. The tokens come out of a hat of 96,
 
 Two numbers carry the story. The **loss** is a price, and the price of an answer is set by the chance the network gives it: a chance of 90% costs 0.1, one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3, so a blind guess among 96 tokens costs 4.56.
 
-On the first reading the price never moves from 4.6. On the second it falls to 0.01, and every token comes out right. Between those two numbers sits a circuit: an **induction head**, the smallest machine behind in-context learning, the thing that lets a model learn from its own input.
+On the first reading the price never moves from 4.6. On the second it falls to 0.01, and every token comes out right. Between those two numbers sits a circuit: an **induction head**. It is the smallest machine behind in-context learning, the thing that lets a model learn from its own input.
 
 ## The task
 
@@ -29,7 +29,7 @@ The length moves between 8 and 32 tokens from batch to batch. That is not decora
 
 Each token becomes a vector of 64 numbers, and a second table adds where in the string it sits. Then three blocks of _attention_, and nothing else.
 
-A block does one thing. It rescales the vectors, lets the positions look at each other, and adds the result back. Looking is a match, and it is weighted: a position asks a question, every earlier position offers a key, and the two are matched entry by entry. A softmax turns the scores into shares that add to one, so the closest match takes the largest share. Each position then takes a weighted mix of the values it found, and one projection turns that mix back into 64 numbers.
+A block does one thing. It rescales the vectors, lets the positions look at each other, and adds the result back. Looking is a match. A position asks a question, every earlier position offers a key, and the two are matched entry by entry; a softmax turns the scores into shares that add to one, so the closest match takes the largest share. Each position then takes a weighted mix of the values it found, and one projection turns that mix back into 64 numbers.
 
 | blocks | weights |
 | ---: | ---: |
@@ -95,4 +95,5 @@ make run
 You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes. The run takes about three minutes, writes one row every 25 steps, prints the table of heads, and draws the three figures.
 
 The other half of the pair is [grokking](/blog/grokking-from-memory-to-rule/). There, the network already answers every training sum and the jump is in generalisation. Here nothing is answered at the start. The jump is from nothing to a circuit, and the only thing that decides is depth.
+
 
