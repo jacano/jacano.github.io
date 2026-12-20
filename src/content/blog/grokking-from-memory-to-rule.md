@@ -34,7 +34,7 @@ The whole network is one block: one _attention_ step, one _MLP_, and one readout
 *Figure 1. One block: attention, then an MLP, then the readout.*
 
 - Each number is a _token_. One table turns it into a _vector_ of 28 numbers.
-- One _attention_ step. Each token asks a question, and the match between two is the dot product of their questions. A softmax turns the matches into shares that add to one, each token takes a weighted mix, and one projection turns it back into 28 numbers.
+- One _attention_ step. Each token builds a _query_, and the match between two is the dot product of their queries. A softmax turns the matches into shares that add to one, each token takes a weighted mix, and one projection turns it back into 28 numbers.
 - A small _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative entries into zero, and back to 28 numbers.
 - The two vectors, one per position, are added together, and one readout turns the sum into 53 numbers, one per answer.
 
@@ -134,4 +134,3 @@ Run it with `make run ARGS="--wd 0"` and the network never gets there. That is t
 ## Scope
 
 One task, one size. The numbers come from the run in the repository, on 562 sums and 2,247 unseen ones. The argument that the same trade explains long training and weight decay in other networks is an argument, not a measurement.
-

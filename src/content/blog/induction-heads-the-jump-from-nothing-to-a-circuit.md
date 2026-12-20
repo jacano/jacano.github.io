@@ -7,7 +7,7 @@ excerpt: 'A network of 59,648 weights learns to repeat a string, and a circuit a
 
 For three million tokens the network is guessing. Then, in about three hundred thousand, it answers every token right. The weights did not change shape; they changed job.
 
-That jump is the smallest example of a capability appearing from nothing. The circuit behind it is the one that makes a prompt work: the network reads what you wrote, and copies what came after it last time.
+That jump is a small example of a capability appearing from nothing. The circuit behind it is the one that makes a prompt work: the network reads what you wrote, and copies what came after it last time.
 
 Here is the measurement, the circuit, and a 59,648-weight implementation you can run in three minutes. The observation comes from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
 
@@ -27,7 +27,7 @@ The length moves between 8 and 32 tokens from one batch to the next. A batch is 
 
 ## The measure
 
-Every number below comes from the same place: 24 batches of 128 strings, drawn once from a seed, never trained on.
+Every number below comes from the same place: 24 batches of 128 strings, drawn once and never trained on.
 
 **Loss** is the mean over the second copy. The loss of one answer is a price, set by the chance the network gave to the right token. A chance of nine in ten costs 0.1; one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3.
 
@@ -65,14 +65,15 @@ The horizontal line is zero, which is as good as guessing. One block slides down
 | 2 | 0.29 | 92.7% |
 | **3** | **0.01** | **100.0%** |
 
-Those three rows are single runs, measured on the same 24 batches. The score keeps the unit of the loss, so it reads directly: 2.3 points is a factor of ten in the chance. At −4.6 the network is about a hundred times more likely to give the right token on the second copy than on the first.
+Those three rows are single runs, measured on the same 24 batches. The score is a difference of losses, so 2.3 points is a factor of ten in the chance. At −4.6 the network is about a hundred times more likely to give the right token on the second copy than on the first.
 
 | blocks | accuracy, three seeds | loss on the second copy |
 | ---: | --- | ---: |
 | 1 | 14.0%, 12.6%, 9.9% | 3.76, 3.72, 3.87 |
 | 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
 | 3 | 100.0%, 99.6%, 99.9% | 0.01, 0.04, 0.01 |
-Three runs per depth, measured on the same 24 batches. One block is always at the bottom of that range, and three is always at the top. The middle row moves: 92.1% in the worst run, 92.8% in the best.
+
+Three runs per depth, each from a different seed (the number that fixes the random draws), measured on the same 24 batches. One block is always at the bottom of that range, and three is always at the top. The middle row moves: 92.1% in the worst run, 92.8% in the best.
 
 ## The circuit
 
@@ -101,7 +102,7 @@ The two ends are the circuit, and they cannot be the same block. The block that 
 
 **It is not a trick about position.** Shuffle the second copy and the answer is gone. Put four random tokens between the two copies and it stays, at the same loss. The network follows the tokens, not their places.
 
-**It is not about size.** One block with more width still cannot do it, because the circuit needs two steps in two places. Depth makes it possible here, not the number of weights.
+**Two steps need two places.** One block cannot do it. Two can. A third changes nothing. The circuit needs one step to write the previous token and another to read it, and one attention step happens all at once.
 
 ## Run it
 
@@ -124,6 +125,8 @@ the same tokens, shuffled              10.19    2.9 %
 
 Those three rows are measured on the same 24 batches. The first is the repeat. On the other two the network is worse than guessing, because it is sure there is a copy and there is none.
 
+The column the program calls *right* is the accuracy defined above.
+
 Run it with `make run ARGS="--blocks 1"` and the jump disappears. That is the whole experiment: same data, same schedule, one less block.
 
 ## Scope
@@ -131,8 +134,4 @@ Run it with `make run ARGS="--blocks 1"` and the jump disappears. That is the wh
 One task, one size, three seeds. The network is 59,648 weights and the strings are random tokens, so nothing here is measured on a real language model. The claim that the circuit carries in-context learning at scale comes from the papers cited, not from these runs.
 
 The other half of the pair is [grokking](/blog/grokking-from-memory-to-rule/). There, the network already answers every training sum and the jump is in generalisation. Here nothing is answered at the start.
-
-
-
-
 
