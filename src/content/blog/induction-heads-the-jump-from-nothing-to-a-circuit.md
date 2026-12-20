@@ -47,7 +47,7 @@ A token becomes a _vector_: a list of 64 numbers. A table does that: one row for
 
 Then 3 _blocks_, and nothing else. A block is one _attention_ step, with 2 small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. There is no feed-forward layer, the dense layer that usually follows attention.
 
-The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched. One projection turns that mix back into 64 numbers.
+The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into shares that add to one: the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched. One projection turns that mix back into 64 numbers.
 
 Everything the network learns is in its _weights_.
 
@@ -128,7 +128,7 @@ cd induction-heads
 make run
 ```
 
-The run takes about 3 minutes. It writes one row every 25 steps and draws the 3 figures. At the end it prints the controls and the table of heads:
+The run takes about 3 minutes. It writes one row every 25 steps, and draws the 2 charts of this article. At the end it prints the controls:
 
 ```
 what the network is shown          second copy   right
@@ -140,5 +140,6 @@ the same tokens, shuffled              10.19    2.9 %
 Those 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
 
 

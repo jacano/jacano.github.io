@@ -45,7 +45,7 @@ Each number is a _token_. A token is one symbol of the input. A token becomes a 
 
 Then 1 _block_. A block is one _attention_ step, with 2 small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. Then comes the _MLP_.
 
-The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. In this block the query is also the key, because one table does both jobs. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched, and one projection turns that mix back into 28 numbers.
+The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. In this block the query is also the key, because one table does both jobs. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into shares that add to one: the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched, and one projection turns that mix back into 28 numbers.
 
 The _MLP_ follows: a linear layer of 28 to 28, a ReLU that turns every negative entry into zero, and 28 numbers again. Then the readout turns the sum of the 2 vectors into one number per answer. There are 53, from 0 to 52.
 
@@ -117,7 +117,7 @@ cd grokking-torchsharp
 make run
 ```
 
-The run writes a CSV with one row every 250 steps and the figures of this article. The last 2,000 of its 12,000 steps take the learning rate to zero, so the run ends on the solution it found.
+The run takes about 15 seconds. It writes a CSV with one row every 250 steps, and draws the 4 charts of this article. The last 2,000 of its 12,000 steps take the learning rate to zero, so the run ends on the solution it found.
 
 At the end the network answers 4 sums it never trained on:
 
@@ -135,5 +135,7 @@ Those 4 lines are the output, measured on sums the network never saw, and all 4 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+
+
 
 
