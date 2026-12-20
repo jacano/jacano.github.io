@@ -9,7 +9,7 @@ At step 1,000 the network answers 96% of the 562 sums it trained on. On the 2,24
 
 That late jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The interesting part is not that the network gets better. It is that the network was already perfect on everything it could see, and the thing that changed was which of two solutions it was using.
 
-This is the measurement, the mechanism, and a 6,888-weight implementation you can run in fifteen seconds. The code is at [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp).
+This is the measurement, the mechanism, and a 6,888-weight implementation you can run in fifteen seconds. Its companion is [induction heads](/blog/induction-heads-the-jump-from-nothing-to-a-circuit/), where a network learns a task it could not do at all. The code is at [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp).
 
 ## The task
 
@@ -100,6 +100,8 @@ One setting is the difference between the table and the rule.
 
 **"Grokking is a bigger network doing something smarter."** It is the same network, the same data and the same loss. The expensive solution loses because it is expensive. And the long plateau needs a small dataset. A language model trained on trillions of tokens cannot memorize them all, so it is pushed to generalize from the start.
 
+That the same trade explains long training and weight decay in other networks is an argument, not a measurement here.
+
 ## Run it
 
 You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes.
@@ -130,10 +132,4 @@ Those four lines are the output, measured on sums the network never saw, and all
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
 
 Run it with `make run ARGS="--wd 0"` and the network never gets there. That is the whole experiment: one number, and the difference between a table and a rule.
-
-## Scope
-
-One task, one size. The numbers come from the run in the repository, on 562 sums and 2,247 unseen ones. The argument that the same trade explains long training and weight decay in other networks is an argument, not a measurement.
-
-
 

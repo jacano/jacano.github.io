@@ -9,7 +9,7 @@ For three million tokens the network is guessing. Then, in about three hundred t
 
 That jump is a small example of a capability appearing from nothing. The circuit behind it is the one that makes a prompt work: the network reads what you wrote, and copies what came after it last time.
 
-Here is the measurement, the circuit, and a 59,648-weight implementation you can run in three minutes. The observation comes from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
+Here is the measurement, the circuit, and a 59,648-weight implementation you can run in three minutes. The observation comes from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). Its companion is [grokking, the jump from memory to rule](/blog/grokking-from-memory-to-rule/), where the jump is in generalisation instead of capability. The code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
 
 ## The task
 
@@ -104,6 +104,8 @@ The two ends are the circuit, and they cannot be the same block. The block that 
 
 **Two steps need two places.** One block cannot do it. Two can. A third changes nothing. The circuit needs one step to write the previous token and another to read it, and one attention step happens all at once.
 
+**It is not a language model.** The strings are random tokens and the network is 59,648 weights. Olsson et al. found the same circuit in large language models, where it copies a name from the prompt or holds a format. That is a claim about those models, not about this run.
+
 ## Run it
 
 You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes.
@@ -128,13 +130,3 @@ Those three rows are measured on the same 24 batches. The first is the repeat. O
 The column the program calls *right* is the accuracy defined above.
 
 Run it with `make run ARGS="--blocks 1"` and the jump disappears. That is the whole experiment: same data, same schedule, one less block.
-
-## Scope
-
-One task, one size, three seeds. The network is 59,648 weights and the strings are random tokens, so nothing here is measured on a real language model. The claim that the circuit carries in-context learning at scale comes from the papers cited, not from these runs.
-
-The other half of the pair is [grokking](/blog/grokking-from-memory-to-rule/). There, the network already answers every training sum and the jump is in generalisation. Here nothing is answered at the start.
-
-
-
-
