@@ -108,7 +108,7 @@ Both ends are the circuit, and they cannot be the same block. The block that fin
 
 The 2 controls say the circuit follows tokens and not places. Shuffle the second copy and the answer is gone. Put 4 random tokens between the copies and it stays, at the same loss.
 
-This run is 59,648 weights on random strings. Olsson et al. found the same circuit in large language models, where it copies a name from the prompt, holds a format, or continues a pattern.
+This run is 59,648 weights on random strings. Olsson et al. found the same circuit in large language models, and argue it is the source of most of their in-context learning.
 
 ## The control
 
