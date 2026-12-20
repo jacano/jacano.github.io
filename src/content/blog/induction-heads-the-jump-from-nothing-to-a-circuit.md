@@ -25,7 +25,7 @@ Nothing in the first copy can be guessed. The tokens come out of a hat, and the 
 
 ## The data
 
-The alphabet holds 96 _tokens_. A token is one symbol, and a string holds between 8 and 32 of them. Nothing is stored: every example is built while the run is going. Any token can follow any other, which is what makes the first copy a dead end.
+The alphabet holds 96 _tokens_. A token is one symbol of the input, and a string holds between 8 and 32 of them. Nothing is stored: every example is built while the run is going. Any token can follow any other, which is what makes the first copy a dead end.
 
 Training is the loop that shows the network examples and corrects it after each one. It reads 128 strings at a time, and that group is one _batch_. Every string in a batch has the same length, drawn once for the batch, and the next batch draws another. That matters. With a fixed length the network could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
 
@@ -35,11 +35,11 @@ The measurement uses its own 24 batches, drawn once from a seed and never traine
 
 **Loss** says how wrong one answer was. It is 0 when the network is sure and right, 4.56 when it is guessing among 96 tokens, and more than 4.56 when it is sure and wrong. The loss in the tables is the mean over the second copy.
 
-**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. **Accuracy** is the share of the second copy answered exactly right.
+**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. **Accuracy** is the share answered exactly right, on the second copy.
 
 ## The network
 
-Each token becomes a _vector_: a list of 64 numbers. One table does that, with a row for each token. A second table gives each position its own vector, which is how the network knows where in the string it is.
+A token becomes a _vector_: a list of 64 numbers. One table does that, with a row for each token. A second table gives each position its own vector, which is how the network knows where in the string it is.
 
 ![An animated diagram, read left to right. 3 tokens enter as boxes. An arrow leads to a box of vectors, 64 numbers per position. An arrow leads to 3 blocks in a row, each labelled block 0, block 1, block 2 with 2 head dots. An arrow leads to a column of 96 scores, one of them highlighted. Dashed connectors flow between the boxes and the 3 blocks light in sequence.](/blog/induction-architecture.svg)
 
@@ -140,4 +140,6 @@ the same tokens, shuffled              10.19    2.9 %
 Those 3 rows are measured on the same 24 batches. The first is the repeat. On the other 2 the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
+
 
