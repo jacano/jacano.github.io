@@ -10,3 +10,6 @@ package-lock.json
 # the quoting of every post, so these two stay out of the check.
 src/content/blog
 src/data/cv.json
+
+# A Python tool: prettier has no parser for it.
+scripts/*.py
