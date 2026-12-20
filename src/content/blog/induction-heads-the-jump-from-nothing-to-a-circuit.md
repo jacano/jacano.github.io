@@ -13,21 +13,25 @@ Here is the measurement, the circuit, and a 59,648-weight implementation you can
 
 ## The task
 
-The network reads a random string, and then the same string again:
+The network reads a string of tokens, and then the same string again:
 
 ```
 7 42 3 91 15 68 ... | 7 42 3 91 15 68 ...
 ```
 
-At each position it rates each of the 96 tokens. The highest rating is its answer.
+At each position it rates every token in the alphabet, and the highest rating is its answer.
 
 Nothing in the first copy can be guessed. The tokens come out of a hat, and the next one is as likely to be any of them. The second copy is the same string, so it can be guessed exactly, but only by a network that has worked out how to look back.
 
-The length moves between 8 and 32 tokens from one batch to the next. A batch is the 128 strings that one training step reads. That moving length matters. With a fixed one, the network could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
+## The data
+
+The alphabet holds 96 tokens, and a string holds between 8 and 32 of them. Nothing is stored: every example is built while the run is going. Any token can follow any other, which is what makes the first copy a dead end.
+
+Training reads 128 strings at a time, and that group is one _batch_. Every string in a batch has the same length, drawn once for the batch, and the next batch draws another. That matters. With a fixed length the network could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
+
+The measurement uses its own 24 batches, drawn once from a seed and never trained on.
 
 ## The measure
-
-Every number below comes from the same place: 24 batches of 128 strings, drawn once and never trained on.
 
 **Loss** is the price of one answer, set by the chance the network gave to the right token. A chance of nine in ten costs 0.1; one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3. The loss in the tables is the mean over the second copy.
 
@@ -37,11 +41,11 @@ A blind guess among 96 tokens costs 4.56. That is where every run starts.
 
 ## The network
 
-![An animated diagram, read left to right. Three tokens enter as boxes. An arrow leads to a box of vectors, 64 numbers per position. An arrow leads to three blocks in a row, each labelled attention with two head dots. An arrow leads to a column of 96 scores, one of them highlighted. Dashed connectors flow between the boxes and the three blocks light in sequence.](/blog/induction-architecture.svg)
+Each token becomes a _vector_: a list of 64 numbers. One table does that, with a row for each of the 96 tokens. A second table gives each position its own vector, which is how the network knows where in the string it is.
+
+![An animated diagram, read left to right. Three tokens enter as boxes. An arrow leads to a box of vectors, 64 numbers per position. An arrow leads to three blocks in a row, each labelled block 0, block 1, block 2 with two head dots. An arrow leads to a column of 96 scores, one of them highlighted. Dashed connectors flow between the boxes and the three blocks light in sequence.](/blog/induction-architecture.svg)
 
 *Figure 1. The chain, in motion: tokens, vectors, three blocks, and the scores.*
-
-Each token becomes a _vector_: a list of 64 numbers. One table does that, with a row for each of the 96 tokens. A second table gives each position its own vector, which is how the network knows where in the string it is.
 
 Then three _blocks_, and nothing else. A block is one _attention_ step, with a rescale before it and a sum after it. There is no feed-forward layer, the dense layer that usually follows attention.
 
@@ -136,4 +140,5 @@ the same tokens, shuffled              10.19    2.9 %
 Those three rows are measured on the same 24 batches. The first is the repeat. On the other two the network is worse than guessing, because it is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
 

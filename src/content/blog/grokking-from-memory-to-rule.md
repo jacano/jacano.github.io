@@ -5,7 +5,7 @@ tag: 'Machine Learning'
 excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 ---
 
-At step 1,000 the network answers 96% of the 562 sums it trained on. On the 2,247 it never saw, measured the same way, it gets 19% right. Guessing would give 1.9%, so it has memorized its own sums and little else. It stays near that for four thousand steps. Then it learns to add.
+The network trains on 562 sums. After a thousand steps it answers 96% of those, and 19% of the 2,247 it never saw, measured the same way. Guessing would give 1.9%, so it has memorized its own sums and little else. It stays near that for four thousand steps. Then it learns to add.
 
 That late jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The interesting part is not that the network gets better. It is that the network was already perfect on everything it could see, and the thing that changed was which of two solutions it was using.
 
@@ -21,9 +21,13 @@ Add the two numbers, then divide by 53 and keep the remainder. The answer is alw
 50 + 50 = 100         100 - 53 = 47
 ```
 
-Every pair from 0 to 52 gives one sum, so there are 53 × 53 = 2,809. The program builds all of them when it starts; there is no data file. I train on 562, picked at random, and measure the other 2,247, which the network never sees. That is the only proof that it learned addition. A network can always repeat a sum it has seen.
+## The data
 
-Each step reads 128 of the 562, drawn again at random. That number is a narrow choice. With 32 or 64 the step is too noisy to find the rule.
+Every pair from 0 to 52 gives one sum, so there are 53 × 53 = 2,809. Nothing is stored: the program builds all of them when it starts. A pair is one index from 0 to 2,808: divide by 53 for the first number, and keep the remainder for the second.
+
+The run trains on 562 of them, picked with a shuffle, and measures the other 2,247, which the network never sees. That is the only proof that it learned addition: a network can always repeat a sum it has seen.
+
+Each training step reads 128 of the 562, drawn again at random. That number is a narrow choice. With 32 or 64 the step is too noisy to find the rule.
 
 ## The measure
 
@@ -33,11 +37,13 @@ Every number below is measured on all 562 training sums and all 2,247 unseen one
 
 ## The network
 
+Each number is a _token_. A token becomes a _vector_: a list of 28 numbers. One table does that, with a row for each of the 53 numbers.
+
 ![An animated diagram, read left to right. Three tokens enter as boxes, 12, a plus sign, and 35. An arrow leads to a box of vectors, 28 numbers per position. An arrow leads to one block labelled attention, with two head dots joined by a line, and an MLP below it. An arrow leads to a column of 53 scores, one of them highlighted. Dashed connectors flow between the boxes and the block pulses.](/blog/grokking-architecture.svg)
 
 *Figure 1. The chain, in motion: tokens, vectors, one block, and the scores.*
 
-Each number becomes a _vector_: a list of 28 numbers. One table does that, with a row for each of the 53 numbers. Then one _block_: one _attention_ step, one _MLP_, and the sums that carry both forward.
+Then one _block_: one _attention_ step, one _MLP_, and the sums that carry both forward.
 
 The attention step is the interesting part. Each token builds a _query_ from its vector, and the match between two is the dot product of their queries. A softmax turns the matches into shares that add to one, each token takes a weighted mix, and one projection turns it back into 28 numbers.
 
@@ -93,7 +99,7 @@ One limit: the long plateau needs a small dataset. A language model trained on t
 
 ## The control
 
-The control is the same run with the decay at zero. `--wd 0` sets it to zero and changes nothing else. The network then memorizes and stops. The unseen accuracy, measured on the same 2,247 sums, stays between 20.0% and 20.1% for the whole run, the size of the weights grows to 38, and the unseen loss reaches 59.
+The control is the same run with the decay at zero. `--wd 0` sets it to zero and changes nothing else. The network then memorizes and stops. The unseen accuracy, measured on the same 2,247 sums, stays between 20.0% and 20.1% for the whole run. The size of the weights grows to 38, and the unseen loss reaches 59.
 
 ```
 make run ARGS="--wd 0"
@@ -127,4 +133,6 @@ Those four lines are the output, measured on sums the network never saw, and all
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+
+
 
