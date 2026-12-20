@@ -5,7 +5,7 @@ tag: 'Machine Learning'
 excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 ---
 
-A small neural network learns to add numbers modulo 53. Inside it there are 6,888 weights.
+A small neural network learns to add numbers modulo 53. Inside it there are 6,888 weights, and training only changes those.
 
 After 1,000 steps it answers 96% of the sums it trained on, and 19% of the unseen sums. Guessing would give 1.9%, so it has memorized its own sums and little else.
 
@@ -31,6 +31,8 @@ The whole network is one block: one _attention_ step, one _MLP_, and one readout
 
 ![The block as a chain. Two tokens become two vectors of 28 entries; a rescale that has no weights; an attention step where the two vectors score each other and mix; the vector each token started from added back; another rescale; an MLP of 28 to 28 to 28 with a ReLU; the vector added back again; the two vectors added into one of 28 entries; and the readout, which turns 28 entries into 53 scores. A dashed line marks the flow from left to right.](/blog/grokking-architecture.svg)
 
+*Figure 1. One block: attention, then an MLP, then the readout.*
+
 - Each number is a _token_. One table turns it into a vector of 28 entries.
 - One _attention_ step. Each token asks a question, and the score of two is the dot product of their questions. A softmax turns the scores into shares that add to one, each token takes a weighted mix, and one projection turns it back into 28 entries.
 - A small _MLP_ follows: a hidden layer of the same width, a ReLU that turns negative entries into zero, and back to 28 entries.
@@ -44,17 +46,31 @@ Nothing tells the network which position a number sits in: no position table, no
 
 ![Accuracy against the training step. Training accuracy reaches 96% by step 1,000 and holds near 98%, while the accuracy on the unseen sums stays at 20%. The unseen sums then rise to 47% at step 5,000 and 88% at step 6,000, fall back to 75% at step 8,250, and reach 100% at step 12,000.](/blog/grokking-cliff.svg)
 
-The blue line is the accuracy on the training sums, the red line on the unseen ones. Near perfect on what the network studied, flat on everything else, for four thousand steps.
+*Figure 2. Accuracy on the 562 training sums and on the 2,247 unseen ones.*
 
-Then the red line moves, and not in a straight line. At step 8,250 it falls back to 75% on its way up, because the network is moving from one way of answering to another, and for a while it holds both.
+The blue line is the accuracy on the training sums, the red line on the unseen ones. Near perfect on what the network studied, flat on everything else, for four thousand steps. Then the red line moves, and not in a straight line: at step 8,250 it falls back to 75% on its way up, because the network is moving from one way of answering to another, and for a while it holds both.
 
 ![Loss on the answer, logarithmic scale, against the training step. Both curves start near 4, which is 1/53 of the chance for the right answer. The training loss falls to 0.4 by step 750, while the unseen loss climbs to 12 and stays above 7 for 2,000 steps. After step 5,000 the unseen loss falls too, and both end near 0.07.](/blog/grokking-loss.svg)
 
-Accuracy counts right answers. The loss looks at the chance behind each answer, and it does not forgive a confident mistake. It is a price: a chance of 90% costs 0.1, one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3, which is why the figure uses a logarithmic scale.
+*Figure 3. The price of the right answer, on a logarithmic scale.*
+
+Accuracy counts right answers. The loss looks at the chance behind each answer, and it does not forgive a confident mistake. It is a price: a chance of nine in ten costs 0.1, one in a thousand costs 7. Each time the chance falls by a factor of ten, the price rises by about 2.3, which is why the figure uses a logarithmic scale.
 
 At step 0 both curves sit near 4, which is 1/53 of the chance. The blue line falls to 0.4 as the network memorizes. The red line goes the other way and climbs to 12, a thousand times less chance than at the start: on four of five unseen sums the network is sure of the wrong answer.
 
 From step 4,000 the red line turns, and both end below 0.08. That is what a rule looks like.
+
+The table below is the same run, measured at six checkpoints.
+
+| step | training sums | unseen sums | size of the weights |
+| ---: | ---: | ---: | ---: |
+| 0 | 1.2% | 2.1% | 6.6 |
+| 1,000 | 95.7% | 19.3% | 18.0 |
+| 4,000 | 99.1% | 24.6% | 15.9 |
+| 6,000 | 100.0% | 88.2% | 12.9 |
+| 8,250 | 93.8% | 75.3% | 13.5 |
+| 12,000 | 100.0% | 100.0% | 11.3 |
+Every row is one checkpoint of the run, measured on all 562 training sums and all 2,247 unseen ones.
 
 ## Why it happens
 
@@ -63,6 +79,8 @@ Two solutions explain the 562 training sums. One is a lookup table: one answer f
 Both fit the training sums equally well. **Weight decay** decides between them: at every step each weight drifts a little towards zero, so none can grow for free. A table needs big weights, because each stored answer has to come out above the other 52 for that sum; the rule needs smaller ones. The table becomes more expensive as the run goes on, and the cheaper solution wins.
 
 ![Size of the weights and accuracy against the training step, each on its own axis. The size, the square root of the sum of the squares of the 6,888 weights, rises from 6.6 to 18.0 in the first 750 steps while the network memorizes, then falls to 11.3 as the rule appears. The accuracy on the unseen sums rises from 2% to 100%.](/blog/grokking-norm.svg)
+
+*Figure 4. The size of the weights, and the unseen accuracy, in the same run.*
 
 The size of the weights, the square root of the sum of the squares, rises from 6.6 to 18.0 while the network stores the table, and falls to 11.3 as the rule appears. Only the decay pulls it down, at every step, and it settles near 11 when the rule arrives.
 
@@ -93,7 +111,6 @@ make run
 The run writes a CSV with one row every 250 steps and the figures of this article. The last 2,000 of its 12,000 steps take the learning rate to zero, so the run ends on the solution it found.
 
 At the end the network answers four sums it never trained on:
-
 ```
 inference 12+35 = 47  [ok]  top: 47 (97%), 6 (1%), 40 (0%)
 inference 7+44 = 51  [ok]  top: 51 (93%), 5 (1%), 39 (1%)
@@ -101,12 +118,14 @@ inference 50+50 = 47  [ok]  top: 47 (97%), 13 (1%), 6 (1%)
 inference 0+13 = 13  [ok]  top: 13 (95%), 20 (2%), 32 (1%)
 ```
 
+Those four lines are the output measured on sums the network never saw, and all four are right.
+
 ![The chance the network gives to each of the 53 possible answers for 12 + 35: answer 47 takes 97%, and every other answer stays close to 0%, so the network solves one of the unseen sums.](/blog/grokking-probabilities.svg)
+
+*Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
 
-The training accuracy is not evidence: it goes up while the network only memorizes, and the unseen loss turns first. The code and the log of the run are in [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp), so anyone can run it and watch the jump.
+## Scope
 
-
-
-
+One task, one size. The numbers come from the run in the repository, on 562 sums and 2,247 unseen ones. The argument that the same trade explains long training and weight decay in other models is an argument, not a measurement.
