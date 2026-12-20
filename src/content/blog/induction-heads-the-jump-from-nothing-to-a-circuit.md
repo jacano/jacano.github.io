@@ -23,7 +23,7 @@ One example is a string, then the same string again:
 
 The network reads it left to right, and at each position it rates each of the 96 tokens. The one it rates highest is its answer.
 
-The length moves between 8 and 32 tokens from one batch to the next. A batch is the 128 strings that one training step reads. That moving length is not decoration. With a fixed one, a head could learn to look a fixed distance back, which looks like the same trick and is not: it would break the moment the repeat got longer or shorter. With the length moving, the only way to the answer is to read the tokens.
+The length moves between 8 and 32 tokens from one batch to the next. A batch is the 128 strings that one training step reads. That moving length matters. With a fixed one, a head could learn to look a fixed distance back, which breaks the moment the repeat gets longer or shorter.
 
 ## The model
 
@@ -88,7 +88,7 @@ The controls say the network is reading, not counting. Shuffle the second copy a
 
 ## Why it matters
 
-Nothing in the training asked for this circuit. It asked for the next token, and the network built the circuit on its own. That is the part worth keeping: a _transformer_ is not a stack of opaque matrices: gradient descent assembles small algorithms inside it. This is the first one that was found, measured, and then switched off to prove that it was doing the work.
+Nothing in the training asked for this circuit. It asked for the next token, and the network built the circuit on its own. That is the part worth keeping: a _transformer_ is not a stack of opaque matrices, and gradient descent assembles small algorithms inside it. This is the first one that was found, measured, and then switched off to prove it was doing the work.
 
 The same circuit is at work in large models, where it copies a name from earlier in the prompt, holds a format, or continues a pattern. That is why a model can learn from the few examples in front of it.
 
@@ -103,5 +103,6 @@ make run
 You need the .NET SDK 11 or newer. The first build downloads libtorch, a few hundred megabytes. The run takes about three minutes, writes one row every 25 steps, prints the table of heads, and draws the three figures.
 
 The other half of the pair is [grokking](/blog/grokking-from-memory-to-rule/). There, the network already answers every training sum and the jump is in generalisation. Here nothing is answered at the start. The jump is from nothing to a circuit, and the only thing that decides is depth.
+
 
 
