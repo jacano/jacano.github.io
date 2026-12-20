@@ -31,9 +31,9 @@ Training is the loop that shows the network examples and corrects it after each 
 
 ## The measure
 
-Every number below is measured on all 562 training sums and all 2,247 unseen ones.
+Every accuracy and loss below is measured on all 562 training sums and all 2,247 unseen ones.
 
-**Accuracy** is the share answered exactly right. **Loss** says how wrong one answer was. It is 0 when the network is sure and right, 3.97 when it is guessing among 53, and more than 3.97 when it is sure and wrong.
+**Loss** says how wrong one answer was. It is 0 when the network is sure and right, 3.97 when it is guessing among 53, and more than 3.97 when it is sure and wrong. **Accuracy** is the share answered exactly right.
 
 ## The network
 
@@ -47,7 +47,7 @@ Then 1 _block_. A block is one _attention_ step, with 2 small helpers. The first
 
 The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. In this block the query is also the key, because one table does both jobs. The match between a query and a key becomes a number, higher for a better match. A softmax turns those numbers into shares that add to one, so the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched, and one projection turns that mix back into 28 numbers.
 
-The _MLP_ follows: a layer of 28 numbers, then a ReLU that turns every negative entry into zero, then 28 numbers again. Then the readout turns the sum of the 2 vectors into one number per answer. There are 53, from 0 to 52.
+The _MLP_ follows: a linear layer of 28 to 28, then a ReLU that turns every negative entry into zero, then 28 numbers again. Then the readout turns the sum of the 2 vectors into one number per answer. There are 53, from 0 to 52.
 
 Everything the network learns is in its _weights_: 6,888 numbers.
 
@@ -135,28 +135,4 @@ Those 4 lines are the output, measured on sums the network never saw, and all 4 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
