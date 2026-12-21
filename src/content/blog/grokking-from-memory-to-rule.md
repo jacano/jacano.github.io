@@ -11,6 +11,8 @@ That jump is **grokking**, described in [Grokking: Generalization Beyond Overfit
 
 This is the measurement, the mechanism, and a 6,888-weight implementation you can run in 15 seconds. Its companion is [induction heads](/blog/induction-heads-the-jump-from-nothing-to-a-circuit/), where a network learns a task it could not do at all. The code is at [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp).
 
+You do not need to know machine learning to read this. If you can read a for loop and know what a list is, you can follow it. Every term is explained when it first appears, and there is a short list of words at the end.
+
 ## The task
 
 Add the 2 numbers, then divide by 53 and keep the remainder. The answer is always a number from 0 to 52:
@@ -37,6 +39,8 @@ Every accuracy and loss below is measured on all 562 training sums and all 2,247
 
 ## The network
 
+If you write code: the network is a function. It takes 2 token numbers and returns 53 scores. Its only state is its weights: 6,888 numbers.
+
 Each number is a _token_. A token is one symbol of the input. A token becomes a _vector_: a list of 28 numbers. A table maps each token to its vector, one row each.
 
 ![An animated diagram, read left to right. 3 tokens enter as boxes, 12, a plus sign, and 35. An arrow leads to a box of vectors, 28 numbers per position. An arrow leads to 1 block labelled attention, with 1 head dot on the line that joins them, and an MLP below it. An arrow leads to a column of 53 scores, one of them highlighted. Dashed connectors flow between the boxes and the block pulses.](/blog/grokking-architecture.svg)
@@ -47,7 +51,7 @@ Then 1 _block_. A block is one _attention_ step, with 2 small helpers. The first
 
 The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. In this block the query is also the key, because one projection makes both. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into fractions that add to one. The best match gets the largest fraction. A fraction of 0.25 is 25%. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched, and one projection turns that mix back into 28 numbers. Both tokens see each other: this block has no mask.
 
-The _MLP_ follows: a linear layer of 28 to 28, a ReLU that turns every negative entry into zero, and 28 numbers again. Then the readout turns the sum of the 2 vectors into one number per answer. There are 53, from 0 to 52.
+The _MLP_ follows: 2 linear layers of 28 to 28, with a ReLU between them that turns every negative entry into zero. Then the readout turns the sum of the 2 vectors into one number per answer. There are 53, from 0 to 52.
 
 Everything the network learns is in its _weights_: 6,888 numbers.
 
@@ -130,9 +134,31 @@ The run takes about 15 seconds. It prints its progress and draws the four figure
 You do not need to know the maths to try the code. Change one thing, run it again, and compare the figures. The settings are at the top of `src/Program.cs`.
 
 - Change the seed: `make run ARGS="--seed 7"`.
-- Change the training-set fraction or the modulus (`TrainFrac`, `Modulus`).
+- Change how much of the data trains the network (`TrainFrac`).
+- Change the modulus (`Modulus`) from 53 to 31 or 97.
 - Change the weight decay (`Wd`) and find the value where the rule stops arriving.
-- Replace `Adam` with `AdamW` and run it again.
+
+## Words used here
+
+- A _token_ is one input symbol. Here it is a number from 0 to 52.
+- A _vector_ is a list of numbers.
+- A _weight_ is a number the network learns. Training changes the weights.
+- The _loss_ is a number that says how wrong an answer is.
+- _Accuracy_ is the fraction of answers that are right.
+- A _training step_ reads one _batch_ of examples and changes the weights once.
+- A _batch_ is the group of examples one training step reads.
+- A _block_ is one step of the network: one _attention_ step and its 2 helpers.
+- _Attention_ is how a token mixes in information from other tokens. A _head_ is one way of looking at them.
+- A _query_, a _key_ and a _value_ are the 3 vectors in an attention step. A query is a search; a key is a label; a value is the information that gets passed on.
+- A _softmax_ turns a list of numbers into fractions that add to one.
+- A _linear layer_ multiplies a vector by a table of learned numbers. The article also calls one a _projection_.
+- The _readout_ is the last layer. It turns each vector into a score for each possible answer.
+- A _mask_ stops a token from looking at positions it is not allowed to see.
+- _Generalisation_ is how well the network does on examples it has not seen.
+- The _MLP_ is a small two-layer network inside a block. _ReLU_ turns negative numbers into zero.
+- _Weight decay_ is a small push that moves every weight towards zero at each step.
+- A _checkpoint_ is a point where the program measures the network.
+- A _seed_ is the number that sets the random choices.
 
 ## Further reading
 

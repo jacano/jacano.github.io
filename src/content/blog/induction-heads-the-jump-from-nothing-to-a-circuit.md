@@ -7,9 +7,11 @@ excerpt: 'A network of 59,648 weights learns to repeat a string, and a circuit a
 
 The network is shown random strings, then the same string again. For the first 2.5 million tokens the loss on the second copy stays above 4, close to 4.56, the loss of a guess among 96 tokens. In the next 2 million tokens it falls to 0.4. By the end, the network answers every token right.
 
-That jump is the work of an **induction head**, described in [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The interesting part is not that the network learns to copy. It is that nothing was added. The same 59,648 numbers changed job, and the circuit appeared inside them.
+That jump is the work of an **induction head**, described in [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). An induction head is a part of the network that looks for an earlier copy of the token it is reading, and copies what came next. The interesting part is not that the network learns to copy. It is that nothing was added. The same 59,648 numbers changed job, and the circuit appeared inside them.
 
 This is the measurement, the mechanism, and a 59,648-weight implementation you can run in about 4 minutes. Its companion is [grokking, the jump from memory to rule](/blog/grokking-from-memory-to-rule/), where the network already knows the answers and the jump is in generalisation. The code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
+
+You do not need to know machine learning to read this. If you can read a for loop and know what a list is, you can follow it. Every term is explained when it first appears, and there is a short list of words at the end.
 
 ## The task
 
@@ -35,9 +37,11 @@ The curves use 24 batches of 128 strings, drawn once and never trained on. The f
 
 **Loss** says how wrong one answer was. It is 0 when the network is sure and right, 4.56 when it is guessing among 96 tokens, and more than 4.56 when it is sure and wrong. The loss in the tables is the mean over the second copy.
 
-**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. The first-copy loss is not fixed: it rises from 4.56 to about 4.7, so part of the fall in the score comes from a worse first copy. **Accuracy** is the fraction of answers that are exactly right, on the second copy. The name *score* is local to this article. Olsson et al. use a *prefix matching score* for a head and an *in-context learning score* for a model.
+**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. The first-copy loss is not fixed: it rises from 4.56 to about 4.7, so part of the fall in the score comes from a worse first copy. **Accuracy** is the fraction of answers that are exactly right, on the second copy.
 
 ## The network
+
+If you write code: the network is a function. It takes a list of token numbers and returns 96 scores at each position. Its only state is its weights: 59,648 numbers.
 
 A token becomes a _vector_: a list of 64 numbers. A table maps each token to its vector, one row each. A second table gives each position its own vector, which is how the network knows where in the string it is.
 
@@ -45,7 +49,7 @@ A token becomes a _vector_: a list of 64 numbers. A table maps each token to its
 
 *Figure 1. The chain, in motion: tokens, vectors, 3 blocks, and the scores.*
 
-Then 3 _blocks_, and nothing else. A block is one _attention_ step, with 2 small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. There is no feed-forward layer, the dense layer that usually follows attention.
+Then 3 _blocks_, and nothing else. A block is one _attention_ step, with 2 small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. There is no feed-forward layer: no extra small network after the attention step.
 
 The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into fractions that add to one. The best match gets the largest fraction. A fraction of 0.25 is 25%. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched. One projection turns that mix back into 64 numbers. A token may look only at itself and at the tokens before it; that is the mask. Without it, a token in the second copy could look one step ahead, at its own answer.
 
@@ -57,7 +61,7 @@ Everything the network learns is in its _weights_.
 | 2 | 43,200 |
 | **3** | **59,648** |
 
-A last rescale is followed by one final layer, the readout, which turns the vector at each position into one number per answer. There are 96, one per token. The readout weights are the same table as the input, read from the other side. The same table does both jobs.
+A last rescale is followed by one final layer, the readout, which turns the vector at each position into one number per answer. There are 96, one per token. The readout uses the same table as the input, with its rows and columns swapped. The same table does both jobs.
 
 ## The jump
 
@@ -104,7 +108,9 @@ Each row is the mean attention of one head over the queries of the second copy. 
 
 Block 2 does the second. A head looks for the position whose previous token is the token it is reading now. That position is `p - L + 1`, the copy from last time, and the token sitting there is the answer. It puts 0.955 of its attention on that position, and copies the token it finds.
 
-Both ends are the circuit, and they cannot be the same block. The block that finds the previous token would have to write it down before reading it, and one attention step happens all at once.
+For example, take a string that starts `A B C ... A B C`. When the head reads the second `B`, it looks for the earlier position that has `B` just before it. That is the `C` after the first `B`. It copies that `C`.
+
+These two parts form the circuit, and they cannot be the same block. The block that finds the previous token would have to write it down before reading it, and one attention step happens all at once.
 
 The attention fractions show where a head looks. They do not show what the network needs. The program turns one head or block off and measures again:
 
@@ -124,7 +130,7 @@ The full model answers 100.0% at a loss of 0.01. Blocks 0 and 2 are necessary. T
 
 The 2 controls show that the circuit follows tokens, not places. Shuffle the second copy and the answer is gone. Put 4 random tokens between the copies and it stays, at the same loss.
 
-This run is 59,648 weights on random strings. Olsson et al. found the same circuit in large language models, and argue it is the source of most of their in-context learning. The paper calls this a hypothesis. It reports strong causal evidence for small attention-only models and correlational evidence for larger models with an _MLP_.
+This run is 59,648 weights on random strings. Olsson et al. found the same circuit in large language models, and argue it is the source of most of their in-context learning. The paper calls this a hypothesis. For small models with no MLP it reports strong causal evidence: turning the heads off hurts. For larger models with an _MLP_ the evidence is correlational: the heads and the learning appear together.
 
 This is a toy: uniform random tokens, a 96-token alphabet, strings of 8 to 32 tokens, and attention only. It shows the mechanism. It cannot show that the claim holds for a language model.
 
@@ -156,6 +162,26 @@ You do not need to know the maths to try the code. Change one thing, run it agai
 - Change the seed: `make run ARGS="--seed 1"`.
 - Change the alphabet size or the string length (`Vocab`, `LMin`, `LMax`).
 - Remove the position table and see whether the network still learns.
+
+## Words used here
+
+- A _token_ is one input symbol. Here it is a number from 0 to 95.
+- A _vector_ is a list of numbers.
+- A _weight_ is a number the network learns. Training changes the weights.
+- The _loss_ is a number that says how wrong an answer is.
+- _Accuracy_ is the fraction of answers that are right.
+- A _training step_ reads one _batch_ of examples and changes the weights once.
+- A _batch_ is the group of examples one training step reads.
+- A _block_ is one step of the network: one _attention_ step and its 2 helpers.
+- _Attention_ is how a token mixes in information from other tokens. A _head_ is one way of looking at them.
+- A _query_, a _key_ and a _value_ are the 3 vectors in an attention step. A query is a search; a key is a label; a value is the information that gets passed on.
+- A _softmax_ turns a list of numbers into fractions that add to one.
+- A _linear layer_ multiplies a vector by a table of learned numbers. The article also calls one a _projection_.
+- The _readout_ is the last layer. It turns each vector into a score for each possible answer.
+- A _mask_ stops a token from looking at positions it is not allowed to see.
+- _Generalisation_ is how well the network does on examples it has not seen. _In-context learning_ is learning from the examples in the input, without changing the weights.
+- A _checkpoint_ is a point where the program measures the network.
+- A _seed_ is the number that sets the random choices.
 
 ## Further reading
 
