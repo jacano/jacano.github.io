@@ -5,9 +5,9 @@ tag: 'Machine Learning'
 excerpt: 'A network of 59,648 weights learns to repeat a string, and a circuit appears inside it.'
 ---
 
-The network is shown random strings, then the same string again. For the first 2.5 million tokens the loss on the second copy stays above 4, close to the 4.56 of a guess among 96 tokens. In the next 2 million tokens it falls to 0.4. By the end, the network answers every token right.
+The network is shown random strings, then the same string again. For the first 2.5 million tokens the loss on the second copy stays above 4, close to 4.56, the loss of a guess among 96 tokens. In the next 2 million tokens it falls to 0.4. By the end, the network answers every token right.
 
-That jump is an **induction head**, from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The interesting part is not that the network learns to copy. It is that nothing was added. The same 59,648 numbers changed job, and the circuit appeared inside them.
+That jump is the work of an **induction head**, described in [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The interesting part is not that the network learns to copy. It is that nothing was added. The same 59,648 numbers changed job, and the circuit appeared inside them.
 
 This is the measurement, the mechanism, and a 59,648-weight implementation you can run in about 4 minutes. Its companion is [grokking, the jump from memory to rule](/blog/grokking-from-memory-to-rule/), where the network already knows the answers and the jump is in generalisation. The code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
 
@@ -35,7 +35,7 @@ The curves use 24 batches of 128 strings, drawn once and never trained on. The f
 
 **Loss** says how wrong one answer was. It is 0 when the network is sure and right, 4.56 when it is guessing among 96 tokens, and more than 4.56 when it is sure and wrong. The loss in the tables is the mean over the second copy.
 
-**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. The first-copy loss is not fixed: it rises from 4.56 to about 4.7, so part of a lower score is a worse first copy. **Accuracy** is the fraction of answers that are exactly right, on the second copy. The name *score* is local to this article. Olsson et al. use a *prefix matching score* for a head and an *in-context learning score* for a model.
+**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. The first-copy loss is not fixed: it rises from 4.56 to about 4.7, so part of the fall in the score comes from a worse first copy. **Accuracy** is the fraction of answers that are exactly right, on the second copy. The name *score* is local to this article. Olsson et al. use a *prefix matching score* for a head and an *in-context learning score* for a model.
 
 ## The network
 
@@ -73,7 +73,7 @@ The horizontal line is zero, which is as good as guessing. The 1-block line slid
 | 2 | 0.29 | 92.7% |
 | **3** | **0.01** | **100.0%** |
 
-Those 3 rows are single runs, measured the same way. At −4.6 the network gives the right token about 100 times more chance on the second copy than on the first. Two blocks already learn the task: they reach 92.7% and a loss of 0.29. The third block closes the gap to 100%. The rest of this section uses the 3-block run.
+Those 3 rows are single runs, measured the same way. At a score of −4.6, the network is about 100 times more likely to give the right token on the second copy than on the first. Two blocks already learn the task: they reach 92.7% and a loss of 0.29. The third block closes the gap to 100%. The rest of this section uses the 3-block run.
 
 | blocks | accuracy, 3 runs | loss on the second copy |
 | ---: | --- | ---: |
@@ -81,17 +81,17 @@ Those 3 rows are single runs, measured the same way. At −4.6 the network gives
 | 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
 | 3 | 100.0%, 99.6%, 99.9% | 0.01, 0.04, 0.01 |
 
-Every depth gets 3 runs, measured the same way. A seed is the number that sets the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the first checkpoint with a score below −3 arrives between 3.2 and 7.9 million tokens.
+Each depth gets 3 runs, measured the same way. A seed is the number that sets the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the first checkpoint with a score below −3 arrives between 3.2 and 7.9 million tokens.
 
-The 1-block run gets 14% of the second copy right: about 14 times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. Accuracy can tell them apart.
+Chance is 1 in 96, so a guess would get about 1%. The 1-block run gets 14% of the second copy right, about 14 times that, and is nowhere near the task. A falling score cannot tell a habit from a circuit. Accuracy can tell them apart.
 
 ## Inside the jump
 
-![2 panels against tokens seen. Above, the loss on the first copy stays at 4.6 while the loss on the second copy falls from 4.6 to 0.4 by about 4.5 million tokens. Below, the attention of one head on the token that followed the earlier copy rises from 0.04 to 0.9.](/blog/induction-birth.svg)
+![2 panels against tokens seen. Above, the loss on the first copy stays at 4.6 while the loss on the second copy falls from 4.6 to 0.4 by about 4.5 million tokens. Below, the fraction of one head's attention on the token that followed the earlier copy rises from 0.04 to 0.9.](/blog/induction-birth.svg)
 
 *Figure 3. The loss and the head, in the same run.*
 
-A block holds 2 **heads**. Each head is one way of looking: its own query, its own keys, its own fraction of the attention. Above, the loss on the second copy falls. Below, one head goes from 0.04 to 0.9 of its attention on the position that holds the answer.
+A block holds 2 **heads**. Each head is one way of looking: its own query, its own keys, its own fraction of the attention. Above, the loss on the second copy falls. Below, the fraction of one head's attention on the position that holds the answer rises from 0.04 to 0.9.
 
 | block | head | previous token | after the earlier copy |
 | ---: | ---: | ---: | ---: |
@@ -120,9 +120,9 @@ The attention fractions show where a head looks. They do not show what the netwo
 | block 1 | 70.6% | 1.57 |
 | block 2 | 1.1% | 5.91 |
 
-The full model answers 100.0% at a loss of 0.01. Blocks 0 and 2 are necessary. The 0.955 head is not: with it off, the network still answers 99.2% right. L2H0, at 0.507 on the answer position, does part of its work. The circuit is redundant.
+The full model answers 100.0% at a loss of 0.01. Blocks 0 and 2 are necessary. The 0.955 head is not necessary: with it off, the network still answers 99.2% right. L2H0, which has 0.507 on the answer position, does part of its work. The circuit is redundant.
 
-The 2 controls say the circuit follows tokens and not places. Shuffle the second copy and the answer is gone. Put 4 random tokens between the copies and it stays, at the same loss.
+The 2 controls show that the circuit follows tokens, not places. Shuffle the second copy and the answer is gone. Put 4 random tokens between the copies and it stays, at the same loss.
 
 This run is 59,648 weights on random strings. Olsson et al. found the same circuit in large language models, and argue it is the source of most of their in-context learning. The paper calls this a hypothesis. It reports strong causal evidence for small attention-only models and correlational evidence for larger models with an _MLP_.
 
@@ -156,7 +156,7 @@ the same tokens, shuffled              10.19    2.9 %
 the same string, 4 in between           0.01  100.0 %
 ```
 
-Those 4 rows are measured the same way. The first and the last show the repeat, with 4 random tokens in the way of the last. The middle 2 are worse than guessing, because the network is sure there is a copy and there is none.
+Those 4 rows are measured the same way. The first and the last show the repeat. In the last, 4 random tokens sit between the copies. The middle 2 are worse than guessing, because the network is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
 

@@ -5,9 +5,9 @@ tag: 'Machine Learning'
 excerpt: 'A small neural network memorizes 562 sums, and then learns to add.'
 ---
 
-The network is shown 562 sums. For 4,000 steps it gets about 20% of the 2,247 unseen sums right, measured at every checkpoint. That is 10 times chance, and still nowhere near the task. Then, in 8,000 steps, it answers all 2,247 right.
+The network is shown 562 sums. For 4,000 steps it gets about 20% of the 2,247 unseen sums right, measured at every checkpoint. Chance is 1 in 53, so a guess would get about 2%. The network does about 10 times as well, and is still nowhere near the task. Then, in 8,000 steps, it answers all 2,247 right.
 
-That jump is **grokking**, from [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The interesting part is not that the network gets better. It is that the network was already at 96% of the sums it had seen, measured at step 1,000. What changed was which of 2 solutions it was using.
+That jump is **grokking**, described in [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022). The interesting part is not that the network gets better. It is that the network was already at 96% of the sums it had seen, measured at step 1,000. What changed was which of 2 solutions it was using.
 
 This is the measurement, the mechanism, and a 6,888-weight implementation you can run in 15 seconds. Its companion is [induction heads](/blog/induction-heads-the-jump-from-nothing-to-a-circuit/), where a network learns a task it could not do at all. The code is at [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp).
 
@@ -83,7 +83,7 @@ The table below is the same run, at 6 checkpoints.
 | 12,000 | 100.0% | 100.0% | 11.3 |
 Each row is measured on all 562 training sums and all 2,247 unseen ones.
 
-An early stop would have ended this run at step 4,000, with about 25% on the unseen sums and the rule still ahead.
+An early stop would have ended this run at step 4,000, with about 25% on the unseen sums and the rule still out of reach.
 
 ## Inside the jump
 
@@ -97,7 +97,7 @@ Both fit the training sums equally well. **Weight decay** decides between them. 
 
 The size of the weights is the square root of the sum of the squares. It rises from 6.6 to 18.0 while the network stores the table, and falls to 11.3 as the rule appears. Only the decay pulls it down, at every step, and it settles near 11 when the rule arrives.
 
-One limit: the long plateau needs a small dataset. A language model trained on trillions of tokens cannot memorize them all, so it is pushed to generalize from the start. That the same trade explains long training and weight decay in other networks is an argument, not a measurement here.
+One limit: the long plateau needs a small dataset. A language model trained on trillions of tokens cannot memorize them all, so it is pushed to generalize from the start. The same trade may explain long training and weight decay in other networks, but that is an argument here, not a measurement.
 
 ## The control
 
