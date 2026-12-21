@@ -5,11 +5,11 @@ tag: 'Machine Learning'
 excerpt: 'A network of 59,648 weights learns to repeat a string, and a circuit appears inside it.'
 ---
 
-The network is shown random strings, then the same string again. For 3 million tokens it is guessing: 1 token in 96 comes out right. Then, in 300,000 tokens, it answers every token right.
+The network is shown random strings, then the same string again. For the first 2.5 million tokens the loss on the second copy stays above 4, close to the 4.56 of a guess among 96 tokens. In the next 2 million tokens it falls to 0.4. By the end, the network answers every token right.
 
 That jump is an **induction head**, from [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). The interesting part is not that the network learns to copy. It is that nothing was added. The same 59,648 numbers changed job, and the circuit appeared inside them.
 
-This is the measurement, the mechanism, and a 59,648-weight implementation you can run in 3 minutes. Its companion is [grokking, the jump from memory to rule](/blog/grokking-from-memory-to-rule/), where the network already knows the answers and the jump is in generalisation. The code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
+This is the measurement, the mechanism, and a 59,648-weight implementation you can run in about 4 minutes. Its companion is [grokking, the jump from memory to rule](/blog/grokking-from-memory-to-rule/), where the network already knows the answers and the jump is in generalisation. The code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
 
 ## The task
 
@@ -29,13 +29,13 @@ The alphabet holds 96 _tokens_. A token is one symbol of the input, and a string
 
 Training is the loop that shows the network examples and corrects it after each one. It reads 128 strings at a time, and that group is one _batch_. Every string in a batch has the same length, picked once for the batch, and the next batch picks another. That matters. With a fixed length the network could learn to look a fixed distance back, and the trick would break the moment the repeat got longer or shorter.
 
-The loss is measured on 24 batches of 128 strings, drawn once and never trained on. The accuracy is measured on 128 more strings of 24 tokens.
+The curves use 24 batches of 128 strings, drawn once and never trained on. The final tables use one fresh batch of 128 strings of 24 tokens.
 
 ## The measure
 
 **Loss** says how wrong one answer was. It is 0 when the network is sure and right, 4.56 when it is guessing among 96 tokens, and more than 4.56 when it is sure and wrong. The loss in the tables is the mean over the second copy.
 
-**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. **Accuracy** is the share answered exactly right, on the second copy.
+**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. The first-copy loss is not fixed: it rises from 4.56 to about 4.7, so part of a lower score is a worse first copy. **Accuracy** is the share answered exactly right, on the second copy. The name *score* is local to this article. Olsson et al. use a *prefix matching score* for a head and an *in-context learning score* for a model.
 
 ## The network
 
@@ -47,7 +47,7 @@ A token becomes a _vector_: a list of 64 numbers. A table maps each token to its
 
 Then 3 _blocks_, and nothing else. A block is one _attention_ step, with 2 small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. There is no feed-forward layer, the dense layer that usually follows attention.
 
-The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into shares that add to one: the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched. One projection turns that mix back into 64 numbers.
+The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into shares that add to one: the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched. One projection turns that mix back into 64 numbers. A token may look only at itself and at the tokens before it; that is the mask. Without it, a token in the second copy could look one step ahead, at its own answer.
 
 Everything the network learns is in its _weights_.
 
@@ -61,11 +61,11 @@ A last rescale is followed by one final layer, the readout, which turns the vect
 
 ## The jump
 
-![Induction score against tokens seen, for 1, 2 and 3 blocks. 1 block falls to −1.1 and stays there. 2 blocks fall to −4.5. 3 blocks fall to −4.6 at about 3 million tokens.](/blog/induction-jump.svg)
+![Induction score against tokens seen, for 1, 2 and 3 blocks. 1 block falls to −1.1 and stays there. 2 blocks fall to −4.5. 3 blocks fall to −4.6 by about 4 million tokens.](/blog/induction-jump.svg)
 
 *Figure 2. The same measurement for 3 depths. The 1-block run learns a habit and stops; the 2- and 3-block runs learn the task.*
 
-The horizontal line is zero, which is as good as guessing. The 1-block line slides down to −1.1 and never crosses. The 2-block line reaches −4.5. The 3-block line falls at about 3 million tokens, and that is where the answers start coming out right.
+The horizontal line is zero, which is as good as guessing. The 1-block line slides down to −1.1 and stays there. The 2-block line reaches −4.5. The 3-block line falls to −4.6 by about 4 million tokens, and that is where the answers start coming out right.
 
 | blocks | loss on the second copy | accuracy |
 | ---: | ---: | ---: |
@@ -73,7 +73,7 @@ The horizontal line is zero, which is as good as guessing. The 1-block line slid
 | 2 | 0.29 | 92.7% |
 | **3** | **0.01** | **100.0%** |
 
-Those 3 rows are single runs, measured the same way. At −4.6 the network gives the right token about 100 times more chance on the second copy than on the first.
+Those 3 rows are single runs, measured the same way. At −4.6 the network gives the right token about 100 times more chance on the second copy than on the first. Two blocks already learn the task: they reach 92.7% and a loss of 0.29. The third block closes the gap to 100%. The rest of this section uses the 3-block run.
 
 | blocks | accuracy, 3 runs | loss on the second copy |
 | ---: | --- | ---: |
@@ -81,15 +81,15 @@ Those 3 rows are single runs, measured the same way. At −4.6 the network gives
 | 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
 | 3 | 100.0%, 99.6%, 99.9% | 0.01, 0.04, 0.01 |
 
-Every depth gets 3 runs, measured the same way. A seed is the number that sets the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the 3-block runs arrive between 3.2 and 7.9 million tokens.
+Every depth gets 3 runs, measured the same way. A seed is the number that sets the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the first checkpoint with a score below −3 arrives between 3.2 and 7.9 million tokens.
 
 The 1-block run gets 14% of the second copy right: about 14 times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. The share of right answers can.
 
 ## Inside the jump
 
-![2 panels against tokens seen. Above, the loss on the first copy stays at 4.6 while the loss on the second copy falls to almost nothing at about 3 million tokens. Below, the attention of one head on the token that followed the earlier copy rises from 0.04 to 0.9 in the same window.](/blog/induction-birth.svg)
+![2 panels against tokens seen. Above, the loss on the first copy stays at 4.6 while the loss on the second copy falls from 4.6 to 0.4 by about 4.5 million tokens. Below, the attention of one head on the token that followed the earlier copy rises from 0.04 to 0.9.](/blog/induction-birth.svg)
 
-*Figure 3. The loss and the head, in the same window.*
+*Figure 3. The loss and the head, in the same run.*
 
 A block holds 2 **heads**. Each head is one way of looking: its own query, its own keys, its own share of the attention. Above, the loss on the second copy falls. Below, one head goes from 0.04 to 0.9 of its attention on the position that holds the answer.
 
@@ -106,16 +106,34 @@ Block 2 does the second. A head looks for the position whose previous token is t
 
 Both ends are the circuit, and they cannot be the same block. The block that finds the previous token would have to write it down before reading it, and one attention step happens all at once.
 
+Attention shares show where a head looks. They do not show what the network needs. The program turns one head or block off and measures again:
+
+| turned off | accuracy | loss |
+| --- | ---: | ---: |
+| L0H0 | 70.0% | 1.73 |
+| L0H1 | 47.1% | 3.05 |
+| L1H0 | 90.3% | 0.76 |
+| L1H1 | 92.0% | 0.69 |
+| L2H0 | 80.8% | 0.77 |
+| L2H1 | 99.2% | 0.17 |
+| block 0 | 3.8% | 7.81 |
+| block 1 | 70.6% | 1.57 |
+| block 2 | 1.1% | 5.91 |
+
+The full model answers 100.0% at a loss of 0.01. Blocks 0 and 2 are necessary. The 0.955 head is not: with it off, the network still answers 99.2% right. L2H0, at 0.507 on the answer position, does part of its work. The circuit is redundant.
+
 The 2 controls say the circuit follows tokens and not places. Shuffle the second copy and the answer is gone. Put 4 random tokens between the copies and it stays, at the same loss.
 
-This run is 59,648 weights on random strings. Olsson et al. found the same circuit in large language models, and argue it is the source of most of their in-context learning.
+This run is 59,648 weights on random strings. Olsson et al. found the same circuit in large language models, and argue it is the source of most of their in-context learning. The paper calls this a hypothesis. It reports strong causal evidence for small attention-only models and correlational evidence for larger models with an _MLP_.
+
+This is a toy: uniform random tokens, a 96-token alphabet, strings of 8 to 32 tokens, and attention only. It shows the mechanism. It cannot show that the claim holds for a language model.
 
 ## The control
 
-The control is the same run with 1 block instead of 3. It reaches −1.1 and gets 14% of the second copy right, measured the same way, and no amount of training moves it. The whole effect is in the blocks that follow.
+The control is the same run with 1 block instead of 3. It reaches −1.1 and gets 14% of the second copy right, measured the same way. More training does not move it in these runs. The whole effect is in the blocks that follow.
 
 ```
-make run ARGS="--blocks 1"
+make control
 ```
 
 ## Run it
@@ -128,7 +146,7 @@ cd induction-heads
 make run
 ```
 
-The run takes about 3 minutes. It writes one row every 25 steps, and draws the 2 charts of this article. At the end it prints the controls:
+The default run is the 3-block model of this article. It uses AdamW with a peak learning rate of 0.003 and weight decay 0.01, 200 warm-up steps and a cosine schedule over 6,000 steps. The run takes about 4 minutes. It writes one row every 25 steps, about 125,000 tokens, and draws the 2 charts of this article. At the end it prints the ablation table and the controls:
 
 ```
 what the network is shown          second copy   right
@@ -141,3 +159,21 @@ the same string, 4 in between           0.01  100.0 %
 Those 4 rows are measured the same way. The first and the last show the repeat, with 4 random tokens in the way of the last. The middle 2 are worse than guessing, because the network is sure there is a copy and there is none.
 
 The column the program calls *right* is the accuracy defined above.
+
+## Try it
+
+The code is small enough to change one thing at a time:
+
+- Train on strings of 8 to 32 tokens and test on 40 to 64. Raise `Context` to hold them. A rule that reads tokens should survive; a rule that reads positions should not.
+- Change `Vocab` from 96 to 16, 32 or 256. The guessing loss becomes the logarithm of the new size.
+- Remove the position table. Does the previous-token head still find its place?
+- Put 3 copies of the string in a row, or change 1 token in the second copy. How many copies can the network hold?
+- Train with a fixed length of 24 and test on another length. The fixed-distance shortcut should fail.
+- Use logit lens or path patching to see where the answer is written.
+
+## Further reading
+
+- [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html) (Elhage et al., 2021) gives the notation for the two-head circuit.
+- [In-context Learning and Induction Heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html) (Olsson et al., 2022), the same paper with its figures.
+- [Birth of a Transformer: A Memory Viewpoint](https://arxiv.org/abs/2306.00802) (Bietti et al., 2023) follows the induction head as it forms.
+- [Induction Heads as an Essential Mechanism for Pattern Matching in In-context Learning](https://arxiv.org/abs/2407.07011) (Crosbie & Shutova, 2024) ablates them in larger models.

@@ -45,7 +45,7 @@ Each number is a _token_. A token is one symbol of the input. A token becomes a 
 
 Then 1 _block_. A block is one _attention_ step, with 2 small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. Then comes the _MLP_.
 
-The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. In this block the query is also the key, because one projection makes both. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into shares that add to one: the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched, and one projection turns that mix back into 28 numbers.
+The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. In this block the query is also the key, because one projection makes both. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into shares that add to one: the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched, and one projection turns that mix back into 28 numbers. Both tokens see each other: this block has no mask.
 
 The _MLP_ follows: a linear layer of 28 to 28, a ReLU that turns every negative entry into zero, and 28 numbers again. Then the readout turns the sum of the 2 vectors into one number per answer. There are 53, from 0 to 52.
 
@@ -101,10 +101,10 @@ One limit: the long plateau needs a small dataset. A language model trained on t
 
 ## The control
 
-The control is the same run with the decay at zero. `--wd 0` sets it to zero and changes nothing else. The network then memorizes and stops. The unseen accuracy, measured on the same 2,247 sums, stays between 20.0% and 20.1% for the whole run. The size of the weights grows to 38, and the unseen loss reaches 59.
+The control is the same run with the decay at zero. `--wd 0` sets it to zero and changes nothing else. The network then memorizes and stops. The unseen accuracy, measured on the same 2,247 sums, ends at 20.1%. After step 1,000 it stays between 18.5% and 20.2% for the rest of the run. The size of the weights grows to 38, and the unseen loss reaches 59.
 
 ```
-make run ARGS="--wd 0"
+make control
 ```
 
 ## Run it
@@ -117,7 +117,7 @@ cd grokking-torchsharp
 make run
 ```
 
-The run takes about 15 seconds. It writes a CSV with one row every 250 steps, and draws the 4 charts of this article. The last 2,000 of its 12,000 steps take the learning rate to zero, so the run ends on the solution it found.
+The run uses Adam with a learning rate of 0.01 and weight decay 0.005. It takes about 15 seconds. It writes a CSV with one row every 250 steps, and draws the 4 charts of this article. The last 2,000 of its 12,000 steps take the learning rate to zero, so the run ends on the solution it found.
 
 At the end the network answers 4 sums it never trained on:
 
@@ -135,3 +135,19 @@ Those 4 lines are the output, measured on sums the network never saw, and all 4 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
 `12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+
+## Try it
+
+The code is small enough to change one thing at a time:
+
+- Change `TrainFrac` from 0.2 to 0.8. Does the plateau get shorter?
+- Change `Modulus` from 53 to 31 or 97. Does the rule still arrive?
+- Change `Wd` from 0.005 to 0.001 or 0.05. Find the point where the rule no longer arrives.
+- Replace `Adam` with `AdamW`. The same number for the decay is a different run.
+- Look inside the weights. Nanda et al. found a Fourier circuit there.
+
+## Further reading
+
+- [Progress measures for grokking via mechanistic interpretability](https://arxiv.org/abs/2301.05217) (Nanda et al., 2023) opens the network and finds the circuit for modular addition.
+- [Omnigrok: Grokking Beyond Algorithmic Data](https://arxiv.org/abs/2210.01117) (Liu et al., 2022) connects grokking to the size of the weights.
+- [Birth of a Transformer: A Memory Viewpoint](https://arxiv.org/abs/2306.00802) (Bietti et al., 2023) follows the induction head as it forms.
