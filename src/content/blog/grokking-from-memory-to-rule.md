@@ -11,7 +11,7 @@ That jump is **grokking**, described in [Grokking: Generalization Beyond Overfit
 
 This is the measurement, the mechanism, and a 6,888-weight implementation you can run in 15 seconds. Its companion is [induction heads](/blog/induction-heads-the-jump-from-nothing-to-a-circuit/), where a network learns a task it could not do at all. The code is at [github.com/jacano/grokking-torchsharp](https://github.com/jacano/grokking-torchsharp).
 
-You do not need to know machine learning to read this. If you can read a for loop and know what a list is, you can follow it. Every term is explained when it first appears, and there is a short list of words at the end.
+You do not need to know machine learning to read this. If you can read a for loop and know what a list is, you can follow it. Terms are explained in plain words, and there is a short list of words at the end.
 
 ## The task
 
@@ -146,7 +146,7 @@ You do not need to know the maths to try the code. Change one thing, run it agai
 - The _loss_ is a number that says how wrong an answer is.
 - _Accuracy_ is the fraction of answers that are right.
 - A _training step_ reads one _batch_ of examples and changes the weights once.
-- A _batch_ is the group of examples one training step reads.
+- A _batch_ is a group of examples read together.
 - A _block_ is one step of the network: one _attention_ step and its 2 helpers.
 - _Attention_ is how a token mixes in information from other tokens. A _head_ is one way of looking at them.
 - A _query_, a _key_ and a _value_ are the 3 vectors in an attention step. A query is a search; a key is a label; a value is the information that gets passed on.
