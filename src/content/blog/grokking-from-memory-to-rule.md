@@ -117,34 +117,22 @@ cd grokking-torchsharp
 make run
 ```
 
-The run uses Adam with a learning rate of 0.01 and weight decay 0.005. It takes about 15 seconds. It writes a CSV with one row every 250 steps, and draws the 4 charts of this article. The last 2,000 of its 12,000 steps take the learning rate to zero, so the run ends on the solution it found.
-
-At the end the network answers 4 sums it never trained on:
-
-```
-inference 12+35 = 47  [ok]  top: 47 (97%), 6 (1%), 40 (0%)
-inference 7+44 = 51  [ok]  top: 51 (93%), 5 (1%), 39 (1%)
-inference 50+50 = 47  [ok]  top: 47 (97%), 13 (1%), 6 (1%)
-inference 0+13 = 13  [ok]  top: 13 (95%), 20 (2%), 32 (1%)
-```
-
-Those 4 lines are the output, measured on sums the network never saw, and all 4 are right.
+The run takes about 15 seconds. It prints its progress and draws the four figures. `make control` runs the same model without weight decay.
 
 ![The chance the network gives to each of the 53 possible answers for 12 + 35: answer 47 takes 97%, and every other answer stays close to 0%, so the network solves one of the unseen sums.](/blog/grokking-probabilities.svg)
 
 *Figure 5. The chances for one unseen sum, 12 + 35.*
 
-`12 + 35` is unseen, so the 97% on `47` comes from the rule, not from a stored answer.
+`12 + 35` is unseen, so the 97% on `47` comes from the rule.
 
 ## Try it
 
-The code is small enough to change one thing at a time:
+You do not need to know the maths to try the code. Change one thing, run it again, and compare the figures. The settings are at the top of `src/Program.cs`.
 
-- Change `TrainFrac` from 0.2 to 0.8. Does the plateau get shorter?
-- Change `Modulus` from 53 to 31 or 97. Does the rule still arrive?
-- Change `Wd` from 0.005 to 0.001 or 0.05. Find the point where the rule no longer arrives.
-- Replace `Adam` with `AdamW`. The same number for the decay is a different run.
-- Look inside the weights. Nanda et al. found a Fourier circuit there.
+- Change the seed: `make run ARGS="--seed 7"`.
+- Change the training-set fraction or the modulus (`TrainFrac`, `Modulus`).
+- Change the weight decay (`Wd`) and find the value where the rule stops arriving.
+- Replace `Adam` with `AdamW` and run it again.
 
 ## Further reading
 

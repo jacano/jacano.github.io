@@ -146,30 +146,16 @@ cd induction-heads
 make run
 ```
 
-The default run is the 3-block model of this article. It uses AdamW with a peak learning rate of 0.003 and weight decay 0.01, 200 warm-up steps and a cosine schedule over 6,000 steps. The run takes about 4 minutes. It writes one row every 25 steps, about 125,000 tokens, and draws the 2 charts of this article. The CSV also logs the second-copy accuracy on those 24 batches at every checkpoint. At the end it prints the ablation table and the controls:
-
-```
-what the network is shown          second copy   right
-the same string twice                   0.01  100.0 %
-a different string                      9.92    1.0 %
-the same tokens, shuffled              10.19    2.9 %
-the same string, 4 in between           0.01  100.0 %
-```
-
-Those 4 rows are measured the same way. The first and the last show the repeat. In the last, 4 random tokens sit between the copies. The middle 2 are worse than guessing, because the network is sure there is a copy and there is none.
-
-The column the program calls *right* is the accuracy defined above.
+The run takes about 4 minutes. It prints its progress and draws the two figures. `make control` runs the one-block control.
 
 ## Try it
 
-The code is small enough to change one thing at a time:
+You do not need to know the maths to try the code. Change one thing, run it again, and compare the figures. The settings are at the top of `src/Program.cs`.
 
-- Train on strings of 8 to 32 tokens and test on 40 to 64. Raise `Context` to hold them. A rule that reads tokens should survive; a rule that reads positions should not.
-- Change `Vocab` from 96 to 16, 32 or 256. The guessing loss becomes the logarithm of the new size.
-- Remove the position table. Does the previous-token head still find its place?
-- Put 3 copies of the string in a row, or change 1 token in the second copy. How many copies can the network hold?
-- Train with a fixed length of 24 and test on another length. The fixed-distance shortcut should fail.
-- Use logit lens or path patching to see where the answer is written.
+- Change the number of blocks: `make run ARGS="--blocks 1"` or `--blocks 2`.
+- Change the seed: `make run ARGS="--seed 1"`.
+- Change the alphabet size or the string length (`Vocab`, `LMin`, `LMax`).
+- Remove the position table and see whether the network still learns.
 
 ## Further reading
 
