@@ -35,7 +35,7 @@ The curves use 24 batches of 128 strings, drawn once and never trained on. The f
 
 **Loss** says how wrong one answer was. It is 0 when the network is sure and right, 4.56 when it is guessing among 96 tokens, and more than 4.56 when it is sure and wrong. The loss in the tables is the mean over the second copy.
 
-**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. The first-copy loss is not fixed: it rises from 4.56 to about 4.7, so part of a lower score is a worse first copy. **Accuracy** is the share answered exactly right, on the second copy. The name *score* is local to this article. Olsson et al. use a *prefix matching score* for a head and an *in-context learning score* for a model.
+**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. The first-copy loss is not fixed: it rises from 4.56 to about 4.7, so part of a lower score is a worse first copy. **Accuracy** is the fraction answered exactly right, on the second copy. The name *score* is local to this article. Olsson et al. use a *prefix matching score* for a head and an *in-context learning score* for a model.
 
 ## The network
 
@@ -47,7 +47,7 @@ A token becomes a _vector_: a list of 64 numbers. A table maps each token to its
 
 Then 3 _blocks_, and nothing else. A block is one _attention_ step, with 2 small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. There is no feed-forward layer, the dense layer that usually follows attention.
 
-The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into shares that add to one: the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched. One projection turns that mix back into 64 numbers. A token may look only at itself and at the tokens before it; that is the mask. Without it, a token in the second copy could look one step ahead, at its own answer.
+The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into fractions that add to one: the best match takes the largest fraction. A fraction of 0.25 is 25%. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched. One projection turns that mix back into 64 numbers. A token may look only at itself and at the tokens before it; that is the mask. Without it, a token in the second copy could look one step ahead, at its own answer.
 
 Everything the network learns is in its _weights_.
 
@@ -83,7 +83,7 @@ Those 3 rows are single runs, measured the same way. At −4.6 the network gives
 
 Every depth gets 3 runs, measured the same way. A seed is the number that sets the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the first checkpoint with a score below −3 arrives between 3.2 and 7.9 million tokens.
 
-The 1-block run gets 14% of the second copy right: about 14 times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. The share of right answers can.
+The 1-block run gets 14% of the second copy right: about 14 times chance, and nowhere near the task. A falling score cannot tell a habit from a circuit. Accuracy can.
 
 ## Inside the jump
 
@@ -91,7 +91,7 @@ The 1-block run gets 14% of the second copy right: about 14 times chance, and no
 
 *Figure 3. The loss and the head, in the same run.*
 
-A block holds 2 **heads**. Each head is one way of looking: its own query, its own keys, its own share of the attention. Above, the loss on the second copy falls. Below, one head goes from 0.04 to 0.9 of its attention on the position that holds the answer.
+A block holds 2 **heads**. Each head is one way of looking: its own query, its own keys, its own fraction of the attention. Above, the loss on the second copy falls. Below, one head goes from 0.04 to 0.9 of its attention on the position that holds the answer.
 
 | block | head | previous token | after the earlier copy |
 | ---: | ---: | ---: | ---: |
@@ -106,7 +106,7 @@ Block 2 does the second. A head looks for the position whose previous token is t
 
 Both ends are the circuit, and they cannot be the same block. The block that finds the previous token would have to write it down before reading it, and one attention step happens all at once.
 
-Attention shares show where a head looks. They do not show what the network needs. The program turns one head or block off and measures again:
+Attention fractions show where a head looks. They do not show what the network needs. The program turns one head or block off and measures again:
 
 | turned off | accuracy | loss |
 | --- | ---: | ---: |
@@ -146,7 +146,7 @@ cd induction-heads
 make run
 ```
 
-The default run is the 3-block model of this article. It uses AdamW with a peak learning rate of 0.003 and weight decay 0.01, 200 warm-up steps and a cosine schedule over 6,000 steps. The run takes about 4 minutes. It writes one row every 25 steps, about 125,000 tokens, and draws the 2 charts of this article. At the end it prints the ablation table and the controls:
+The default run is the 3-block model of this article. It uses AdamW with a peak learning rate of 0.003 and weight decay 0.01, 200 warm-up steps and a cosine schedule over 6,000 steps. The run takes about 4 minutes. It writes one row every 25 steps, about 125,000 tokens, and draws the 2 charts of this article. The CSV also logs the accuracy on the second copy, on those 24 batches, at every checkpoint. At the end it prints the ablation table and the controls:
 
 ```
 what the network is shown          second copy   right

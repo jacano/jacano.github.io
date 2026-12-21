@@ -33,7 +33,7 @@ Training is the loop that shows the network examples and corrects it after each 
 
 Every accuracy and loss below is measured on all 562 training sums and all 2,247 unseen ones.
 
-**Loss** says how wrong one answer was. It is 0 when the network is sure and right, 3.97 when it is guessing among 53, and more than 3.97 when it is sure and wrong. **Accuracy** is the share answered exactly right.
+**Loss** says how wrong one answer was. It is 0 when the network is sure and right, 3.97 when it is guessing among 53, and more than 3.97 when it is sure and wrong. **Accuracy** is the fraction answered exactly right.
 
 ## The network
 
@@ -45,7 +45,7 @@ Each number is a _token_. A token is one symbol of the input. A token becomes a 
 
 Then 1 _block_. A block is one _attention_ step, with 2 small helpers. The first rescales the vector, so the numbers stay in range. The second adds the result back to the input. Then comes the _MLP_.
 
-The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. In this block the query is also the key, because one projection makes both. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into shares that add to one: the best match takes the largest share. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched, and one projection turns that mix back into 28 numbers. Both tokens see each other: this block has no mask.
+The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. In this block the query is also the key, because one projection makes both. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into fractions that add to one: the best match takes the largest fraction. A fraction of 0.25 is 25%. Each token then takes a weighted mix of the _values_, the vectors of the tokens it matched, and one projection turns that mix back into 28 numbers. Both tokens see each other: this block has no mask.
 
 The _MLP_ follows: a linear layer of 28 to 28, a ReLU that turns every negative entry into zero, and 28 numbers again. Then the readout turns the sum of the 2 vectors into one number per answer. There are 53, from 0 to 52.
 
