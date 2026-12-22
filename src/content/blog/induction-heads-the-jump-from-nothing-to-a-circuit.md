@@ -134,7 +134,7 @@ The 2 controls show that the circuit follows tokens, not places. Shuffle the sec
 
 This run has 59,648 weights and uses random strings. Olsson et al. found the same circuit in large language models, and argue it is the source of most of their in-context learning. The paper calls this a hypothesis. For small models with no MLP it reports strong causal evidence: turning the heads off hurts. For larger models with an _MLP_ the evidence is correlational: the heads and the learning appear together.
 
-This is a toy: uniform random tokens, a 96-token alphabet, strings of 8 to 32 tokens, and attention only. It shows the mechanism. It cannot show that the claim holds for a language model.
+This is a toy: tokens chosen at random with equal chance, a 96-token alphabet, strings of 8 to 32 tokens, and attention only. It shows the mechanism. It cannot show that the claim holds for a language model.
 
 ## The control
 
@@ -192,4 +192,4 @@ You do not need to know the maths to try the code. Change one thing, run it agai
 - [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html) (Elhage et al., 2021) gives the notation for the two-head circuit.
 - [In-context Learning and Induction Heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html) (Olsson et al., 2022), the same paper with its figures.
 - [Birth of a Transformer: A Memory Viewpoint](https://arxiv.org/abs/2306.00802) (Bietti et al., 2023) follows the induction head as it forms.
-- [Induction Heads as an Essential Mechanism for Pattern Matching in In-context Learning](https://arxiv.org/abs/2407.07011) (Crosbie & Shutova, 2024) ablates them in larger models.
+- [Induction Heads as an Essential Mechanism for Pattern Matching in In-context Learning](https://arxiv.org/abs/2407.07011) (Crosbie & Shutova, 2024) turns them off in larger models to see what happens.
