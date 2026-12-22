@@ -39,7 +39,7 @@ The curves use 24 batches of 128 strings, drawn once and never trained on. The f
 
 **Loss** says how wrong one answer was. It is 0 when the network is sure and right, 4.56 when it is guessing among 96 tokens, and more than 4.56 when it is sure and wrong. The loss in the tables is the mean over the second copy.
 
-**Score** is the loss on the second copy minus the loss on the first. Zero means the repeat was worth nothing, and a more negative score is better. The first-copy loss is not fixed. It rises from 4.56 to about 4.7, so part of the fall in the score comes from a worse first copy. **Accuracy** is the fraction of answers that are exactly right, on the second copy.
+**Score** is the loss on the second copy minus the loss on the first. Zero means the network does no better on the second copy than on the first. A more negative score is better. The loss on the first copy is not fixed. It rises from 4.56 to about 4.7, so part of the fall in the score comes from a worse first copy. **Accuracy** is the fraction of second-copy answers that are exactly right.
 
 ## The network
 
@@ -55,7 +55,7 @@ Then 3 _blocks_, and nothing else. A block is one _attention_ step, with 2 small
 
 The attention step is the interesting part: it is how a token looks at the others. Each token builds a _query_ from its vector, and every token it is allowed to see offers a _key_. The match between a query and a key becomes a number, and a better match gives a higher number. A softmax turns those numbers into fractions that add to one. The best match gets the largest fraction. A fraction of 0.25 is 25%. Each token then takes a weighted average of the _values_, the vectors of the tokens it matched. One projection turns that average back into 64 numbers. A token may look only at itself and at the tokens before it; that is the mask. Without it, a token in the second copy could look one step ahead, at its own answer.
 
-Everything the network learns is in its _weights_.
+Everything the network learns is in its _weights_. The model is in `src/Network.cs`.
 
 | blocks | weights |
 | ---: | ---: |
@@ -176,6 +176,7 @@ You do not need to know the maths to try the code. Change one thing, run it agai
 - A _batch_ is a group of examples read together.
 - A _block_ is one step of the network: one _attention_ step and its 2 helpers.
 - _Attention_ is how a token mixes in information from other tokens. A _head_ is one way of looking at them.
+- A _circuit_ is a small group of parts that does one job.
 - A _query_, a _key_ and a _value_ are the 3 vectors in an attention step. A query is a search; a key is a label; a value is the information that gets passed on.
 - A _softmax_ turns a list of numbers into fractions that add to one.
 - A _linear layer_ multiplies a vector by a table of learned numbers. The article also calls one a _projection_.

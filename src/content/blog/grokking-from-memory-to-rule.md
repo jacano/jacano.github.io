@@ -55,7 +55,7 @@ The attention step is the interesting part: it is how a token looks at the other
 
 The _MLP_ follows: 2 linear layers of 28 to 28, with a ReLU between them that turns every negative entry into zero. Then the readout turns the sum of the 2 vectors into one number per answer. There are 53, from 0 to 52.
 
-Everything the network learns is in its _weights_: 6,888 numbers.
+Everything the network learns is in its _weights_: 6,888 numbers. The model is in `src/Network.cs`.
 
 Nothing tells the network which position a number sits in: no position table, no index. Addition does not care about the order, and the readout adds the 2 vectors. The network cannot tell the operands apart, and it does not have to.
 
@@ -151,6 +151,7 @@ You do not need to know the maths to try the code. Change one thing, run it agai
 - A _batch_ is a group of examples read together.
 - A _block_ is one step of the network: one _attention_ step and its 2 helpers.
 - _Attention_ is how a token mixes in information from other tokens. A _head_ is one way of looking at them.
+- A _circuit_ is a small group of parts that does one job.
 - A _query_, a _key_ and a _value_ are the 3 vectors in an attention step. A query is a search; a key is a label; a value is the information that gets passed on.
 - A _softmax_ turns a list of numbers into fractions that add to one.
 - A _linear layer_ multiplies a vector by a table of learned numbers. The article also calls one a _projection_.
