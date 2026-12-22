@@ -87,7 +87,7 @@ Those 3 rows are single runs, measured the same way. At a score of −4.6, the n
 | 2 | 92.7%, 92.8%, 92.1% | 0.29, 0.27, 0.30 |
 | 3 | 100.0%, 99.6%, 99.9% | 0.01, 0.04, 0.01 |
 
-Each depth gets 3 runs, measured the same way. A seed is the number that sets the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the first checkpoint with a score below −3 arrives between 3.2 and 7.9 million tokens.
+Each depth gets 3 runs, measured the same way. A seed is the number that sets the random draws, and each run uses a different one. The 1-block run is always at the bottom of that range, and the 3-block run is always at the top. The middle row moves between 92.1% and 92.8%. The moment of the jump moves too: the first checkpoint with a score below −3 occurs between 3.2 and 7.9 million tokens.
 
 Chance is 1 in 96, so a guess would get about 1%. The 1-block run gets 14% of the second copy right, about 14 times that, and is nowhere near the task. A falling score cannot tell a habit from a circuit. Accuracy can tell them apart.
 
@@ -114,7 +114,7 @@ For example, take a string that starts `A B C ... A B C`. When the head reads th
 
 These two parts form the circuit, and they cannot be the same block. The block that finds the previous token would have to write it down before reading it. One attention step happens all at once.
 
-The attention fractions show where a head looks. They do not show what the network needs. The program turns one head or block off and measures again:
+The attention fractions show where a head looks. They do not show what the network needs. In the table, L0H0 means block 0, head 0. The program turns one head or block off and measures again:
 
 | turned off | accuracy | loss |
 | --- | ---: | ---: |
@@ -128,7 +128,7 @@ The attention fractions show where a head looks. They do not show what the netwo
 | block 1 | 70.6% | 1.57 |
 | block 2 | 1.1% | 5.91 |
 
-The full model answers 100.0% at a loss of 0.01. Blocks 0 and 2 are necessary. The 0.955 head is not necessary: with it off, the network still answers 99.2% right. L2H0, which has 0.507 on the answer position, does part of its work. The circuit is redundant.
+The full model answers 100.0% at a loss of 0.01. Blocks 0 and 2 are necessary. The head with 0.955 is not necessary: with it off, the network still answers 99.2% right. The other head in block 2, with 0.507 on the answer position, does part of its work. The circuit is redundant.
 
 The 2 controls show that the circuit follows tokens, not places. Shuffle the second copy and the answer is gone. Put 4 random tokens between the copies and it stays, at the same loss.
 
