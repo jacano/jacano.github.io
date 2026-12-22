@@ -9,9 +9,11 @@ The network is shown random strings, then the same string again. For the first 2
 
 That jump is the work of an **induction head**, described in [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022). An induction head is a part of the network. It looks for an earlier copy of the token it is reading, and copies what came next. The interesting part is not that the network learns to copy. It is that nothing was added. The same 59,648 numbers changed job, and the circuit appeared inside them.
 
-This is the measurement, the mechanism, and a 59,648-weight implementation you can run in about 4 minutes. Its companion is [grokking, the jump from memory to rule](/blog/grokking-from-memory-to-rule/), where the network already knows the answers and the jump is in generalisation. The code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
+This is the measurement, the mechanism, and a 59,648-weight implementation you can run in about 4 minutes. Its companion is [grokking, the jump from memory to rule](/blog/grokking-from-memory-to-rule/), where the network already knows the answers and the jump is in how well it does on new sums. The code is at [github.com/jacano/induction-heads](https://github.com/jacano/induction-heads).
 
 You do not need to know machine learning to read this. If you can read a for loop and know what a list is, you can follow it. Terms are explained in plain words, and there is a short list of words at the end.
+
+**The short version.** A function with 59,648 numbers learns to repeat a random string. At first it guesses. Then, after about 3 million tokens, the loss falls and it learns the task. Inside the same numbers, two small parts now do one job: one copies the token before each position; the other finds where the current token appeared before, and copies what came after it. That is an induction head.
 
 ## The task
 
@@ -130,7 +132,7 @@ The full model answers 100.0% at a loss of 0.01. Blocks 0 and 2 are necessary. T
 
 The 2 controls show that the circuit follows tokens, not places. Shuffle the second copy and the answer is gone. Put 4 random tokens between the copies and it stays, at the same loss.
 
-This run is 59,648 weights on random strings. Olsson et al. found the same circuit in large language models, and argue it is the source of most of their in-context learning. The paper calls this a hypothesis. For small models with no MLP it reports strong causal evidence: turning the heads off hurts. For larger models with an _MLP_ the evidence is correlational: the heads and the learning appear together.
+This run has 59,648 weights and uses random strings. Olsson et al. found the same circuit in large language models, and argue it is the source of most of their in-context learning. The paper calls this a hypothesis. For small models with no MLP it reports strong causal evidence: turning the heads off hurts. For larger models with an _MLP_ the evidence is correlational: the heads and the learning appear together.
 
 This is a toy: uniform random tokens, a 96-token alphabet, strings of 8 to 32 tokens, and attention only. It shows the mechanism. It cannot show that the claim holds for a language model.
 

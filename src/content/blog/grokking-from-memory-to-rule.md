@@ -13,6 +13,8 @@ This is the measurement, the mechanism, and a 6,888-weight implementation you ca
 
 You do not need to know machine learning to read this. If you can read a for loop and know what a list is, you can follow it. Terms are explained in plain words, and there is a short list of words at the end.
 
+**The short version.** A function with 6,888 numbers learns to add modulo 53. It first memorizes the 562 sums it is shown, and fails on the 2,247 it has not seen. Then, with weight decay, the cheap memory gives way to a rule, and it answers every sum right. That is grokking.
+
 ## The task
 
 Add the 2 numbers, then divide by 53 and keep the remainder. The answer is always a number from 0 to 52:
