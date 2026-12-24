@@ -25,7 +25,7 @@ Most homes in Spain have a tariff called [2.0TD](https://www.boe.es/buscar/act.p
 
 National holidays with a fixed date, such as 1 May, are off-peak all day. Easter and local holidays are not. In Ceuta and Melilla the hours are a little different.
 
-So 2 homes can use the same electricity in a month and pay different bills. The clock can be the only difference.
+So 2 homes can use the same electricity in a month and pay different bills. The only difference can be the hours when they use it.
 
 ## Your year is already recorded
 
@@ -43,7 +43,7 @@ edistribucion                # the report
 
 The report adds up your hours in the 3 periods. It also shows your use by year, month, day of the week and hour.
 
-## Choose the tariff that fits your clock
+## Choose the tariff that fits your hours
 
 Look at the split between the 3 periods first:
 
@@ -53,15 +53,15 @@ Look at the split between the 3 periods first:
 
 Then put your numbers in a comparator, such as [luzfija.es](https://github.com/almax-es/luzfija.es), whose code is public.
 
-Check one thing before you do. Some hours in the record are **estimated**: the distributor did not have the real reading, so it filled the gap with a guess. The report marks them, and it finds the longest period with real data only. Use that period to compare. If it is much shorter than a year, remember that a winter does not look like a summer.
+Check one thing before you do. Some hours in the record are **estimated**: the distributor did not have the real reading, so it filled the gap with a guess. The report marks them, and it finds the longest period with real data only. Use that period to compare. If it is much shorter than a year, remember that you do not use the same electricity in winter and in summer.
 
 ## The part you pay with the lights off
 
 There is another number on your bill: the **contracted power**. It is the most electricity that you can use at the same moment, and you pay for it every day, even when nobody is at home.
 
-Think of the width of a pipe. The energy, in kWh, is all the water that went through. The power, in kW, is how much can go through at once.
+It is not the same as the energy. The energy, in kWh, is all the electricity that you use in the month. The power, in kW, is how much you use at one moment. An oven and a heater turned on together need more power than one after the other, even if the energy is the same.
 
-- **Too high**, and you pay for a width that you never use.
+- **Too high**, and you pay for power that you never use.
 - **Too low**, and the supply cuts off when you turn on too many things.
 
 The report gives your **maximum demanded power**, the highest that you really needed in any 15 minutes, and it lists the months when you went over the limit. Set your contracted power just above that maximum. The website does not give this figure for every month, so look first at which months are missing.

@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" role="img">
-<title>The audit is a photo, the watch is a camera</title>
+<title>The audit covers one day, the checks cover every day</title>
 <rect width="860" height="400" fill="#ffffff"/>
 <text x="120" y="40" font-size="22" font-weight="700" fill="#1a73e8" text-anchor="middle">The audit</text>
-<text x="120" y="68" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">one photo</text>
-<rect x="82" y="88" width="76" height="54" rx="8" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2.4"/>
-<circle cx="120" cy="116" r="15" fill="#ffffff" stroke="#1a73e8" stroke-width="3"/>
-<rect x="104" y="78" width="32" height="11" rx="3" fill="#1a73e8" stroke="#1a73e8" stroke-width="1"/>
-<line x1="120" y1="146" x2="120" y2="196" stroke="#1a73e8" stroke-width="2.4"/>
-<text x="530" y="68" font-size="20" font-weight="600" fill="#c75b00" text-anchor="middle">The photo shows none of this</text>
+<text x="120" y="68" font-size="19" font-weight="400" fill="#64748b" text-anchor="middle">one day</text>
+<line x1="120" y1="82" x2="120" y2="196" stroke="#1a73e8" stroke-width="2.4"/>
+<text x="530" y="68" font-size="20" font-weight="600" fill="#c75b00" text-anchor="middle">The audit covers none of this</text>
 <line x1="40" y1="206" x2="820.0" y2="206.0" stroke="#94a3b8" stroke-width="2.6"/>
 <path d="M 830.0 206.0 L 818.0 213.0 L 818.0 199.0 Z" fill="#94a3b8"/>
 <circle cx="120" cy="206" r="9" fill="#1a73e8"/>
@@ -25,5 +22,5 @@
 <line x1="730" y1="220" x2="730" y2="276" stroke="#1a73e8" stroke-width="2.4" stroke-dasharray="5 5"/>
 <text x="812" y="238" font-size="18" font-weight="400" fill="#64748b" text-anchor="middle">time</text>
 <rect x="82" y="280" width="730" height="62" rx="9" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2.4"/>
-<text x="104" y="319" font-size="21" font-weight="600" fill="#1a73e8" text-anchor="start">The watch: follows the live system all the time</text>
+<text x="104" y="319" font-size="21" font-weight="600" fill="#1a73e8" text-anchor="start">Continuous checks of the live system</text>
 </svg>

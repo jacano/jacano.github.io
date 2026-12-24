@@ -39,5 +39,5 @@
 <text x="490" y="366" font-size="21" font-weight="600" fill="#c75b00" text-anchor="middle">“I am the camera”</text>
 <path d="M 300 434 C 300 374, 105 374, 105 424" fill="none" stroke="#c75b00" stroke-width="2.6" stroke-dasharray="6 5"/><path d="M 98 422 L 112 422 L 105 434 Z" fill="#c75b00"/>
 <path d="M 380 434 C 380 374, 575 374, 575 424" fill="none" stroke="#c75b00" stroke-width="2.6" stroke-dasharray="6 5"/><path d="M 568 422 L 582 422 L 575 434 Z" fill="#c75b00"/>
-<text x="340" y="536" font-size="20" font-weight="400" fill="#1a73e8" text-anchor="middle">keeps a copy and passes it on</text>
+<text x="340" y="536" font-size="20" font-weight="400" fill="#1a73e8" text-anchor="middle">keeps a copy and forwards it</text>
 </svg>

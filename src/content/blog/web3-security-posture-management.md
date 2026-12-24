@@ -2,14 +2,12 @@
 title: 'From audits to continuous posture: why Web3 needs W3SPM'
 date: '2026-07-15'
 tag: 'Web3 Security'
-excerpt: 'An audit tells you that the door was locked on the day somebody checked it. Who checks it today?'
+excerpt: 'An audit tells you that a system was safe on the day somebody checked it. The system keeps changing after that day.'
 ---
 
-Before a long trip, you check every door and window of your house, and you take a photo to prove it. A week later the photo still shows a locked house. But since then, somebody has opened a window to let in some air, and there is one more copy of the key.
+A company publishes a Web3 product, a program that holds money on a public blockchain. Before the launch, experts review the code and find it safe. Months later, somebody steals the money, and the code that they reviewed has not changed.
 
-The photo is not false. It is old.
-
-In Web3, where programs hold money on a public blockchain, that photo is called an audit.
+How can both things be true? Because the review, called an audit, looks at the system on one day, and the system keeps changing after that day.
 
 ## What the audit sees
 
@@ -24,19 +22,19 @@ But a contract does not work alone. Around it there are parts that people can ch
 
 Imagine that a transfer needs 3 signatures out of 5. After the audit, one of the 5 people leaves the company, and nobody removes that key. Not one line of the contract has changed. The audit is still correct, and it no longer describes the system.
 
-![A line of time. The audit is a single photo at the start. After it, a signer changes, a permission is added and an oracle is replaced, and the photo shows none of them. Below, a continuous watch covers the whole line, with the 3 changes in it.](/blog/w3spm-audit-vs-camera.svg)
+![A line of time. The audit is a single point at the start. After it, a signer changes, a permission is added and an oracle is replaced, and the audit covers none of them. Below, continuous checks cover the whole line, with the 3 changes in it.](/blog/w3spm-audit-vs-live.svg)
 
-*Figure 1. The audit sees one moment. The changes come later.*
+*Figure 1. The audit covers one moment. The changes come later.*
 
-## Most losses come through the window
+## Most losses start outside the contract
 
-The report State of Digital Asset Security for H1 2026 looks at where the money was lost. It attributes more than 75% of the losses to gaps in operations and configuration: the doors and windows around the contract, not the contract itself.
+The report State of Digital Asset Security for H1 2026 looks at where the money was lost. It attributes more than 75% of the losses to gaps in operations and configuration, and not to the contract itself.
 
 It also says how fast it happens. On average, 12 minutes pass between the attack and the moment when the loss cannot be undone.
 
-Think about what fits in 12 minutes. Somebody has to see the alert, understand it, find the right people and act. An alarm that rings when the thief is inside comes too late. You need to find the open window before anyone climbs through it.
+Think about what fits in 12 minutes. Somebody has to see the alert, understand it, find the right people and act. An alert that arrives when the attack has started is usually too late. You need to find the gap before anyone uses it.
 
-## From a photo to a camera
+## Check the live system
 
 That is the idea of **Web3 Security Posture Management**, or W3SPM. The _posture_ of a system is how well protected it is right now, with the signers, permissions and settings that it has today. To manage it means 3 things:
 
@@ -46,14 +44,14 @@ That is the idea of **Web3 Security Posture Management**, or W3SPM. The _posture
 
 The third one matters most, because of those 12 minutes. Before the signature, a mistake is a message on a screen. After it, it can be a loss.
 
-This does not replace the audit. A camera at the door does not tell you if the lock is well made. You need somebody to study the lock, and something to notice that the door is open.
+This does not replace the audit. The audit finds mistakes in the code of the contract. Posture management finds dangerous changes in everything around it. You need both.
 
-For a bank that moves into Web3, this is new ground. The state that matters lives on a blockchain that the bank does not control, and it can change without a request that anybody in the bank has approved.
+For a bank that moves into Web3, this is a new problem. The state that matters lives on a blockchain that the bank does not control, and it can change without a request that anybody in the bank has approved.
 
 ## The idea to keep
 
 An audit answers the question "was it safe when we looked?". The question that protects the money is "is it safe now?".
 
-A system that changes every week needs somebody who looks every day.
+After any change, the first answer may no longer be true. The second one needs a check that runs all the time.
 
 *I work on this at Dedge Security, which sells a platform for this kind of security, so read the argument with that in mind.*

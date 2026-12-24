@@ -1,24 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="390" viewBox="0 0 900 390" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" role="img">
-<title>Who clears the shared memory</title>
+<title>Who frees the shared memory</title>
 <rect width="900" height="390" fill="#ffffff"/>
 <line x1="300" y1="24" x2="300" y2="366" stroke="#e2e8f0" stroke-width="1.6"/>
 <line x1="600" y1="24" x2="600" y2="366" stroke="#e2e8f0" stroke-width="1.6"/>
-<text x="150" y="40" font-size="23" font-weight="700" fill="#c5221f" text-anchor="middle">Nobody clears it</text>
-<text x="150" y="72" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">The blocks pile up</text>
-<text x="150" y="99" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">until memory runs out.</text>
+<text x="150" y="40" font-size="23" font-weight="700" fill="#c5221f" text-anchor="middle">Nobody frees it</text>
+<text x="150" y="72" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">The program uses</text>
+<text x="150" y="99" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">more and more memory.</text>
 <rect x="30" y="124" width="90" height="52" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
 <text x="75.0" y="157.0" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">C#</text>
 <rect x="180" y="124" width="90" height="52" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
 <text x="225.0" y="157.0" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">C++</text>
-<text x="450" y="40" font-size="23" font-weight="700" fill="#c5221f" text-anchor="middle">Cleared too early</text>
-<text x="450" y="72" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">C++ reads a block</text>
-<text x="450" y="99" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">that is not there.</text>
+<text x="450" y="40" font-size="23" font-weight="700" fill="#c5221f" text-anchor="middle">Freed too early</text>
+<text x="450" y="72" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">C++ reads memory</text>
+<text x="450" y="99" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">that is not valid.</text>
 <rect x="330" y="124" width="90" height="52" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
 <text x="375.0" y="157.0" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">C#</text>
 <rect x="480" y="124" width="90" height="52" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
 <text x="525.0" y="157.0" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">C++</text>
 <text x="750" y="40" font-size="23" font-weight="700" fill="#1a73e8" text-anchor="middle">One owner</text>
-<text x="750" y="72" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">C# clears it</text>
+<text x="750" y="72" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">C# frees it</text>
 <text x="750" y="99" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">when C++ has finished.</text>
 <rect x="630" y="124" width="90" height="52" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
 <text x="675.0" y="157.0" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">C#</text>
@@ -30,12 +30,12 @@
 <rect x="97" y="220" width="124" height="38" rx="7" fill="#fce8e6" stroke="#c5221f" stroke-width="2"/>
 <text x="159" y="245" font-size="19" font-weight="600" fill="#c5221f" text-anchor="middle">memory</text>
 <rect x="388" y="248" width="124" height="60" rx="7" fill="#ffffff" stroke="#c5221f" stroke-width="2.4" stroke-dasharray="8 6"/>
-<text x="450" y="285" font-size="20" font-weight="600" fill="#c5221f" text-anchor="middle">gone</text>
+<text x="450" y="285" font-size="20" font-weight="600" fill="#c5221f" text-anchor="middle">freed</text>
 <line x1="383" y1="182" x2="413.0" y2="233.4" stroke="#94a3b8" stroke-width="2.6"/>
 <path d="M 418.0 242.0 L 405.9 235.2 L 418.0 228.1 Z" fill="#94a3b8"/>
 <line x1="517" y1="182" x2="487.0" y2="233.4" stroke="#c5221f" stroke-width="2.6"/>
 <path d="M 482.0 242.0 L 482.0 228.1 L 494.1 235.2 Z" fill="#c5221f"/>
-<text x="362" y="224" font-size="18" font-weight="400" fill="#64748b" text-anchor="middle">clears</text>
+<text x="362" y="224" font-size="18" font-weight="400" fill="#64748b" text-anchor="middle">frees</text>
 <text x="540" y="224" font-size="18" font-weight="600" fill="#c5221f" text-anchor="middle">reads</text>
 <rect x="688" y="248" width="124" height="60" rx="7" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2.4"/>
 <text x="750" y="285" font-size="20" font-weight="600" fill="#1a73e8" text-anchor="middle">memory</text>
@@ -44,5 +44,5 @@
 <line x1="817" y1="182" x2="787.0" y2="233.4" stroke="#94a3b8" stroke-width="2.6"/>
 <path d="M 782.0 242.0 L 782.0 228.1 L 794.1 235.2 Z" fill="#94a3b8"/>
 <text x="668" y="224" font-size="18" font-weight="600" fill="#1a73e8" text-anchor="middle">owns</text>
-<text x="846" y="224" font-size="18" font-weight="400" fill="#64748b" text-anchor="middle">borrows</text>
+<text x="846" y="224" font-size="18" font-weight="400" fill="#64748b" text-anchor="middle">uses</text>
 </svg>
