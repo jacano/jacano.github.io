@@ -11,7 +11,7 @@ There is a camera in your living room. Its maker promises that it respects your 
 
 I have a Tapo camera at home, and I wanted evidence rather than a promise. So I put my computer between the camera and the internet, and I waited.
 
-When nobody was using it, the camera sent one very small message every 55 seconds, the kind that only keeps the connection open. No image. No sound. When I opened the app, the traffic jumped to megabytes, and every destination in that capture had its explanation in the use of the app.
+When nobody was using it, the camera sent one very small message every 55 seconds, the kind that only keeps the connection open. No image. No sound. When I opened the app, the traffic jumped to megabytes.
 
 A privacy policy tells you what a maker says. This tells you what the device does.
 
