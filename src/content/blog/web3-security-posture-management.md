@@ -26,13 +26,13 @@ Imagine that a transfer needs 3 signatures out of 5. After the audit, one of the
 
 *Figure 1. The audit covers one moment. The changes come later.*
 
-## Most losses start outside the contract
+## Where the losses come from
 
 The report State of Digital Asset Security for H1 2026 looks at where the money was lost. It attributes more than 75% of the losses to gaps in operations and configuration, and not to the contract itself.
 
 It also says how fast it happens. On average, 12 minutes pass between the attack and the moment when the loss cannot be undone.
 
-Think about what fits in 12 minutes. Somebody has to see the alert, understand it, find the right people and act. An alert that arrives when the attack has started is usually too late. You need to find the gap before anyone uses it.
+That is very little time. Somebody has to see the alert, understand it, find the right people and act. An alert that arrives when the attack has started is usually too late. It is better to find the gap before anyone uses it.
 
 ## Check the live system
 
@@ -42,15 +42,15 @@ That is the idea of **Web3 Security Posture Management**, or W3SPM. The _posture
 2. **Watch it as it is now.** Compare the live system with the rules that you set, all the time and not once a quarter.
 3. **Check before, not after.** Test a change against those rules before it is published, and before anybody signs it.
 
-The third one matters most, because of those 12 minutes. Before the signature, a mistake is a message on a screen. After it, it can be a loss.
+I think the third one matters most, because of those 12 minutes. Before the signature, a mistake is a message on a screen. After it, it can be a loss.
 
-This does not replace the audit. The audit finds mistakes in the code of the contract. Posture management finds dangerous changes in everything around it. You need both.
+This does not replace the audit. The audit finds mistakes in the code of the contract. Posture management finds dangerous changes in everything around it. I see them as two parts of the same work.
 
 For a bank that moves into Web3, this is a new problem. The state that matters lives on a blockchain that the bank does not control, and it can change without a request that anybody in the bank has approved.
 
-## The idea to keep
+## My conclusion
 
-An audit answers the question "was it safe when we looked?". The question that protects the money is "is it safe now?".
+An audit answers the question "was it safe when we looked?". I think we also need to ask "is it safe now?".
 
 After any change, the first answer may no longer be true. The second one needs a check that runs all the time.
 

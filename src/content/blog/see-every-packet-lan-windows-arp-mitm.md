@@ -2,7 +2,7 @@
 title: 'See every packet on your LAN from Windows'
 date: '2026-09-16'
 tag: 'Networking'
-excerpt: 'Your camera promises privacy. You do not have to believe it: you can capture what it sends.'
+excerpt: 'My camera promises privacy. This is how I looked at what it sends, on my own network.'
 ---
 
 > **Run this only on your own network, or on a network where you have written permission.** This technique, ARP spoofing, interrupts the traffic of another device. On a network that is not yours, it is a crime. This is a guide for your own lab.
@@ -13,7 +13,7 @@ I have a Tapo camera at home, and I wanted evidence rather than a promise. So I 
 
 When nobody was using it, the camera sent one very small message every 55 seconds, the kind that only keeps the connection open. No image. No sound. When I opened the app, the traffic jumped to megabytes.
 
-A privacy policy tells you what a maker says. This tells you what the device does.
+It was a small test with one camera, but it showed me something that a privacy policy does not: what the device was sending at that moment. This is how I did it.
 
 ## Why you see nothing at first
 
@@ -108,10 +108,12 @@ Do not close the window or kill the process. Without that last step, the camera 
 
 A technical note: Windows can forward traffic by itself, but with a single network card it did not work for me. That is why the script forwards each message, and changes only the network card addresses.
 
-## The idea to keep
+## What I learned
 
 On a home network, a device asks where the router is, and it accepts any answer without a check.
 
-On a network that is not yours, using that is a crime. On your own, it is useful: you do not have to believe what a device promises. You can capture its traffic and check.
+On a network that is not yours, using that is a crime. On your own, it is a way to look at what a device sends.
+
+This does not prove that my camera is safe. It gave me a few facts that I did not have before.
 
 If you prefer a finished tool with an interface, look at [bettercap](https://www.bettercap.org/).

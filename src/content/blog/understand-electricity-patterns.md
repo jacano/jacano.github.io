@@ -2,14 +2,14 @@
 title: 'Understand your electricity patterns over a year'
 date: '2026-09-14'
 tag: 'Energy'
-excerpt: 'Your bill says how much electricity you used. To pay less, you need to know when, and your distributor already has the answer.'
+excerpt: 'Your bill says how much electricity you used, but not when. I wrote a small tool that shows the hours behind it.'
 ---
 
 The electricity bill arrives, and it is higher than you expected. You look for the reason and you find totals. Was it the oven, the heating, that week with guests? The bill does not say.
 
 So you look for a better tariff, and the offers make you choose: one price for all day, or cheap nights and expensive evenings? You cannot answer, because you do not know when you use your electricity.
 
-Somebody does know. Your meter records it hour by hour. If you live in Spain, you can ask for that record, and this article shows how to read it.
+Your meter does record it, hour by hour. If you live in Spain, you can ask for that record, and this article shows how to read it.
 
 ## Not every hour costs the same
 
@@ -45,7 +45,7 @@ The report adds up your hours in the 3 periods. It also shows your use by year, 
 
 ## Choose the tariff that fits your hours
 
-Look at the split between the 3 periods first:
+The split between the 3 periods gives a first idea. It is only a starting point:
 
 - **Most of it is off-peak:** look for a low off-peak price.
 - **A lot of it is peak:** look for a low peak price, or for one flat price.
@@ -53,7 +53,7 @@ Look at the split between the 3 periods first:
 
 Then put your numbers in a comparator, such as [luzfija.es](https://github.com/almax-es/luzfija.es), whose code is public.
 
-Check one thing before you do. Some hours in the record are **estimated**: the distributor did not have the real reading, so it filled the gap with a guess. The report marks them, and it finds the longest period with real data only. Use that period to compare. If it is much shorter than a year, remember that you do not use the same electricity in winter and in summer.
+There is one problem with the data. Some hours in the record are **estimated**: the distributor did not have the real reading, so it filled the gap with a guess. The report marks them, and it finds the longest period with real data only. Use that period to compare. If it is much shorter than a year, remember that you do not use the same electricity in winter and in summer.
 
 ## The part you pay with the lights off
 
@@ -68,11 +68,11 @@ The report gives your **maximum demanded power**, the highest that you really ne
 
 You can set 2 values. Be careful with the names, because they do not mean the same as in the energy periods. For power, P1 covers the peak and flat hours together, and P2 covers the off-peak hours.
 
-## The idea to keep
+## What I learned
 
-"How much?" is the question that the bill answers. "When?" is the one that helps you to pay less.
+The bill tells me how much I used. To compare tariffs, I also need to know when.
 
-With the hours of a full year in front of you, choosing a tariff stops being a guess. And the hours are already there. You only have to ask for them.
+The hours of a full year do not choose the tariff for you, but they make the choice less of a guess. And in this case the data already existed. It was only hard to read.
 
 ## Before you change anything
 

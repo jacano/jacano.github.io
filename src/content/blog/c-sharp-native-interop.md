@@ -2,7 +2,7 @@
 title: 'C# native interop: 10 years of lessons with Box2DCS and Crunch'
 date: '2025-08-02'
 tag: 'C# / C++'
-excerpt: 'Calling C++ from C# is the easy part. The hard part is agreeing on who cleans up the memory.'
+excerpt: 'Notes from ten years of making C# call C and C++, and the memory mistakes that I remember.'
 ---
 
 Your C# program calls a C++ library, and it works. Hours later, the same program uses far more memory than it should. Or it crashes, on a line that has nothing to do with that library.
@@ -43,20 +43,20 @@ The garbage collector can move a block to another address while it works. The wo
 
 **It depends on the object.** [Box2DCS](https://github.com/jacano/Box2DCS) connects C# to Box2D, a physics engine. You create a physics world, and you must free it. But the bodies inside belong to that world, and Box2D frees them with it. So every C# object keeps a true or false value that says if C# has to free the native one.
 
-## Decide before you write
+## What works for me
 
-My usual rule is simple: the native side, the C or C++ one, allocates the memory, and C# decides when to dispose of it. .NET has two tools for that. `IDisposable` gives an object a clear moment to clean up, and `SafeHandle` cleans up even if somebody forgets.
+This is the rule that I usually follow: the native side, the C or C++ one, allocates the memory, and C# decides when to dispose of it. .NET has two tools for that. `IDisposable` gives an object a clear moment to clean up, and `SafeHandle` cleans up even if somebody forgets.
 
-The rule matters less than having one. Decide who owns each piece of memory, and write it down before you write the binding.
+It is not the only possible rule, and two of the libraries above do it in another way. What removed most of my bugs was to decide who owns each piece of memory, and to write it down.
 
-Three other decisions are cheaper at the start:
+I also try to decide three other things before I write the binding, because it is expensive to change them later:
 
-- **How to call.** If the library has plain C functions, use _P/Invoke_: you declare the function in C#, and .NET makes the call. It works on every platform. For complicated C++ classes, _C++/CLI_ is quicker, but it ties you to Windows. If C++ has to call C#, look at DNNE and NativeAOT.
-- **How many copies.** A binding usually gets slow because it copies the same data twice, once to an intermediate place and once to the final one. Pass a pointer to the original when you can, as in the example above. Then measure, because it is hard to guess what a copy costs.
-- **Where it runs.** The same C# code can run on many systems, but the native library needs a build for each one: `win-x64`, `linux-x64`, `osx-arm64`. Test those packages in an automatic build, not only on your machine.
+- **How to call.** If the library has plain C functions, I use _P/Invoke_: you declare the function in C#, and .NET makes the call. It works on every platform. For complicated C++ classes, _C++/CLI_ is quicker, but it ties you to Windows. If C++ has to call C#, there are DNNE and NativeAOT.
+- **How many copies.** A binding usually gets slow because it copies the same data twice, once to an intermediate place and once to the final one. I pass a pointer to the original when I can, as in the example above. Then I measure, because I cannot guess what a copy costs.
+- **Where it runs.** The same C# code can run on many systems, but the native library needs a build for each one: `win-x64`, `linux-x64`, `osx-arm64`. I test those packages in an automatic build, not only on my machine.
 
-## The idea to keep
+## What I learned
 
-The call between two languages is one line of code. The difficult part is to decide who frees the memory, and no compiler checks that decision for you.
+The call between two languages is one line of code. For me, the difficult part has been to decide who frees the memory, because no compiler checks that decision.
 
-So before you ask "how do I call this function?", ask "who frees this memory, and when?".
+So before I ask "how do I call this function?", I try to ask "who frees this memory, and when?".
