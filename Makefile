@@ -14,10 +14,16 @@ GH      ?= gh
 REPO    ?= jacano/jacano.github.io
 BRANCH  ?= main
 MESSAGE ?=
+# Windows installs `python`; a Linux runner is only sure to have `python3`.
+ifeq ($(OS),Windows_NT)
+PYTHON  ?= python
+else
+PYTHON  ?= python3
+endif
 
 .DEFAULT_GOAL := validate
 
-.PHONY: help install dev build preview check test lint format validate clean publish deploy watch status
+.PHONY: help install dev build preview check test lint terms format validate clean publish deploy watch status
 
 help:
 	@echo make install    install the dependencies from the lock file
@@ -27,8 +33,9 @@ help:
 	@echo make check      types and Astro diagnostics
 	@echo make test       the unit tests
 	@echo make lint       check the formatting
+	@echo make terms      check that the posts explain a term before they use it
 	@echo make format     write the formatting
-	@echo make validate   check, test, lint and build: exactly what the workflow runs
+	@echo make validate   check, test, lint, terms and build: exactly what the workflow runs
 	@echo make clean      remove the caches and the build output
 	@echo make publish    validate, commit and push. It does not wait for anything
 	@echo make deploy     publish the site now: triggers the workflow and returns
@@ -57,11 +64,15 @@ test:
 lint:
 	$(NPM) run format:check
 
+# The two machine learning posts have to introduce a word before they lean on it.
+terms:
+	$(PYTHON) -B scripts/term-graph.py
+
 format:
 	$(NPM) run format
 
-# The four checks the workflow runs, in the same order.
-validate: check test lint build
+# The five checks the workflow runs, in the same order.
+validate: check test lint terms build
 
 # The caches matter: Astro reuses the content store and the rendered Markdown in
 # .astro and node_modules/.astro, and a stale cache hides a change in a plugin.

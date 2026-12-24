@@ -12,8 +12,9 @@ Read this before you change code.
 ## Stack
 
 - **Node** `>=24`, **npm** `>=11` (see `.nvmrc` and `package.json` `engines`). Workflow uses `actions/setup-node@v7` with `node-version: 24`.
-- **Astro** `^7.3.1` (the lock file resolves 7.4.5), **@astrojs/rss** `^4.0.19`. Every package is a `devDependency`: the site has no runtime.
+- **Astro** `^7.4.12` (the lock file resolves 7.5.3), **@astrojs/rss** `^4.0.19`. Every package is a `devDependency`: the site has no runtime.
 - **Install scripts.** npm 11.16 warns and npm 12 blocks a lifecycle script unless `package.json` `allowScripts` names it. Astro 7.4 dropped `esbuild`, so the tree has no gated script and the field is gone. When a dependency brings one back, add it with its exact version; when Dependabot moves that package, update the key in the same pull request or the script silently stops running.
+- **Overrides:** `package.json` lifts `css-select`, `css-what` and `domutils` for `svgo`, because the versions `svgo` 4.1.0 asks for have known vulnerabilities. Delete the block when `svgo` asks for the fixed versions itself.
 - **Config:** `astro.config.mjs` has `site: 'https://jacano.github.io'` and `base: '/'`. Do not change the base. Read the origin from `Astro.site` or `context.site`, never from a literal in a page.
 - **Fonts:** the `fonts` option of `astro.config.mjs` downloads Inter and JetBrains Mono at build time and serves them from this origin, so a visitor makes no third party request. `Layout.astro` renders `<Font cssVariable="--font-inter" preload />` and `<Font cssVariable="--font-mono" />` in the head, which is what writes the `@font-face` rules. A page that uses `var(--font-inter)` without that component gets the fallback font and no warning.
 - **Build:** `output: static`. `dist`, `node_modules`, `.astro` are gitignored. Do not commit `dist`.
@@ -97,9 +98,10 @@ docs: fix the agent guide
   make check      # astro check (types and Astro diagnostics)
   make test       # vitest: the helpers and the figure reader
   make lint       # prettier --check; `make format` writes
+  make terms      # the posts explain a term before they use it (needs Python 3)
   make build      # the static site in dist/
   make preview    # build, then serve dist/ the way the host serves it
-  make validate   # check, test, lint and build: what the workflow runs
+  make validate   # check, test, lint, terms and build: what the workflow runs
   make clean      # remove dist/ and the Astro caches
   make publish    # validate, commit and push. No waiting.
   make deploy     # publish the site now, and return

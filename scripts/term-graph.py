@@ -27,49 +27,23 @@ POSTS = Path(__file__).resolve().parent.parent / "src" / "content" / "blog"
 GRAPHS = {
     "induction-heads-the-jump-from-nothing-to-a-circuit.md": {
         "network": [],
+        "weights": ["network"],
+        "context": ["network"],
         "string": [],
-        "tokens": [],
-        "weights": [],
-        "position": ["tokens"],
+        "token": ["string"],
         "copy": ["string"],
-        "vector": ["tokens"],
-        "table": ["vector"],
-        "blocks": ["vector"],
-        "attention": ["blocks"],
-        "query": ["attention"],
-        "softmax": ["attention"],
-        "heads": ["blocks"],
-        "readout": ["blocks"],
-        "answer": ["tokens"],
-        "loss": ["answer"],
-        "chance": ["loss"],
-        "score": ["loss"],
-        "accuracy": ["answer"],
-        "training": ["network", "string"],
-        "batch": ["training"],
-        "length": ["string"],
-        "seed": ["training"],
+        "attention": ["token"],
+        "note": ["attention"],
+        "induction head": ["note"],
+        "in-context learning": ["weights", "context"],
     },
     "grokking-from-memory-to-rule.md": {
         "network": [],
-        "numbers": [],
-        "token": ["numbers"],
-        "vector": ["token"],
-        "table": ["vector"],
-        "block": ["vector"],
-        "attention": ["block"],
-        "query": ["attention"],
-        "softmax": ["attention"],
-        "MLP": ["block"],
-        "readout": ["block"],
+        "sums": [],
+        "step": ["network"],
+        "rule": ["sums"],
         "weights": ["network"],
-        "answer": ["numbers"],
-        "loss": ["answer"],
-        "accuracy": ["answer"],
-        "training": ["network"],
-        "batch": ["training"],
-        "step": ["training"],
-        "weight decay": ["weights", "training"],
+        "weight decay": ["weights", "step"],
     },
 }
 
@@ -86,10 +60,10 @@ def check(name, graph):
     text = re.sub(r"```.*?```", " ", text, flags=re.S)      # code blocks
     text = text.replace("_", " ").replace("*", " ")         # emphasis markers
 
-    # The hook is three paragraphs and previews the point; the body is what has
+    # The hook is two paragraphs and previews the point; the body is what has
     # to introduce the terms in order.
     paragraphs = [p for p in text.split("\n\n") if p.strip()]
-    body = "\n\n".join(paragraphs[3:])
+    body = "\n\n".join(paragraphs[2:])
 
     # Terms are compared by sentence: one sentence may introduce two at once ("a
     # string of tokens"), but a term may not appear in a sentence before the one
