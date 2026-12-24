@@ -26,17 +26,28 @@ There are 53 × 53 = 2,809 sums. The network studies 562 of them, again and agai
 
 There is one detail to be careful with. This network cannot tell `12 + 35` from `35 + 12`, so if it studied one, it knows the other. I call a sum **new** only if the network studied it in neither order. There are 1,795 new sums.
 
+## The network and its weights
+
+The network is a calculation with 6,888 values that can change. These values are called _weights_. At the start they are random, so the answers are random too.
+
+Training changes the weights in small steps. In each step the network answers 128 of the studied sums, and every weight is corrected a little, in the direction that makes those answers better. Everything that the network learns has to be in its weights, because nothing else changes.
+
+The weights have 2 different jobs:
+
+- **1,484 weights describe the numbers**, 28 for each one. When the network reads 12, it takes the 28 weights of 12 and works with them.
+- **The other 5,404 weights do the calculation.** They are the same for every sum.
+
 ## First it memorizes
 
 ![Accuracy against the training step. The training sums and the reversed sums reach 95% by step 1,000, while the new sums are at 0.2%. The new sums then rise to 34% at step 5,000 and 85% at step 6,000, fall back to 71% at step 8,250, and reach 100% at step 12,000.](/blog/grokking-cliff.svg)
 
 *Figure 1. The sums it studied (blue), the same sums in the other order (orange) and the new sums (red).*
 
-Training is a repetition of one small step: the network answers some sums, and its answers are corrected a little. At step 1,000 it gets 96% of the studied sums right. From that line alone, I would have stopped there.
+At step 1,000 it gets 96% of the studied sums right. From that line alone, I would have stopped there.
 
-On the new sums it gets 0.2%. A blind guess would get about 2%. So it has stored the answers one by one, and they are of no use for a sum that it has not seen.
+On the new sums it gets 0.2%. A blind guess would get about 2%. So its weights hold the answers it has studied, and they are of no use for a sum that it has not seen.
 
-For the next 3,000 steps the red line hardly moves. Then it climbs: 34% at step 5,000 and 85% at step 6,000. It falls back for a while, and it ends at 100%.
+The training continues with the same sums, and the weights continue to change. For the next 3,000 steps the red line hardly moves. Then it climbs: 34% at step 5,000 and 85% at step 6,000. It falls back for a while, and it ends at 100%.
 
 Figure 2 shows the same change, sum by sum:
 
@@ -46,40 +57,40 @@ Figure 2 shows the same change, sum by sum:
 
 ## What it finds
 
-To get a new sum right, the network needs a rule. I wanted to see that rule.
+The network of step 1,000 and the network of step 12,000 have the same parts. Only the values of the weights are different. So if there is a rule, it has to be in them.
 
-The network keeps a list of 28 values for each number from 0 to 52. It chooses those values during the training. You can read them as a position, so I drew where it puts each number:
+I looked at the weights that describe the numbers. With 2 weights for each number, I could use them as a position and draw every number as a point on paper. With 28 it is the same idea, but there are 28 directions, and a drawing has only 2. So, for each of these 2 drawings, I chose the 2 directions that best show the order I found at the end:
 
 ![The 53 numbers drawn where the network keeps them. At step 1,000 they are scattered without order. At step 12,000 they form a circle, and each number is next to the one that is 6 larger: 0, 6, 12, 18, 24.](/blog/grokking-circle.svg)
 
-*Figure 3. The same view of the 28 values, at 2 moments of the training.*
+*Figure 3. The 28 weights of each number, seen from 2 directions, at 2 moments of the training.*
 
-When it has only memorized, I see no order. At the end the numbers form a circle.
+When the network has only memorized, I see no order in these weights. At the end they put the numbers in a circle.
 
 Start at 0 and go around: 6, 12, 18, 24. Each number is 6 more than the one before. So to add 6, you move one place, from any number. After 47 comes 0, because 47 + 6 = 53, and 53 mod 53 is 0. The circle closes in the same place where the addition starts again.
 
-That is why a circle is useful here. The same move works for all the numbers, also in the sums that the network never studied.
+That is why a circle is useful here. The same move works for all the numbers, also in the sums that the network never studied. Nobody put this order in the weights. It came from the training.
 
-It does not use only one circle. It uses 3, with the numbers in a different order in each. To check that they matter, I changed the values of the trained network and asked the new sums again:
+There is more than one circle. The 28 weights have room for several, and this network uses 3, with the numbers in a different order in each. To check that they matter, I changed the weights that describe the numbers, left the other 5,404 as they were, and asked the new sums again:
 
-| what I left | new sums right |
+| what I left in those weights | new sums right |
 | --- | ---: |
 | everything | 100% |
 | only the 3 circles | 100% |
 | only the largest circle | 4% |
 | everything except the 3 circles | 2% |
 
-I tried 4 more random starts. Circles appeared in all of them: 3 of them ended with 3 circles, and the other with 4.
+I trained the network 4 more times, with other random weights at the start and other studied sums. Circles appeared in all of them: 3 of them ended with 3 circles, and the other with 4.
 
-This check has a limit. It shows where the numbers are, and that the answers depend on the circles. I did not follow the whole calculation. The paper by Nanda et al., at the end, does that for a similar network.
+This check has a limit. It shows how the weights describe the numbers, and that the answers depend on the circles. I did not follow what the other 5,404 weights do with them. The paper by Nanda et al., at the end, follows the whole calculation in a similar network.
 
 ## Why it does not stop at the memorized answers
 
-At step 1,000 the studied sums were almost all right. What made the network continue to change?
+At step 1,000 the answers to the studied sums were almost all right, so there was little left to correct. What made the weights continue to change?
 
-The values inside a network are called _weights_, and this one has 6,888. In every step, the training also moves each weight a little towards 0. This is called **weight decay**. A weight stays large only if the corrections keep it large.
+In every step, besides the correction, the training moves each weight a little towards 0. This is called **weight decay**. A weight stays large only if the corrections keep it large.
 
-Hundreds of separate answers need large weights. The rule gives the same answers with smaller ones. So, as long as the training continues, weight decay favors the rule.
+In this network, the memorized answers need large weights. The rule gives the same answers with smaller ones. So, as long as the training continues, weight decay favors the rule.
 
 ![Size of the weights and accuracy on the new sums against the training step. The size rises from 6.6 to 18.0 in the first 750 steps while the network memorizes, then falls to 11.3 as the rule appears. The accuracy on the new sums rises from 2% to 100%.](/blog/grokking-norm.svg)
 
@@ -87,13 +98,13 @@ Hundreds of separate answers need large weights. The rule gives the same answers
 
 The weights grow while the network memorizes, and they become smaller while it learns the rule.
 
-I also trained the same network without weight decay. It memorized every sum it studied, and after the same 12,000 steps it got none of the new ones right. The circles did not appear.
+I also trained the same network without weight decay. It memorized every sum it studied, and after the same 12,000 steps it got none of the new ones right. The circles did not appear in its weights.
 
 ## What I learned
 
-The results on the studied sums did not tell me which of the 2 things the network had done. I could only see the difference with sums that it had not studied, and later by looking at where it kept the numbers.
+The results on the studied sums did not tell me which of the 2 things the network had done. With 2 very different sets of weights, it gave almost the same answers to them. I could only see the difference with sums that it had not studied, and later by looking at the weights themselves.
 
-I also learned how much this depends on the details. With another random start, the jump comes earlier or later, and some runs end a little below 100%. This is also a tiny network with a task that has one exact rule. I would not assume that a large model behaves in the same way.
+I also learned how much this depends on the details. With other random weights and other studied sums, the jump comes earlier or later, and some runs end a little below 100%. This is also a tiny network with a task that has one exact rule. I would not assume that a large model behaves in the same way.
 
 ## Run it
 
