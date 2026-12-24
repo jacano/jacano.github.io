@@ -58,9 +58,7 @@ The note must exist before anyone can look for it, so the steps cannot happen at
 
 Perhaps it only counts places. To find out, I put 4 random tokens between the 2 copies, and it still got everything right. Then I shuffled the second copy, and it fell to 3%. It follows what the tokens say, not where they are.
 
-I also turned parts of it off. Without the first layer it gets 4%, and without the last one, 1%. Both steps are necessary.
-
-Not everything is so tidy. If I turn off only the part that looks at the right place, another one covers for it, and the network still gets 99%. And there is a part of the first layer that matters a lot, and I do not know yet what it does.
+I also turned parts of it off, one at a time. Without the part that leaves the notes, it falls from almost 100% to 9%. Without the part that looks for them, it falls to 0%. The other 4 parts matter much less: without any one of them, it still gets 82% or more.
 
 ## The idea to keep
 
