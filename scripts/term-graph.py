@@ -30,7 +30,7 @@ GRAPHS = {
         "weights": ["network"],
         "context": ["network"],
         "walk": [],
-        "loss": ["walk"],
+        "loss": ["induction head"],
         "attention": ["walk"],
         "heads": ["attention"],
         "blocks": ["heads"],
