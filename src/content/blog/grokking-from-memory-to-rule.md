@@ -5,82 +5,111 @@ tag: 'Machine Learning'
 excerpt: 'A small neural network memorizes sums modulo 53. Much later, with nothing new to study, it learns the rule.'
 ---
 
-Imagine a student who memorizes every answer in the book. In class, the student looks brilliant. In the exam, with new questions, the student fails. Now imagine that the student keeps reading the same book, with nothing new in it, and some time later gets every new question right.
+I trained a small neural network on **modular addition**: given `a` and `b`, answer `(a + b) mod 53`. After 1,000 steps of training it knew almost every sum it had studied, and it failed almost every new one. I let it continue with the same sums. By step 12,000 it got every new sum right.
 
-That is what happened to a small neural network that I trained on **modular addition**: given `a` and `b`, answer `(a + b) mod 53`. The effect is called _grokking_, and you do not need to know machine learning to follow it.
+This delayed jump is called _grokking_. I wanted to see it happen in a network small enough to train in seconds, and then look inside to find out what had changed. You do not need to know machine learning to follow it.
 
-## The task: addition modulo 53
+## The task
 
-Modular addition is addition that wraps around. You add the 2 numbers, divide by 53 and keep the remainder:
+Modular addition is addition that starts again from 0 when it reaches a limit. You add the 2 numbers, divide by 53 and keep the remainder:
 
 ```
 (12 + 35) mod 53 = 47
 (40 + 30) mod 53 = 70 - 53 = 17
 ```
 
-A clock does the same with 12: 5 hours after 10 is 3. The network reads `a` and `b`, both from 0 to 52, and chooses one of the 53 possible answers. Nobody tells it that the inputs are numbers, or that there is an addition. It sees 53 different symbols, and which symbol is the right answer for each pair.
+The hours of a clock work in the same way with 12: 5 hours after 10 is 3.
 
-This is a classic task to study grokking, because each pair has exactly one right answer, and there are few enough pairs to test them all.
+The network reads `a` and `b`, both from 0 to 52, and chooses one of 53 answers. It does not know that they are numbers, or that there is an addition. For the network they are 53 different symbols. It only sees which symbol is the right answer for each pair.
 
-There are 53 × 53 = 2,809 sums. The network studies 562 of them, again and again. The others are for the exam.
+There are 53 × 53 = 2,809 sums. The network studies 562 of them, again and again. I use the others to test it.
 
-The exam has to be fair. For this network, `12 + 35` and `35 + 12` are the same question, so if it studied one, it knows the other. I count only the 1,795 sums that are new in both orders.
+There is one detail to be careful with. This network cannot tell `12 + 35` from `35 + 12`, so if it studied one, it knows the other. I call a sum **new** only if the network studied it in neither order. There are 1,795 new sums.
 
-## Brilliant in class, lost in the exam
+## First it memorizes
 
 ![Accuracy against the training step. The training sums and the reversed sums reach 95% by step 1,000, while the new sums are at 0.2%. The new sums then rise to 34% at step 5,000 and 85% at step 6,000, fall back to 71% at step 8,250, and reach 100% at step 12,000.](/blog/grokking-cliff.svg)
 
 *Figure 1. The sums it studied (blue), the same sums in the other order (orange) and the new sums (red).*
 
-Look only at the blue line. At step 1,000, after 1,000 small corrections, the network knows 96% of the sums it studied. You could say that it has finished learning.
+Training is a repetition of one small step: the network answers some sums, and its answers are corrected a little. At step 1,000 it gets 96% of the studied sums right. From that line alone, I would have stopped there.
 
-Now look at the red line. On the new sums it gets 0.2%, and a blind guess would get 2%. It is not lost and guessing. It is sure of its answers, and they are wrong. It has a list of answers, and it has not understood what a sum is.
+On the new sums it gets 0.2%. A blind guess would get about 2%. So it has stored the answers one by one, and they are of no use for a sum that it has not seen.
 
-For thousands of steps, almost nothing seems to happen. At step 4,000 it gets 6% of the new sums. Then the red line takes off. It reaches 85% at step 6,000, stumbles on the way, and ends at 100%.
+For the next 3,000 steps the red line hardly moves. Then it climbs: 34% at step 5,000 and 85% at step 6,000. It falls back for a while, and it ends at 100%.
 
-Nobody gave it new sums. It went over the same 562, and it found the rule behind them: addition modulo 53.
+Figure 2 shows the same change, sum by sum:
 
-## Why change what already works?
+![Three squares of 53 by 53 cells, one cell for each sum, at steps 1,000, 5,000 and 12,000. The network answers 0.2% of the new sums right in the first, 33.8% in the second, spread over the whole square, and 100% in the third.](/blog/grokking-sums.svg)
 
-This is the strange part. The network already had the right answers. What was left to improve?
+*Figure 2. Each small cell is one sum. The network never studies the pink and blue ones.*
 
-There are 2 ways to get the studied sums right: keep a list of answers, or know the rule. The list comes first because it is quick to build. But it is big, and here size has a price.
+## What it finds
 
-What a network knows is stored in numbers called _weights_, and this one has 6,888. In every step of the training, each weight gets a small pull towards zero. This is called **weight decay**. It works like rent: the larger the weights, the more the network pays to keep them.
+To get a new sum right, the network needs a rule. I wanted to see that rule.
 
-A list of hundreds of separate answers needs large weights. The rule covers all of them with smaller ones. So the network builds the list, pays for it step after step, and slowly moves to the solution that costs less.
+The network keeps a list of 28 values for each number from 0 to 52. It chooses those values during the training. You can read them as a position, so I drew where it puts each number:
+
+![The 53 numbers drawn where the network keeps them. At step 1,000 they are scattered without order. At step 12,000 they form a circle, and each number is next to the one that is 6 larger: 0, 6, 12, 18, 24.](/blog/grokking-circle.svg)
+
+*Figure 3. The same view of the 28 values, at 2 moments of the training.*
+
+When it has only memorized, I see no order. At the end the numbers form a circle.
+
+Start at 0 and go around: 6, 12, 18, 24. Each number is 6 more than the one before. So to add 6, you move one place, from any number. After 47 comes 0, because 47 + 6 = 53, and 53 mod 53 is 0. The circle closes in the same place where the addition starts again.
+
+That is why a circle is useful here. The same move works for all the numbers, also in the sums that the network never studied.
+
+It does not use only one circle. It uses 3, with the numbers in a different order in each. To check that they matter, I changed the values of the trained network and asked the new sums again:
+
+| what I left | new sums right |
+| --- | ---: |
+| everything | 100% |
+| only the 3 circles | 100% |
+| only the largest circle | 4% |
+| everything except the 3 circles | 2% |
+
+I tried 4 more random starts. Circles appeared in all of them: 3 of them ended with 3 circles, and the other with 4.
+
+This check has a limit. It shows where the numbers are, and that the answers depend on the circles. I did not follow the whole calculation. The paper by Nanda et al., at the end, does that for a similar network.
+
+## Why it does not stop at the memorized answers
+
+At step 1,000 the studied sums were almost all right. What made the network continue to change?
+
+The values inside a network are called _weights_, and this one has 6,888. In every step, the training also moves each weight a little towards 0. This is called **weight decay**. A weight stays large only if the corrections keep it large.
+
+Hundreds of separate answers need large weights. The rule gives the same answers with smaller ones. So, as long as the training continues, weight decay favors the rule.
 
 ![Size of the weights and accuracy on the new sums against the training step. The size rises from 6.6 to 18.0 in the first 750 steps while the network memorizes, then falls to 11.3 as the rule appears. The accuracy on the new sums rises from 2% to 100%.](/blog/grokking-norm.svg)
 
-*Figure 2. The size of the weights (blue) and the accuracy on the new sums (red).*
+*Figure 4. The size of the weights (blue) and the accuracy on the new sums (red).*
 
-You can see the move in the figure. The weights grow while the network fills its list, and they shrink as the rule takes over.
+The weights grow while the network memorizes, and they become smaller while it learns the rule.
 
-What if there is no rent? I trained the same network without weight decay. It memorized every sum it studied, and it stayed there. At the end it got none of the new sums right.
+I also trained the same network without weight decay. It memorized every sum it studied, and after the same 12,000 steps it got none of the new ones right. The circles did not appear.
 
-## The idea to keep
+## What I learned
 
-From the outside, memorizing and understanding can look the same. Both give the right answer to a question you have studied. Only a new question tells them apart.
+The results on the studied sums did not tell me which of the 2 things the network had done. I could only see the difference with sums that it had not studied, and later by looking at where it kept the numbers.
 
-And here, to understand was not to store more. It was to find a simpler way to hold the same answers. The network got there because keeping the complicated way had a cost, and because the training did not stop when the results already looked perfect.
-
-This is a tiny network in a tiny world. Another random start moves the jump, and some runs end a little below 100%. In a large model, memory and rules are mixed, and the change is much harder to see.
+I also learned how much this depends on the details. With another random start, the jump comes earlier or later, and some runs end a little below 100%. This is also a tiny network with a task that has one exact rule. I would not assume that a large model behaves in the same way.
 
 ## Run it
 
-You can watch the jump on your own computer. You need the .NET SDK 11 or newer. The first build downloads a few hundred megabytes, and then the training takes about 15 seconds.
+You need the .NET SDK 11 or newer. The first build downloads a few hundred megabytes, and then the training takes about 15 seconds.
 
 ```
-git clone https://github.com/jacano/grokking
-cd grokking
+git clone https://github.com/jacano/grokking-modular-addition
+cd grokking-modular-addition
 make run        # the network of this article
 make control    # the same network without weight decay
 ```
 
-The full tables and the technical details are in the [README](https://github.com/jacano/grokking).
+The full tables and the technical details are in the [README](https://github.com/jacano/grokking-modular-addition).
 
 ## Further reading
 
 - [Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets](https://arxiv.org/abs/2201.02177) (Power et al., 2022) is the paper that gave grokking its name.
-- [Progress measures for grokking via mechanistic interpretability](https://arxiv.org/abs/2301.05217) (Nanda et al., 2023) opens a network like this one and finds the rule inside.
+- [Progress measures for grokking via mechanistic interpretability](https://arxiv.org/abs/2301.05217) (Nanda et al., 2023) opens a network like this one and follows the calculation inside.
 - [Induction heads](/blog/induction-heads-the-jump-from-nothing-to-a-circuit/) is the companion article: another small network, and another sudden jump.
