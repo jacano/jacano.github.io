@@ -115,5 +115,3 @@ On a home network, a device asks where the router is, and it accepts any answer 
 On a network that is not yours, using that is a crime. On your own, it is a way to look at what a device sends.
 
 This does not prove that my camera is safe. It gave me a few facts that I did not have before.
-
-If you prefer a finished tool with an interface, look at [bettercap](https://www.bettercap.org/).
