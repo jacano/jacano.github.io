@@ -110,8 +110,8 @@ A technical note: Windows can forward traffic by itself, but with a single netwo
 
 ## What I learned
 
-On a home network, a device asks where the router is, and it accepts any answer without a check.
+I wanted to know if my camera sends something when nobody is using it. It does: one very small message every 55 seconds. That is far too little for video, so during my test it was not sending images of my home.
 
-On a network that is not yours, using that is a crime. On your own, it is a way to look at what a device sends.
+I did not have to break any encryption to see it. The size and the timing of the messages were enough.
 
-This does not prove that my camera is safe. It gave me a few facts that I did not have before.
+The same test also shows a weak point of a home network. Any device connected to it can answer in the name of the router, as my computer did. So a device that you do not trust could do this to the others, and that is a good reason to think about what you connect at home.
