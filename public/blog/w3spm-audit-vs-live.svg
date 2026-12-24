@@ -16,8 +16,8 @@
 <text x="530" y="158" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">is added</text>
 <circle cx="530" cy="206" r="9" fill="#c75b00"/>
 <line x1="530" y1="220" x2="530" y2="276" stroke="#1a73e8" stroke-width="2.4" stroke-dasharray="5 5"/>
-<text x="730" y="132" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">an oracle</text>
-<text x="730" y="158" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">is replaced</text>
+<text x="730" y="132" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">a server</text>
+<text x="730" y="158" font-size="20" font-weight="400" fill="#0f172a" text-anchor="middle">is left open</text>
 <circle cx="730" cy="206" r="9" fill="#c75b00"/>
 <line x1="730" y1="220" x2="730" y2="276" stroke="#1a73e8" stroke-width="2.4" stroke-dasharray="5 5"/>
 <text x="812" y="238" font-size="18" font-weight="400" fill="#64748b" text-anchor="middle">time</text>
