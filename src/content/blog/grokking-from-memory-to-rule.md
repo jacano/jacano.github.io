@@ -1,5 +1,5 @@
 ---
-title: 'Grokking: the jump from memory to rule'
+title: 'Grokking: from memorizing to understanding'
 date: '2026-10-05'
 tag: 'Machine Learning'
 excerpt: 'A small neural network memorizes its answers. Much later, with nothing new to study, it understands them.'
@@ -67,13 +67,13 @@ This is a tiny network in a tiny world. Another random start moves the jump, and
 You can watch the jump on your own computer. You need the .NET SDK 11 or newer. The first build downloads a few hundred megabytes, and then the training takes about 15 seconds.
 
 ```
-git clone https://github.com/jacano/grokking-torchsharp
-cd grokking-torchsharp
+git clone https://github.com/jacano/grokking
+cd grokking
 make run        # the network of this article
 make control    # the same network without weight decay
 ```
 
-The full tables and the technical details are in the [README](https://github.com/jacano/grokking-torchsharp).
+The full tables and the technical details are in the [README](https://github.com/jacano/grokking).
 
 ## Further reading
 
