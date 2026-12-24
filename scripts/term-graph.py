@@ -32,8 +32,8 @@ GRAPHS = {
         "walk": [],
         "token": ["walk"],
         "attention": ["token"],
-        "note": ["attention"],
-        "induction head": ["note"],
+        "previous word": ["attention"],
+        "induction head": ["previous word"],
         "in-context learning": ["weights", "context"],
     },
     "grokking-from-memory-to-rule.md": {

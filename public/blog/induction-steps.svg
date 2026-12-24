@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif">
 <rect width="900" height="560" fill="#ffffff"/>
-<text x="40" y="34" font-size="17" font-weight="600" fill="#64748b" text-anchor="start">Step 1. Leave a note: what came before me?</text>
+<text x="40" y="34" font-size="17" font-weight="600" fill="#64748b" text-anchor="start">Step 1. Each word also keeps the word before it</text>
 <text x="270" y="62" font-size="14" font-weight="600" fill="#64748b" text-anchor="middle">day 1</text>
 <text x="670" y="62" font-size="14" font-weight="600" fill="#64748b" text-anchor="middle">day 2</text>
 <rect x="102" y="106" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
@@ -25,13 +25,13 @@
 <path d="M 652 95 L 664 95 L 658 105 Z" fill="#1a73e8"/>
 <path d="M 682 104 C 682 72, 778 72, 778 97" fill="none" stroke="#1a73e8" stroke-width="2.4"/>
 <path d="M 772 95 L 784 95 L 778 105 Z" fill="#1a73e8"/>
-<text x="270" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after tree</text>
-<text x="390" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after bench</text>
-<text x="550" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after bakery</text>
-<text x="670" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after tree</text>
-<text x="790" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after bench</text>
+<text x="270" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">keeps tree</text>
+<text x="390" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">keeps bench</text>
+<text x="550" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">keeps bakery</text>
+<text x="670" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">keeps tree</text>
+<text x="790" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">keeps bench</text>
 <line x1="40" y1="216" x2="860" y2="216" stroke="#e2e8f0" stroke-width="1.4"/>
-<text x="40" y="250" font-size="17" font-weight="600" fill="#64748b" text-anchor="start">Step 2. Find the note: what comes after the bench?</text>
+<text x="40" y="250" font-size="17" font-weight="600" fill="#64748b" text-anchor="start">Step 2. The network is at the bench. Which word keeps bench?</text>
 <rect x="102" y="346" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
 <text x="150" y="381" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">tree</text>
 <rect x="222" y="346" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
@@ -44,14 +44,14 @@
 <text x="670" y="381" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">bench</text>
 <rect x="742" y="346" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
 <text x="790" y="381" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">?</text>
-<text x="270" y="424" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">after tree</text>
-<text x="390" y="424" font-size="15" font-weight="700" fill="#e8710a" text-anchor="middle">after bench</text>
-<text x="550" y="424" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">after bakery</text>
-<text x="670" y="424" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">after tree</text>
+<text x="270" y="424" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">keeps tree</text>
+<text x="390" y="424" font-size="15" font-weight="700" fill="#e8710a" text-anchor="middle">keeps bench</text>
+<text x="550" y="424" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">keeps bakery</text>
+<text x="670" y="424" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">keeps tree</text>
 <path d="M 670 344 C 670 274, 390 274, 390 337" fill="none" stroke="#e8710a" stroke-width="2.4"/>
 <path d="M 384 335 L 396 335 L 390 345 Z" fill="#e8710a"/>
 <text x="670" y="450" font-size="14" font-weight="600" fill="#1a73e8" text-anchor="middle">the network is here</text>
-<text x="390" y="450" font-size="14" font-weight="600" fill="#e8710a" text-anchor="middle">found: copy it</text>
+<text x="390" y="450" font-size="14" font-weight="600" fill="#e8710a" text-anchor="middle">this one: copy it</text>
 <text x="790" y="424" font-size="15" font-weight="700" fill="#e8710a" text-anchor="middle">answer: bakery</text>
 <text x="210" y="330" font-size="14" font-weight="600" fill="#64748b" text-anchor="middle">day 1</text>
 <text x="790" y="330" font-size="14" font-weight="600" fill="#64748b" text-anchor="middle">day 2</text>
