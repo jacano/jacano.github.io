@@ -2,23 +2,27 @@
 title: 'Grokking: from memorizing to understanding'
 date: '2026-10-05'
 tag: 'Machine Learning'
-excerpt: 'A small neural network memorizes its answers. Much later, with nothing new to study, it understands them.'
+excerpt: 'A small neural network memorizes sums modulo 53. Much later, with nothing new to study, it learns the rule.'
 ---
 
 Imagine a student who memorizes every answer in the book. In class, the student looks brilliant. In the exam, with new questions, the student fails. Now imagine that the student keeps reading the same book, with nothing new in it, and some time later gets every new question right.
 
-That is what happened to a small neural network that I trained to add numbers. The effect is called _grokking_, and you do not need to know machine learning to follow it.
+That is what happened to a small neural network that I trained on **modular addition**: given `a` and `b`, answer `(a + b) mod 53`. The effect is called _grokking_, and you do not need to know machine learning to follow it.
 
-## A small world of sums
+## The task: addition modulo 53
 
-The network adds 2 numbers from 0 to 52. When the result passes 52, it starts again from 0, like the hours on a clock:
+Modular addition is addition that wraps around. You add the 2 numbers, divide by 53 and keep the remainder:
 
 ```
-12 + 35 = 47
-40 + 30 = 70  ->  70 - 53 = 17
+(12 + 35) mod 53 = 47
+(40 + 30) mod 53 = 70 - 53 = 17
 ```
 
-There are 2,809 sums in this world. The network studies 562 of them, again and again. The others are for the exam.
+A clock does the same with 12: 5 hours after 10 is 3. The network reads `a` and `b`, both from 0 to 52, and chooses one of the 53 possible answers. Nobody tells it that the inputs are numbers, or that there is an addition. It sees 53 different symbols, and which symbol is the right answer for each pair.
+
+This is a classic task to study grokking, because each pair has exactly one right answer, and there are few enough pairs to test them all.
+
+There are 53 × 53 = 2,809 sums. The network studies 562 of them, again and again. The others are for the exam.
 
 The exam has to be fair. For this network, `12 + 35` and `35 + 12` are the same question, so if it studied one, it knows the other. I count only the 1,795 sums that are new in both orders.
 
@@ -34,7 +38,7 @@ Now look at the red line. On the new sums it gets 0.2%, and a blind guess would 
 
 For thousands of steps, almost nothing seems to happen. At step 4,000 it gets 6% of the new sums. Then the red line takes off. It reaches 85% at step 6,000, stumbles on the way, and ends at 100%.
 
-Nobody gave it new sums. It went over the same 562, and it found the rule behind them.
+Nobody gave it new sums. It went over the same 562, and it found the rule behind them: addition modulo 53.
 
 ## Why change what already works?
 
