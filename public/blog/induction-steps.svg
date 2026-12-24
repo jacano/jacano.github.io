@@ -1,54 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif">
-<rect width="900" height="470" fill="#ffffff"/>
-<text x="40" y="34" font-size="17" font-weight="600" fill="#64748b" text-anchor="start">Step 1. Leave a note: which token came before me?</text>
-<rect x="118" y="82" width="64" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="150" y="118" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">A</text>
-<rect x="238" y="82" width="64" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="270" y="118" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">B</text>
-<rect x="358" y="82" width="64" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="390" y="118" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">C</text>
-<rect x="518" y="82" width="64" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="550" y="118" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">A</text>
-<rect x="638" y="82" width="64" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="670" y="118" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">B</text>
-<rect x="758" y="82" width="64" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="790" y="118" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">C</text>
-<path d="M 162 80 C 162 48, 258 48, 258 73" fill="none" stroke="#1a73e8" stroke-width="2.4"/>
-<path d="M 252 71 L 264 71 L 258 81 Z" fill="#1a73e8"/>
-<path d="M 282 80 C 282 48, 378 48, 378 73" fill="none" stroke="#1a73e8" stroke-width="2.4"/>
-<path d="M 372 71 L 384 71 L 378 81 Z" fill="#1a73e8"/>
-<path d="M 402 80 C 402 48, 538 48, 538 73" fill="none" stroke="#1a73e8" stroke-width="2.4"/>
-<path d="M 532 71 L 544 71 L 538 81 Z" fill="#1a73e8"/>
-<path d="M 562 80 C 562 48, 658 48, 658 73" fill="none" stroke="#1a73e8" stroke-width="2.4"/>
-<path d="M 652 71 L 664 71 L 658 81 Z" fill="#1a73e8"/>
-<path d="M 682 80 C 682 48, 778 48, 778 73" fill="none" stroke="#1a73e8" stroke-width="2.4"/>
-<path d="M 772 71 L 784 71 L 778 81 Z" fill="#1a73e8"/>
-<text x="270" y="160" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after A</text>
-<text x="390" y="160" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after B</text>
-<text x="550" y="160" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after C</text>
-<text x="670" y="160" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after A</text>
-<text x="790" y="160" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after B</text>
-<line x1="40" y1="196" x2="860" y2="196" stroke="#e2e8f0" stroke-width="1.4"/>
-<text x="40" y="232" font-size="17" font-weight="600" fill="#64748b" text-anchor="start">Step 2. Find the note: who comes after B?</text>
-<rect x="118" y="320" width="64" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="150" y="356" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">A</text>
-<rect x="238" y="320" width="64" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="270" y="356" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">B</text>
-<rect x="358" y="320" width="64" height="56" rx="9" fill="#fff4ea" stroke="#e8710a" stroke-width="2.4"/>
-<text x="390" y="356" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">C</text>
-<rect x="518" y="320" width="64" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="550" y="356" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">A</text>
-<rect x="638" y="320" width="64" height="56" rx="9" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2.4"/>
-<text x="670" y="356" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">B</text>
-<rect x="758" y="320" width="64" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="790" y="356" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">C</text>
-<text x="270" y="398" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">after A</text>
-<text x="390" y="398" font-size="15" font-weight="700" fill="#e8710a" text-anchor="middle">after B</text>
-<text x="550" y="398" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">after C</text>
-<text x="670" y="398" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">after A</text>
-<path d="M 670 318 C 670 248, 390 248, 390 311" fill="none" stroke="#e8710a" stroke-width="2.4"/>
-<path d="M 384 309 L 396 309 L 390 319 Z" fill="#e8710a"/>
-<text x="670" y="424" font-size="14" font-weight="600" fill="#1a73e8" text-anchor="middle">the network is here</text>
-<text x="390" y="424" font-size="14" font-weight="600" fill="#e8710a" text-anchor="middle">found: copy this C</text>
-<text x="790" y="398" font-size="15" font-weight="700" fill="#e8710a" text-anchor="middle">the answer: C</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="900" height="560" fill="#ffffff"/>
+<text x="40" y="34" font-size="17" font-weight="600" fill="#64748b" text-anchor="start">Step 1. Leave a note: what came before me?</text>
+<text x="270" y="62" font-size="14" font-weight="600" fill="#64748b" text-anchor="middle">day 1</text>
+<text x="670" y="62" font-size="14" font-weight="600" fill="#64748b" text-anchor="middle">day 2</text>
+<rect x="102" y="106" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="150" y="141" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">tree</text>
+<rect x="222" y="106" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="270" y="141" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">bench</text>
+<rect x="342" y="106" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="390" y="141" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">bakery</text>
+<rect x="502" y="106" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="550" y="141" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">tree</text>
+<rect x="622" y="106" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="670" y="141" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">bench</text>
+<rect x="742" y="106" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="790" y="141" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">bakery</text>
+<path d="M 162 104 C 162 72, 258 72, 258 97" fill="none" stroke="#1a73e8" stroke-width="2.4"/>
+<path d="M 252 95 L 264 95 L 258 105 Z" fill="#1a73e8"/>
+<path d="M 282 104 C 282 72, 378 72, 378 97" fill="none" stroke="#1a73e8" stroke-width="2.4"/>
+<path d="M 372 95 L 384 95 L 378 105 Z" fill="#1a73e8"/>
+<path d="M 402 104 C 402 72, 538 72, 538 97" fill="none" stroke="#1a73e8" stroke-width="2.4"/>
+<path d="M 532 95 L 544 95 L 538 105 Z" fill="#1a73e8"/>
+<path d="M 562 104 C 562 72, 658 72, 658 97" fill="none" stroke="#1a73e8" stroke-width="2.4"/>
+<path d="M 652 95 L 664 95 L 658 105 Z" fill="#1a73e8"/>
+<path d="M 682 104 C 682 72, 778 72, 778 97" fill="none" stroke="#1a73e8" stroke-width="2.4"/>
+<path d="M 772 95 L 784 95 L 778 105 Z" fill="#1a73e8"/>
+<text x="270" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after tree</text>
+<text x="390" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after bench</text>
+<text x="550" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after bakery</text>
+<text x="670" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after tree</text>
+<text x="790" y="184" font-size="15" font-weight="600" fill="#1a73e8" text-anchor="middle">after bench</text>
+<line x1="40" y1="216" x2="860" y2="216" stroke="#e2e8f0" stroke-width="1.4"/>
+<text x="40" y="250" font-size="17" font-weight="600" fill="#64748b" text-anchor="start">Step 2. Find the note: what comes after the bench?</text>
+<rect x="102" y="346" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="150" y="381" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">tree</text>
+<rect x="222" y="346" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="270" y="381" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">bench</text>
+<rect x="342" y="346" width="96" height="56" rx="9" fill="#fff4ea" stroke="#e8710a" stroke-width="2.4"/>
+<text x="390" y="381" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">bakery</text>
+<rect x="502" y="346" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="550" y="381" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">tree</text>
+<rect x="622" y="346" width="96" height="56" rx="9" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2.4"/>
+<text x="670" y="381" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">bench</text>
+<rect x="742" y="346" width="96" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="790" y="381" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">?</text>
+<text x="270" y="424" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">after tree</text>
+<text x="390" y="424" font-size="15" font-weight="700" fill="#e8710a" text-anchor="middle">after bench</text>
+<text x="550" y="424" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">after bakery</text>
+<text x="670" y="424" font-size="15" font-weight="400" fill="#94a3b8" text-anchor="middle">after tree</text>
+<path d="M 670 344 C 670 274, 390 274, 390 337" fill="none" stroke="#e8710a" stroke-width="2.4"/>
+<path d="M 384 335 L 396 335 L 390 345 Z" fill="#e8710a"/>
+<text x="670" y="450" font-size="14" font-weight="600" fill="#1a73e8" text-anchor="middle">the network is here</text>
+<text x="390" y="450" font-size="14" font-weight="600" fill="#e8710a" text-anchor="middle">found: copy it</text>
+<text x="790" y="424" font-size="15" font-weight="700" fill="#e8710a" text-anchor="middle">answer: bakery</text>
+<text x="210" y="330" font-size="14" font-weight="600" fill="#64748b" text-anchor="middle">day 1</text>
+<text x="790" y="330" font-size="14" font-weight="600" fill="#64748b" text-anchor="middle">day 2</text>
 </svg>
