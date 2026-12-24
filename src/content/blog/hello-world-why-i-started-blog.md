@@ -7,7 +7,7 @@ excerpt: 'Some things take a long time to understand and very little time to for
 
 You spend days on a problem, and in the end you understand it. A few months later you meet the same problem again, and you have forgotten half of the answer.
 
-Some parts of building software took me a long time to learn. This blog is where I write them down.
+I have been building software for over a decade, and some parts of the job took me a long time to learn. This blog is where I write them down.
 
 ![Two lines that start on the day you understand something. In the first, you keep it only in your memory, and months later you have half of it. In the second, you write it down, and months later all of it is there, for you and for anyone who needs it.](/blog/hello-world-written-down.svg)
 
