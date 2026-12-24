@@ -7,9 +7,13 @@ excerpt: 'A lab guide to capturing traffic from an authorized device on a Window
 
 > **Run this only on your own network, or on a network where you have written permission.** ARP spoofing interrupts the traffic of another device. On a network that is not yours, it is a crime. This is a guide for your own lab.
 
+I have a Tapo camera at home. The vendor promises privacy, but I wanted evidence rather than a promise. So I built a small tool, captured the traffic of my own camera, and waited.
+
+When the camera was idle, it sent one small keepalive every 55 seconds. No image. No sound. When I opened the app, the traffic exploded to megabytes. The app explained every destination I saw in that capture. That is a fact I could only get by capturing.
+
 Cameras, plugs and doorbells all talk to the internet. A switch normally keeps that traffic away from your computer, so you cannot inspect it directly.
 
-A privacy policy tells you what a vendor says. A packet capture tells you what the device actually sends. This is how I captured traffic from one of my own cameras on Windows.
+A privacy policy tells you what a vendor says. A packet capture tells you what the device actually sends. This is how I did it on Windows.
 
 ## Why you see nothing
 
@@ -34,12 +38,6 @@ Once traffic passes through the middle, you can read:
 - the ports and the protocols.
 
 TLS keeps the content hidden. You read the envelope, not the letter. For many devices, the envelope is the whole story. The size, the timing and the destination tell you what the device is doing.
-
-## The camera I did not trust
-
-I have a Tapo camera at home. The vendor promises privacy, but I wanted evidence rather than a promise. That is why I built this tool. With it I captured traffic from my own camera, and I waited. When the camera was idle, it sent one small keepalive every 55 seconds. No image. No sound. When I opened the app, the traffic exploded to megabytes.
-
-The app explained every destination I saw in that capture. That is a fact I could only get by capturing.
 
 ## The three tools
 

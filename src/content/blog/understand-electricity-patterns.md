@@ -40,7 +40,7 @@ One comparator is [luzfija.es](https://github.com/almax-es/luzfija.es), and its 
 **Contracted power** is the fixed part of the bill. Two mistakes are common:
 
 - Too high: you pay for a power that you never use.
-- Too low: the ICP trips and the supply goes off.
+- Too low: the ICP, the switch that cuts the power when you use too much, turns the supply off.
 
 The 2.0TD tariff has two power periods. P1 covers the peak and flat hours, P2 the off-peak hours. The tool gives the **maximum demanded power** for each period, and it lists the months where you exceeded the contracted power.
 
@@ -55,7 +55,7 @@ The tool marks every day as real, estimated or pending, and it finds the **longe
 ## See it for yourself
 
 ```bash
-pipx install .
+pipx install edistribucion-client
 edistribucion login --save   # one time
 edistribucion                # the report
 ```

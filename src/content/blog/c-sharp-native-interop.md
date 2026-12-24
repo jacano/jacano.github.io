@@ -35,6 +35,6 @@ Deciding who owns each buffer, and writing it down, removes most of them. My rul
 
 ## A package per runtime
 
-I wrap the native library per RID: win-x64, linux-x64, osx-arm64. I test the packages in CI rather than on my machine.
+I wrap the native library per RID, the name .NET gives to each platform: win-x64, linux-x64, osx-arm64. I test the packages in CI rather than on my machine.
 
 The code is in three repositories: [Box2DCS](https://github.com/jacano/Box2DCS), [ManagedCrunch](https://github.com/jacano/ManagedCrunch) and [ManagedXZLZMA](https://github.com/jacano/ManagedXZLZMA).

@@ -23,10 +23,10 @@ Web3 Security Posture Management (W3SPM) is that watch. It keeps a current pictu
 
 - it discovers the assets, from the code to the chain;
 - it watches the live state, not a snapshot;
-- it plugs into CI/CD, so a policy change lands with the code.
+- it plugs into CI/CD, the automatic steps that test and publish the code, so a policy change lands with the code.
 
 ## Why this matters to institutions
 
 A bank that moves into Web3 inherits a problem its current tooling does not cover. The state that matters lives on a chain that the bank does not control, and it changes without a change request.
 
-I work on this at Dedge Security, which sells a Web3-native ASPM platform, so read the argument with that in mind.
+I work on this at Dedge Security, which sells a Web3-native platform for application security posture management (ASPM), so read the argument with that in mind.
