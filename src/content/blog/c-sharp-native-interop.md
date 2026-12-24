@@ -2,39 +2,61 @@
 title: 'C# native interop: 10 years of lessons with Box2DCS and Crunch'
 date: '2025-08-02'
 tag: 'C# / C++'
-excerpt: 'What I learned maintaining C# bindings for C and C++: choosing between P/Invoke and C++/CLI, avoiding unnecessary copies, owning native memory and packaging for the runtimes you support.'
+excerpt: 'Calling C++ from C# is the easy part. The hard part is agreeing on who cleans up the memory.'
 ---
 
-I have spent ten years making C# call into C and C++. Three of those bindings are open source: Box2DCS, ManagedCrunch and ManagedXZLZMA. The hard part was never exposing the first function. It was keeping the boundary reliable while the code, the runtimes and the platforms changed.
+Two people share a kitchen, and there is a plate on the table. If each one thinks that the other will clear it, the plates pile up. If one of them clears it while the other is still eating, that is worse.
 
-These are the notes I keep coming back to.
+C# and C++ share memory in the same way. I have spent ten years making one call the other, and the bugs I remember are not about a function that I could not call. They are about a plate.
 
-![A typical binding copies the payload twice, once into an unmanaged staging buffer and once into the structure of the native API, so it moves twice the bytes; a binding that hands the native API a pointer into the managed buffer copies once, and copies once into the native structure when the API demands its own layout. Three cards below list the door (P/Invoke, C++/CLI or DNNE with NativeAOT), who frees the memory (the native side allocates, C# disposes) and the package per runtime (win-x64, linux-x64, osx-arm64, tested in CI).](/blog/csharp-interop-copies.svg)
+## Two languages, two habits
 
-## The native API picks the method
+A program asks for memory when it needs to hold something, and somebody has to give that memory back.
 
-I start with the native library, not with the wrapper, because the shape of its API usually makes the choice obvious.
+In C#, you rarely think about it. A part of .NET called the _garbage collector_ goes around the table and takes the plates that nobody uses. In C and C++, nobody goes around. The code that asks for memory must also say when to free it.
 
-- **P/Invoke** over a flat C API is simple and portable. It is the easy path when I control the library. Keep the boundary in `extern "C"` and keep classes out of it.
-- **C++/CLI** wraps complex C++ quickly, but it locks the binding to Windows.
-- **DNNE and NativeAOT** are the modern path on .NET 7 and later.
+Each habit works well at home. The trouble starts when a piece of memory crosses from one side to the other, because the garbage collector does not see what C++ is doing, and C++ does not know that a garbage collector exists.
 
-I choose the method before I write the wrapper. Changing direction after the wrapper exists is the expensive part.
+![Three cases of a block of memory shared by C# and C++. In the first, nobody clears it and the blocks pile up. In the second, C# clears it too early and C++ reads a block that is gone. In the third, the block has 1 owner, C#, which clears it when C++ has finished.](/blog/csharp-interop-owners.svg)
 
-## The boundary is the buffer copy
+*Figure 1. The two mistakes, and the agreement that prevents them.*
 
-A binding usually slows down in one place: the copies. I move big data with `Span<T>`, `Memory<T>` and `fixed` pointers. I copy once instead of twice.
+Neither side reports the mistake. The first one is a program that uses a little more memory every hour. The second one is a crash, often far from the line that caused it.
 
-Then I measure it, because instinct is a poor judge of a copy.
+## Three libraries, three answers
 
-## Decide who frees the memory
+The code that connects the two languages is called a _binding_. Three of mine are open source, and each one answers the question "who clears the plate?" in a different way.
 
-The bugs I remember came from lifetime mistakes, not from missing methods.
+**Nothing changes hands.** [ManagedCrunch](https://github.com/jacano/ManagedCrunch) decompresses textures, the images that 3D graphics use. C# brings both plates, one with the compressed image and one empty, and C++ only borrows them during the call:
 
-Deciding who owns each buffer, and writing it down, removes most of them. My rule is that the native side allocates and C# disposes, with `IDisposable` and `SafeHandle`.
+```csharp
+fixed (byte* src = compressed)
+fixed (byte* dst = result)
+{
+    CrunchPInvoke.crn_decompress(src, compressedSize, dst, resultSize);
+}
+```
 
-## A package per runtime
+The garbage collector can move things around while it cleans. The word `fixed` tells it to leave these two where they are until the call ends. This is the simplest case, because after the call there is nothing left to agree on.
 
-I wrap the native library per RID, the name .NET gives to each platform: win-x64, linux-x64, osx-arm64. I test the packages in CI rather than on my machine.
+**Each side clears its own.** [ManagedXZLZMA](https://github.com/jacano/ManagedXZLZMA) decompresses a file piece by piece, so the C library has to remember where it was between one call and the next. When C# closes the file, it frees the memory that it asked for, and it calls the library so that the library frees the rest.
 
-The code is in three repositories: [Box2DCS](https://github.com/jacano/Box2DCS), [ManagedCrunch](https://github.com/jacano/ManagedCrunch) and [ManagedXZLZMA](https://github.com/jacano/ManagedXZLZMA).
+**It depends on the object.** [Box2DCS](https://github.com/jacano/Box2DCS) connects C# to Box2D, a physics engine. You create a world, and you must clear it. But the bodies inside belong to the world, and it clears them itself. So every C# object carries a small mark that says "this one is mine" or "this one is not".
+
+## Agree before you write
+
+My usual rule is simple: the native side, the C or C++ one, allocates the memory, and C# decides when to dispose of it. .NET has two tools for that. `IDisposable` gives an object a clear moment to clean up, and `SafeHandle` cleans up even if somebody forgets.
+
+The rule matters less than having one. Decide who owns each piece of memory, and write it down before you write the binding.
+
+Three other decisions are cheaper at the start:
+
+- **How to call.** If the library has plain C functions, use _P/Invoke_: you declare the function in C#, and .NET makes the call. It works on every platform. For complicated C++ classes, _C++/CLI_ is quicker, but it ties you to Windows. If C++ has to call C#, look at DNNE and NativeAOT.
+- **How many copies.** A binding usually gets slow because it copies the same data twice, once to an intermediate place and once to the final one. Pass a pointer to the original when you can, as in the example above. Then measure, because instinct is a poor judge of a copy.
+- **Where it runs.** The same C# code can run on many systems, but the native library needs a build for each one: `win-x64`, `linux-x64`, `osx-arm64`. Test those packages in an automatic build, not only on your machine.
+
+## The idea to keep
+
+The call between two languages is one line of code. The agreement behind it is the real work, and no compiler checks it for you.
+
+So before you ask "how do I call this function?", ask "whose plate is this?".

@@ -69,7 +69,7 @@ describe('the size in a header', () => {
 
 describe('the size of the files the site ships', () => {
   it('reads the diagram and the two photographs', () => {
-    expect(sizeOfFile('public/blog/arp-mitm-flow.svg')).toEqual({ width: 1100, height: 560 });
+    expect(sizeOfFile('public/blog/arp-mitm-flow.svg')).toEqual({ width: 860, height: 600 });
     expect(sizeOfFile('public/avatar.webp')).toEqual({ width: 460, height: 460 });
     expect(sizeOfFile('public/avatar.jpg')).toEqual({ width: 460, height: 460 });
   });
@@ -94,8 +94,8 @@ describe('figureSize', () => {
   it('writes the size of the file and defers the load', () => {
     expect(visit('/blog/arp-mitm-flow.svg')).toEqual({
       src: '/blog/arp-mitm-flow.svg',
-      width: 1100,
-      height: 560,
+      width: 860,
+      height: 600,
       loading: 'lazy',
       decoding: 'async',
     });

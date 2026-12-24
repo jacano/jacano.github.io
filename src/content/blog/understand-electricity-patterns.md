@@ -2,57 +2,38 @@
 title: 'Understand your electricity patterns over a year'
 date: '2026-09-14'
 tag: 'Energy'
-excerpt: 'An unofficial Python client for the e-distribucion private area. It downloads hourly readings so you can compare tariffs and check contracted power.'
+excerpt: 'Your bill says how much electricity you used. To pay less, you need to know when, and your distributor already has the answer.'
 ---
 
-A monthly bill tells you how much electricity you used, not when you used it. That makes tariff comparisons mostly guesswork.
+The electricity bill arrives, and it is higher than you expected. You look for the reason and you find totals. Was it the oven, the heating, that week with guests? The bill does not say.
 
-In Spain, the distributor holds the hourly readings, not the retailer. Each area has its own distributor. [e-distribucion](https://www.edistribucion.com/) covers part of Spain. Your bill names your distributor.
+So you look for a better tariff, and the offers make you choose: one price for all day, or cheap nights and expensive evenings? You cannot answer, because you do not know when you use your electricity.
 
-If e-distribucion is your distributor, its private area contains the readings. The portal displays them in small pieces, though, which makes the full year hard to inspect.
+Somebody does know. Your meter records it hour by hour. If you live in Spain, you can ask for that record, and this article shows how to read it.
 
-I wrote a tool that reads the full history and produces one report for each supply point (CUPS).
+## Not every hour costs the same
 
-## The three periods
+Most homes in Spain have a tariff called [2.0TD](https://www.boe.es/buscar/act.php?id=BOE-A-2020-1066). Part of what you pay is for the use of the grid, and since 2021 that part changes with the hour:
 
-Since 2021, the standard home tariff has been [2.0TD](https://www.boe.es/buscar/act.php?id=BOE-A-2020-1066), whose grid fee changes by hour:
+![A week of the 2.0TD tariff, hour by hour. From Monday to Friday, the peak hours are 10:00 to 14:00 and 18:00 to 22:00, the flat hours are 08:00 to 10:00, 14:00 to 18:00 and 22:00 to 24:00, and the off-peak hours are 00:00 to 08:00. Saturday and Sunday are off-peak all day.](/blog/energy-2td-week.svg)
 
-- **P1 (peak):** the most expensive. Monday to Friday, 10:00-14:00 and 18:00-22:00.
-- **P2 (flat):** in between.
-- **P3 (off-peak):** the cheapest. Weekdays 00:00-08:00, plus all weekend and national holidays.
+*Figure 1. One week of the tariff. The weekend is cheap all day.*
 
-![A week of the 2.0TD tariff. From Monday to Friday, P1 peak runs from 10:00 to 14:00 and from 18:00 to 22:00; P2 flat covers 08:00 to 10:00, 14:00 to 18:00 and 22:00 to 24:00; P3 off-peak covers 00:00 to 08:00. Saturday and Sunday are off-peak all day, and a national holiday follows Sunday.](/blog/energy-2td-week.svg)
+- **Peak (P1)** is the most expensive: Monday to Friday, 10:00-14:00 and 18:00-22:00.
+- **Flat (P2)** is in between: Monday to Friday, 08:00-10:00, 14:00-18:00 and 22:00-24:00.
+- **Off-peak (P3)** is the cheapest: every night from 00:00 to 08:00, and the whole weekend.
 
-Retailers set a different energy price for each period, so your bill is a mix of the three. The tool does the mix for you: it adds your hours into P1, P2 and P3.
+National holidays with a fixed date, such as 1 May, are off-peak all day. Easter and local holidays are not. In Ceuta and Melilla the hours are a little different.
 
-## Which tariff fits
+So 2 homes can use the same electricity in a month and pay different bills. The clock can be the only difference.
 
-Once you see the split, the choice becomes easier:
+## Your year is already recorded
 
-- mostly **P3**: look for a low off-peak price,
-- a lot in **P1**: look for a low peak price, or a flat price,
-- the three periods have similar amounts: a flat price is simpler.
+The company that sends you the bill is not the one that reads the meter. That is the _distributor_, the owner of the cables in your area. You cannot choose it, and your bill names it.
 
-One comparator is [luzfija.es](https://github.com/almax-es/luzfija.es), and its code is public. Copy the split into it and compare your numbers.
+If yours is [e-distribucion](https://www.edistribucion.com/), your hourly readings are in its private area. But the website shows them in small pieces, and it is hard to see a full year that way.
 
-## Adjust the contracted power
-
-**Contracted power** is the fixed part of the bill. Two mistakes are common:
-
-- Too high: you pay for a power that you never use.
-- Too low: the ICP, the switch that cuts the power when you use too much, turns the supply off.
-
-The 2.0TD tariff has two power periods. P1 covers the peak and flat hours, P2 the off-peak hours. The tool gives the **maximum demanded power** for each period, and it lists the months where you exceeded the contracted power.
-
-**kWh** is how much you used. **kW** is the average power you pulled over a metering interval. Set the contracted power for each period just above that period's maximum demanded power, and pick the tariff from the split.
-
-## Real data, not estimates
-
-The portal marks some hours as **estimated** because the distributor has not received a real reading yet. The number can be close, but it is not a measure.
-
-The tool marks every day as real, estimated or pending, and it finds the **longest period in a row with real data only**. Use that period in a comparator, and the result comes from real measures.
-
-## See it for yourself
+So I wrote a small tool that downloads all your history and turns it into one report. You need Python 3.9 or newer:
 
 ```bash
 pipx install edistribucion-client
@@ -60,20 +41,43 @@ edistribucion login --save   # one time
 edistribucion                # the report
 ```
 
-The report includes real and estimated totals, the P1/P2/P3 split, usage by year, month, hour and day of the week, the highest-use hours, demanded power and a reading map.
+The report adds up your hours in the 3 periods. It also shows your use by year, month, day of the week and hour.
 
-The code and the guide are here:
+## Choose the tariff that fits your clock
 
-<https://github.com/jacano/edistribucion-client>
+Look at the split between the 3 periods first:
 
-It uses HTTP only, with no browser and no third-party package. It is unofficial: Endesa does not support it. It needs the 2.0TD tariff and the e-distribucion distributor, so check your bill first.
+- **Most of it is off-peak:** look for a low off-peak price.
+- **A lot of it is peak:** look for a low peak price, or for one flat price.
+- **The 3 are similar:** one flat price is simpler.
 
-## Where to read more
+Then put your numbers in a comparator, such as [luzfija.es](https://github.com/almax-es/luzfija.es), whose code is public.
 
-- The distributor: [edistribucion.com](https://www.edistribucion.com/). Your data lives in the private area, at [zonaprivada.edistribucion.com](https://zonaprivada.edistribucion.com/).
-- The 2.0TD periods: [Circular 3/2020 of the CNMC](https://www.boe.es/buscar/act.php?id=BOE-A-2020-1066), article 7.
-- The tool and the period rules: [github.com/jacano/edistribucion-client](https://github.com/jacano/edistribucion-client).
+Check one thing before you do. Some hours in the record are **estimated**: the distributor did not have the real reading, so it filled the gap with a guess. The report marks them, and it finds the longest period with real data only. Use that period to compare. If it is much shorter than a year, remember that a winter does not look like a summer.
+
+## The part you pay with the lights off
+
+There is another number on your bill: the **contracted power**. It is the most electricity that you can use at the same moment, and you pay for it every day, even when nobody is at home.
+
+Think of the width of a pipe. The energy, in kWh, is all the water that went through. The power, in kW, is how much can go through at once.
+
+- **Too high**, and you pay for a width that you never use.
+- **Too low**, and the supply cuts off when you turn on too many things.
+
+The report gives your **maximum demanded power**, the highest that you really needed in any 15 minutes, and it lists the months when you went over the limit. Set your contracted power just above that maximum. The website does not give this figure for every month, so look first at which months are missing.
+
+You can set 2 values. Be careful with the names, because they do not mean the same as in the energy periods. For power, P1 covers the peak and flat hours together, and P2 covers the off-peak hours.
+
+## The idea to keep
+
+"How much?" is the question that the bill answers. "When?" is the one that helps you to pay less.
+
+With the hours of a full year in front of you, choosing a tariff stops being a guess. And the hours are already there. You only have to ask for them.
 
 ## Before you change anything
 
-The tool is free and open source, and it is unofficial. Use it only with your own account, and check the results before you change a tariff or a contracted power: the report is only as good as the readings behind it, and some of them are estimates.
+The tool is free, and [its code and guide are public](https://github.com/jacano/edistribucion-client). It is not official: Endesa, the group that owns e-distribucion, does not support it, and the website can change at any time. It works only with that distributor and with the 2.0TD tariff, so check your bill first.
+
+Use it only with your own account, and check the results before you change a tariff or a contracted power. The report is only as good as the readings behind it.
+
+The rules of the 3 periods are in [Circular 3/2020 of the CNMC](https://www.boe.es/buscar/act.php?id=BOE-A-2020-1066), article 7. You can also see your readings yourself in the [private area](https://zonaprivada.edistribucion.com/) of e-distribucion.

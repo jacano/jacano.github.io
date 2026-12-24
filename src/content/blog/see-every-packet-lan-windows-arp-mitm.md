@@ -2,141 +2,118 @@
 title: 'See every packet on your LAN from Windows'
 date: '2026-09-16'
 tag: 'Networking'
-excerpt: 'A lab guide to capturing traffic from an authorized device on a Windows LAN with Npcap, Wireshark, Scapy and an ARP relay.'
+excerpt: 'Your camera promises privacy. You do not have to believe it: you can stand in the middle and look at what it sends.'
 ---
 
-> **Run this only on your own network, or on a network where you have written permission.** ARP spoofing interrupts the traffic of another device. On a network that is not yours, it is a crime. This is a guide for your own lab.
+> **Run this only on your own network, or on a network where you have written permission.** This technique, ARP spoofing, interrupts the traffic of another device. On a network that is not yours, it is a crime. This is a guide for your own lab.
 
-I have a Tapo camera at home. The vendor promises privacy, but I wanted evidence rather than a promise. So I built a small tool, captured the traffic of my own camera, and waited.
+There is a camera in your living room. Its maker promises that it respects your privacy. Is it sending something right now?
 
-When the camera was idle, it sent one small keepalive every 55 seconds. No image. No sound. When I opened the app, the traffic exploded to megabytes. The app explained every destination I saw in that capture. That is a fact I could only get by capturing.
+I have a Tapo camera at home, and I wanted evidence rather than a promise. So I put my computer between the camera and the internet, and I waited.
 
-Cameras, plugs and doorbells all talk to the internet. A switch normally keeps that traffic away from your computer, so you cannot inspect it directly.
+When nobody was using it, the camera sent one very small message every 55 seconds, the kind that only says "I am still here". No image. No sound. When I opened the app, the traffic jumped to megabytes, and every destination in that capture had its explanation in the use of the app.
 
-A privacy policy tells you what a vendor says. A packet capture tells you what the device actually sends. This is how I did it on Windows.
+A privacy policy tells you what a maker says. This tells you what the device does.
 
-## Why you see nothing
+## Why you see nothing at first
 
-A network switch learns which device sits on each port, then sends each packet only to the required port. Your card receives your traffic, and nothing else.
+Your computer and the camera share a network, so you could expect to see its messages. You do not.
 
-That is good for speed, and it is good for your neighbor's privacy. It is bad for inspection. To watch another device, you must first make it send its traffic to you.
+The _switch_, the part that connects your devices, works like a good mail carrier. It knows which door belongs to each one, and it puts every letter in the right mailbox. Yours never receives the letters of the camera. That is good for privacy, and bad for your question.
 
-## ARP trusts the first answer
+So it is not enough to look harder. You need the letters to pass through your hands.
 
-A device must find the MAC address of the next hop. The next hop is usually the router. So the device shouts into the network: "Who has 192.168.1.1?"
+## The question that anybody can answer
 
-Any device can answer. The response enters a small cache, and ARP does not authenticate its source. There is no signature, password or additional check.
+To reach the internet, the camera sends everything to the router. First it has to find it, so it asks the whole network out loud: "Who is the router?"
 
-A false answer moves the traffic. One lie to the victim, one lie to the router, and the packets pass through the liar. This is **ARP spoofing**, and the seat in the middle is the **man in the middle**.
+This question and its answer are called _ARP_. And ARP has a weakness: it does not check who answers. There is no password and no signature. The camera believes what it hears.
 
-## What you can read
+So your computer tells the camera, "I am the router". Then it tells the router, "I am the camera". Both believe it, and from then on each letter passes through you before it continues its way.
 
-Once traffic passes through the middle, you can read:
+![Two drawings of the same network. In the first, the camera talks to the router directly and your computer sees nothing. In the second, your computer has told the camera that it is the router, and the router that it is the camera, so the traffic passes through your computer in both directions.](/blog/arp-mitm-flow.svg)
 
-- the servers the device calls, by IP and by name,
-- the size and the rhythm of every flow,
-- the ports and the protocols.
+*Figure 1. Above, the normal path. Below, the path after the 2 false answers.*
 
-TLS keeps the content hidden. You read the envelope, not the letter. For many devices, the envelope is the whole story. The size, the timing and the destination tell you what the device is doing.
+This is called _ARP spoofing_, and the place that you now have is the _man in the middle_.
 
-## The three tools
+## You read the envelope, not the letter
 
-On Windows, you need three tools:
+Most devices encrypt what they send, so you will not see the content. You see the outside of the envelope: where it goes, how big it is and when it leaves.
 
-- **Npcap** adds the packet driver and gives you `libpcap`.
-- **Wireshark** brings `tshark` and `dumpcap`, the tools that read a capture.
-- **Python and Scapy** send the false answers and move the packets.
+It is more than it seems. A camera that sends video cannot hide it, because video is big. A few bytes every 55 seconds cannot be a film of your living room.
 
-You need administrator rights. Use a separate lab network and devices you own or are authorized to test.
+## Try it in your lab
 
-## Install it
+You need a Windows computer with administrator rights, and 3 tools.
 
-**Wireshark**, from a terminal:
+**1. Wireshark**, to read what you capture:
 
 ```powershell
 winget install --id WiresharkFoundation.Wireshark --silent
 ```
 
-The Wireshark package is an MSI, and the MSI does **not** include Npcap. Go to the next step.
+**2. Npcap**, the driver that lets a program see the raw traffic. This installation of Wireshark does not include it. Download it from [npcap.com](https://npcap.com/) and run the normal installer, because the silent one did not work for me. Mark **"Install Npcap in WinPcap API-compatible Mode"**.
 
-**Npcap**, from the official site [npcap.com](https://npcap.com/). The silent flag (`/S`) did not install the driver for me, so run the normal installer. In the wizard, mark **"Install Npcap in WinPcap API-compatible Mode"**, which is the mode Scapy uses to reach Npcap through `libpcap`.
-
-**Scapy:**
+**3. Python and Scapy**, to send the answers and pass the letters on. With Python 3 installed:
 
 ```powershell
 python -m pip install scapy
 ```
 
-Check that Scapy sees the driver:
+Check that Scapy can see your network cards through Npcap. This prints their names:
 
 ```powershell
 python -c "from scapy.all import conf; conf.use_pcap=True; from scapy.arch.windows import get_windows_if_list; print([i['name'] for i in get_windows_if_list()])"
 ```
 
-## Why not the Windows router
+Now download my script, which does the work in the middle:
 
-The obvious approach is to enable IP forwarding in Windows and let the operating system relay the packets. In my setup, with one interface, it did not relay the traffic. The companion script instead forwards Ethernet frames itself. Behavior can vary with Windows configuration, adapters and routing, so treat this as a report of that setup, not a general rule about Windows forwarding.
+```powershell
+git clone https://github.com/jacano/arp-mitm-windows
+cd arp-mitm-windows
+```
 
-The script therefore relays the frames itself, at the Ethernet layer below IP. It swaps the destination MAC and sends the frame out again. The IP layer never moves, so the checksums stay valid and the connections stay alive.
+You need 2 addresses, the one of the device and the one of the router, and the name of your network card. `arp -a` lists the addresses that your computer knows, and `Get-NetAdapter` gives the name of the card. The [README](https://github.com/jacano/arp-mitm-windows) shows how to find a device that is not in the list.
 
-## The script
+> **Important:** the traffic of the device can stop while the script runs. Use a separate lab network, and only devices that you own or are authorized to test.
 
-The full script is in the companion repository:
-
-<https://github.com/jacano/arp-mitm-windows>
-
-The diagram below shows the packet path. The victim and router each hold a false ARP entry that points to the analyzer. The analyzer relays Ethernet frames in both directions and captures a copy. It changes the destination MAC address for the next hop. The original IP endpoints stay the victim and the router.
-
-![Diagram of authorized IPv4 ARP interception in a lab: victim and router send Ethernet frames through the analyzer, which relays them and captures a copy; ARP cache entries are restored on exit.](/blog/arp-mitm-flow.svg)
-
-> **Important:** this path interrupts traffic while the tool is running. Use a separate lab network and devices you own or are authorized to test. Stop the script cleanly and verify that the victim and router have their correct ARP entries again.
-
-It performs three tasks:
-
-- **Poison**: every 1.5 seconds it tells the victim that the router is at its MAC, and tells the router that the victim is at its MAC. It also answers the ARP requests of each side.
-- **Relay**: for each frame that arrives for it, it rewrites the destination MAC and sends the frame on.
-- **Capture**: it writes the victim's traffic to a `.pcap` file, and it prints DNS names and TLS server names as they appear.
-
-## Run it
+Open a terminal as administrator, and change the 2 addresses for yours:
 
 ```powershell
 python mitm.py --target 192.168.1.84 --gateway 192.168.1.1 --iface Ethernet --out victim.pcap
 ```
 
-Find the target with a ping sweep, its MAC address with `arp -a`, and the interface name with `Get-NetAdapter`.
+The script repeats the 2 false answers every 1.5 seconds, passes on every message, and saves a copy in `victim.pcap`. It also prints the names of the servers as they appear. It stops after 5 minutes, and `--duration` changes that time in seconds.
 
-To stop, press Ctrl+C. The script then sends the correct ARP answers, and both sides return to normal.
-
-## Did it work?
-
-Open the capture:
+To see who the device talked to, and how much:
 
 ```powershell
 tshark -r victim.pcap -n -q -z conv,tcp
 ```
 
-A good capture shows one clean stream. In my test, sequence numbers advanced without gaps and there were no retransmissions. The device did not reconnect while the tool ran. I did not test whether the app or the vendor detects interception.
+If `tshark` is not found, open the file with Wireshark.
 
-## What I learned
+## Leave the network as you found it
 
-- A switch hides the traffic, so the packet has to be **moved** rather than sniffed harder.
-- ARP trusts any answer. One false answer can redirect the traffic.
-- Npcap is the missing part on Windows. The Wireshark MSI does not install it.
-- The Windows IP router did not relay on a single interface, so the script relays at **layer 2**.
-- Rewriting only the MAC leaves the IP untouched, so the checksums stay valid.
-- Ctrl+C restores the ARP entries. If the process is killed instead, the false entries stay in both caches until they expire.
+To stop earlier, press Ctrl+C and wait. The script then tells both sides the truth, and they talk directly again.
 
-## Limits
+Do not close the window or kill the process. Without that last step, the camera keeps sending its letters to a computer that no longer passes them on, until the false answer expires. If that happens, restart the device, or clear the entry with `arp -d <ip>` where you can. In all cases, check at the end that both sides have the correct address again.
 
-- TLS hides the content. You see only the metadata.
-- If the machine stops, the poisoning stops, but the false entries stay until they expire. Clear them with `arp -d <ip>` on both sides if you need them gone sooner.
-- Some networks block ARP spoofing. Managed switches can use DHCP snooping and dynamic ARP inspection.
-- IPv6 uses NDP, not ARP. This script is for IPv4.
+## What it cannot tell you
 
-## Learn more
+- It does not show the content, only the envelope.
+- It works with IPv4. A device that uses IPv6 asks its question in another way, and this script does not see it.
+- Some professional networks detect the false answers and block them.
+- My capture is of one camera. It says nothing about another model, or about the next update.
+- In my test the connections continued without interruptions, but I did not check whether the app or the maker can notice it.
 
-- The script and the guide: [github.com/jacano/arp-mitm-windows](https://github.com/jacano/arp-mitm-windows)
-- A ready tool with a user interface: [bettercap](https://www.bettercap.org/)
-- The capture driver: [npcap.com](https://npcap.com/)
+One technical note, if you want to build your own. Windows can forward traffic by itself, but with a single network card it did not work for me. That is why the script passes each message on: it changes only the address of the next stop, and leaves the rest as it was.
 
-*Use it on your own network only. Verify first, then trust.*
+## The idea to keep
+
+A home network runs on trust. A device asks a question, and it believes whoever answers.
+
+That is a weakness, and it is why you do this only at home. But in your own home it also works in your favor. You do not have to believe what a device promises. You can stand in the middle and look.
+
+If you prefer a finished tool with an interface, look at [bettercap](https://www.bettercap.org/).

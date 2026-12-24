@@ -2,31 +2,58 @@
 title: 'From audits to continuous posture: why Web3 needs W3SPM'
 date: '2026-07-15'
 tag: 'Web3 Security'
-excerpt: 'Why a smart-contract audit is not enough when signers, permissions and oracles keep moving, and what continuous posture management adds.'
+excerpt: 'An audit tells you that the door was locked on the day somebody checked it. Who checks it today?'
 ---
 
-In 2026, most of the losses in Web3 came from the systems around the smart contracts rather than from the contracts themselves. The State of Digital Asset Security for H1 2026 attributes more than 75% of losses to operational and configuration gaps, and puts the average time from exploit to irreversible loss at 12 minutes.
+Before a long trip, you check every door and window of your house, and you take a photo to prove it. A week later the photo still shows a locked house. But since then, somebody has opened a window to let in some air, and there is one more copy of the key.
 
-Twelve minutes is not enough to read an alert, investigate it and react. If a loss completes that fast, checking production is already too late. The check has to run before the transaction is signed: in the pipeline, and in the policy that the signers follow.
+The photo is not false. It is old.
 
-![An audit marks one moment near the code, and after it the live system keeps moving its signers, timelocks, oracles and permissions. Posture management follows the live state instead: it discovers the assets from the code to the chain, watches production and plugs into CI/CD.](/blog/w3spm-audit-vs-camera.svg)
+In Web3, where programs hold money on a public blockchain, that photo is called an audit.
 
-## An audit is a photo. You need a camera.
+## What the audit sees
 
-An audit, a formal verification or a key-management review tells you something about the system at the moment of the check.
+The rules of a Web3 product live in _smart contracts_, programs that move money on their own when their conditions are met. An audit is a careful review of that code by experts, and it is worth having.
 
-After that, the system keeps moving. Signers change, timelocks move, oracles rotate, permissions drift. The audit can still be correct and no longer describe the live system. The question that follows is a simple one: who watches the live state?
+But a contract does not work alone. Around it there are parts that people can change on any day:
 
-## What continuous posture management adds
+- the **signers**, the people whose keys approve an operation;
+- the **permissions**, which say who can do what;
+- the **timelocks**, which force a wait before a change takes effect;
+- the **oracles**, which bring in data from outside, such as a price.
 
-Web3 Security Posture Management (W3SPM) is that watch. It keeps a current picture of the assets and the policy, not a picture from last quarter. It turns the policy into guardrails:
+Imagine that a transfer needs 3 signatures out of 5. After the audit, one of the 5 people leaves the company, and nobody removes that key. Not one line of the contract has changed. The audit is still correct, and it no longer describes the system.
 
-- it discovers the assets, from the code to the chain;
-- it watches the live state, not a snapshot;
-- it plugs into CI/CD, the automatic steps that test and publish the code, so a policy change lands with the code.
+![A line of time. The audit is a single photo at the start. After it, a signer changes, a permission is added and an oracle is replaced, and the photo shows none of them. Below, a continuous watch covers the whole line, with the 3 changes in it.](/blog/w3spm-audit-vs-camera.svg)
 
-## Why this matters to institutions
+*Figure 1. The audit sees one moment. The changes come later.*
 
-A bank that moves into Web3 inherits a problem its current tooling does not cover. The state that matters lives on a chain that the bank does not control, and it changes without a change request.
+## Most losses come through the window
 
-I work on this at Dedge Security, which sells a Web3-native platform for application security posture management (ASPM), so read the argument with that in mind.
+The report State of Digital Asset Security for H1 2026 looks at where the money was lost. It attributes more than 75% of the losses to gaps in operations and configuration: the doors and windows around the contract, not the contract itself.
+
+It also says how fast it happens. On average, 12 minutes pass between the attack and the moment when the loss cannot be undone.
+
+Think about what fits in 12 minutes. Somebody has to see the alert, understand it, find the right people and act. An alarm that rings when the thief is inside comes too late. You need to find the open window before anyone climbs through it.
+
+## From a photo to a camera
+
+That is the idea of **Web3 Security Posture Management**, or W3SPM. The _posture_ of a system is how well protected it is right now, with the signers, permissions and settings that it has today. To manage it means 3 things:
+
+1. **Know what you have.** Keep a list of every part, from the code to what is running on the blockchain.
+2. **Watch it as it is now.** Compare the live system with the rules that you set, all the time and not once a quarter.
+3. **Check before, not after.** Test a change against those rules before it is published, and before anybody signs it.
+
+The third one matters most, because of those 12 minutes. Before the signature, a mistake is a message on a screen. After it, it can be a loss.
+
+This does not replace the audit. A camera at the door does not tell you if the lock is well made. You need somebody to study the lock, and something to notice that the door is open.
+
+For a bank that moves into Web3, this is new ground. The state that matters lives on a blockchain that the bank does not control, and it can change without a request that anybody in the bank has approved.
+
+## The idea to keep
+
+An audit answers the question "was it safe when we looked?". The question that protects the money is "is it safe now?".
+
+A system that changes every week needs somebody who looks every day.
+
+*I work on this at Dedge Security, which sells a platform for this kind of security, so read the argument with that in mind.*

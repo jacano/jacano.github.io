@@ -2,13 +2,21 @@
 title: 'Hello world: why I started this blog'
 date: '2025-04-10'
 tag: 'Personal'
-excerpt: 'Why I started writing down the lessons I kept repeating to new teammates.'
+excerpt: 'A good explanation disappears when the conversation ends. This blog is where I keep mine.'
 ---
 
-I have been building software for over a decade. I kept explaining the same lessons to new teammates, so I decided to write them down here.
+You explain something at work, and the other person gets it. Some time later, a new teammate asks the same question, and you start again from the beginning.
 
-![Before the blog, the same lesson was explained again in a conversation with each new teammate and nothing was written down. After it, one article holds the answer, is edited when it changes and is linked from the repository, so a teammate reads it when they need it.](/blog/hello-world-one-lesson.svg)
+I have been building software for over a decade, and I kept having that conversation. The explanation was never lost because it was bad. It was lost because it was only spoken.
 
-I write about Web3 security, .NET, native interop and technical leadership. These are the parts of the job that took me longest to learn. I write each one down once, so the next teammate does not have to ask twice.
+![On the left, the same lesson is told 3 times, once to each person. On the right, the lesson is written in 1 article, and the same 3 people read it.](/blog/hello-world-one-lesson.svg)
 
-The source for this site is at [github.com/jacano/jacano.github.io](https://github.com/jacano/jacano.github.io).
+## The idea to keep
+
+What you say helps the person in front of you. What you write also helps the person who has not arrived yet.
+
+So this is where I write those lessons down, once each. An article can wait until somebody needs it, and I can correct it when I learn something better.
+
+I write about the parts of the job that took me longest to learn: Web3 security, .NET, making C# work with C and C++, and leading a technical team.
+
+The site is open too. Its source is at [github.com/jacano/jacano.github.io](https://github.com/jacano/jacano.github.io).
