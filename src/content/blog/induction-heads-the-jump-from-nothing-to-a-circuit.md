@@ -9,7 +9,7 @@ Tell a chatbot that your dog is called Zumbo. Ten messages later, ask for the na
 
 I wanted to see how a network learns to do that. So I trained a small one from zero, on a task where the answer is always in what it has just read, and then I looked inside. You do not need to know machine learning to follow it.
 
-## The same walk, 2 days
+## The same walk on 2 days
 
 You go for a walk in a town you do not know, and you name the things you pass. The next day you take the same walk again:
 
@@ -30,9 +30,9 @@ A network can take an answer from 2 sources. One is its _weights_, the values th
 
 *Figure 1. The answers on day 2 of one walk. The first word is given, because nobody can know it. At the first 2 moments, this walk goes better than the average.*
 
-For the first 2 million words, the network does little more than guess. Then it changes fast: between 2.6 and 3.3 million words, it goes from 12% to 88% of day 2 right. It ends at 99.9%, in walks that it has never seen.
+I measure the training by the number of words that the network has read. For the first 2 million words, it does little more than guess. Then it changes fast: between 2.6 and 3.3 million words, it goes from 12% to 88% of day 2 right. It ends at 99.9%, in walks that it has never seen.
 
-Day 1 does not improve. Nothing in the weights or in the context says what comes next.
+Day 1 does not improve, because nothing in the weights or in the context tells the network what comes next.
 
 ## What the network finds
 
@@ -47,9 +47,9 @@ Two of these heads do most of the work:
 *Figure 2. The 2 heads, with the start of the walk.*
 
 1. **The previous-word head**, in the first block, looks at the word before. After it, each word also keeps its previous word: the `bakery` of day 1 keeps `bench`.
-2. **The _induction head_**, in the last block, looks for the word that keeps the current one. At the `bench` of day 2, it finds the `bakery` of day 1, because that one keeps `bench`. The answer is `bakery`.
+2. **The _induction head_**, in the last block, looks for an earlier word that keeps the current word. At the `bench` of day 2, it finds the `bakery` of day 1, because that `bakery` keeps `bench`. The answer is `bakery`.
 
-The induction head uses the result of the previous-word head, so it has to be in a later block. I also trained a network with only 1 block, and it ended at 19% of day 2 right.
+The _induction head_ uses the result of the previous-word head, so it has to be in a later block. I also trained a network with only 1 block, and it ended at 19% of day 2 right.
 
 Nobody programmed this. It appears during the training, at the same moment as the right answers:
 
@@ -57,15 +57,15 @@ Nobody programmed this. It appears during the training, at the same moment as th
 
 *Figure 3. Above, the loss, which measures how wrong the answers are: 4.6 is a blind guess and 0 is perfect. Below, how much the induction head looks at the right word.*
 
-## Is that how it does it?
+## Is that how the network does it?
 
 Figure 3 shows 2 things that happen together. That is not enough to say that one causes the other, so I tried to break the explanation in 3 ways.
 
-**Turn off the heads.** Without the previous-word head, the network gets 9% of day 2 right. Without the induction head, 0%. Without any one of the other 4, it still gets more than 80%.
+**Turn off the heads.** Without the previous-word head, the network gets 9% of day 2 right. Without the _induction head_, it gets 0%. If I turn off any one of the other 4 heads, it still gets more than 80%.
 
 **Change the walk.** Perhaps the network only counts how many words to go back. I put 4 random words between the 2 days, and it still got 99.9% right. So it does not count.
 
-**Exchange what 2 words keep.** This is the most direct test. On day 1, `bakery` keeps `bench`, and `statue` keeps `church`. I exchanged them inside the network, without changing the walk: now `bakery` keeps `church`, and `statue` keeps `bench`. If the induction head uses what each word keeps, then at the `bench` of day 2 the network should answer `statue`.
+**Exchange what 2 words keep.** This is the most direct test. On day 1, `bakery` keeps `bench`, and `statue` keeps `church`. I exchanged them inside the network, without changing the walk: now `bakery` keeps `church`, and `statue` keeps `bench`. If the _induction head_ uses what each word keeps, then at the `bench` of day 2 the network should answer `statue`.
 
 I did this with 5,120 random walks, and I looked at the answers that should change:
 
@@ -77,13 +77,13 @@ I did this with 5,120 random walks, and I looked at the answers that should chan
 
 The original answer almost disappears, and the one that I predicted appears 39% of the time. By luck it would be about 1%. So the network does use what each word keeps.
 
-But if these 2 heads were the whole explanation, the first row would be close to 100%. In half of the cases, the network answers with some other word. So the 2 heads are necessary, but this explanation leaves something out, and I have not found what.
+But if these 2 heads were the whole explanation, the first row would be close to 100%. In about half of the cases, the network answers with some other word. So the 2 heads are necessary, but this explanation leaves something out, and I have not found what.
 
 ## What I learned
 
 The network did not memorize any walk. It learned to use its context, and that works with walks it has never seen. The training needed millions of words to change the weights. After that, reading a new walk once is enough, and no weight changes. This is called _in-context learning_.
 
-It is what happens with Zumbo. Researchers have found induction heads in large language models too, and they argue that these heads explain much of how those models use a conversation. For models of that size it is still a hypothesis.
+It is what happens with Zumbo. Researchers have found _induction heads_ in large language models too, and they argue that these heads explain much of how those models use a conversation. For models of that size it is still a hypothesis.
 
 I also learned that a clear explanation can be right and incomplete. The first 2 tests agreed with it completely. Only the third one, where I had to predict a wrong answer, showed me what was missing. And this is a tiny network with a very simple task, so I would not assume that a large model is easier to explain.
 
@@ -102,6 +102,6 @@ The full tables and the technical details are in the [README](https://github.com
 
 ## Further reading
 
-- [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022) is the paper that studies them in large models.
-- [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html) (Elhage et al., 2021) explains in detail how these 2 heads work together.
+- [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895) (Olsson et al., 2022) is the paper that studies _induction heads_ in large models.
+- [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html) (Elhage et al., 2021) explains in detail how the 2 heads of this article work together.
 - [Grokking](/blog/grokking-from-memory-to-rule/) is the companion article: another small network, and another sudden jump.
