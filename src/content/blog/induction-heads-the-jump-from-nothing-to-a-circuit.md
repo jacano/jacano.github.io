@@ -2,7 +2,7 @@
 title: 'Induction heads: how a network learns to use its context'
 date: '2026-12-20'
 tag: 'Machine Learning'
-excerpt: 'How a small network learns to use what it has just read, without changing a single weight.'
+excerpt: 'A small network learns to find the answer in what it has just read. After the training, it does that without changing a single weight.'
 ---
 
 Tell a chatbot that your dog is called Zumbo. Ten messages later, ask for the name of your dog, and it answers "Zumbo". That name was not in its training, and nothing inside it has changed since then. The answer comes from the conversation itself.
@@ -28,7 +28,7 @@ A network can take an answer from 2 sources. One is its _weights_, the values th
 
 ![The answers of the network on day 2 of the walk tree, bench, bakery, fountain, church, statue, bridge, school, at 3 moments. After 2.0 million words it gets 2 of the 7 answers right, and answers greenhouse 4 times. After 2.9 million it gets 5 right. After 29.8 million it gets all 7 right. In all the test walks, it gets 6%, 50% and 99.9% right.](/blog/induction-answers.svg)
 
-*Figure 1. The answers on day 2 of one walk. The first word is given, because nobody can know it. At the first 2 moments, this walk goes better than the average.*
+*Figure 1. The answers on day 2 of one walk. The first word is given, because nobody can know it. At the first 2 moments, this walk goes better than the average of the test walks.*
 
 I measure the training by the number of words that the network has read. For the first 2 million words, it does little more than guess. Then it changes fast: between 2.6 and 3.3 million words, it goes from 12% to 88% of day 2 right. It ends at 99.9%, in walks that it has never seen.
 
@@ -85,7 +85,7 @@ The network did not memorize any walk. It learned to use its context, and that w
 
 It is what happens with Zumbo. Researchers have found _induction heads_ in large language models too, and they argue that these heads explain much of how those models use a conversation. For models of that size it is still a hypothesis.
 
-I also learned that a clear explanation can be right and incomplete. The first 2 tests agreed with it completely. Only the third one, where I had to predict a wrong answer, showed me what was missing. And this is a tiny network with a very simple task, so I would not assume that a large model is easier to explain.
+I also learned that a clear explanation can be right and incomplete. The first 2 tests agreed with it. Only the third one, where I had to predict a wrong answer, showed me that something was missing. And this is a tiny network with a very simple task, so I would not assume that a large model is easier to explain.
 
 ## Run it
 

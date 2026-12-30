@@ -38,7 +38,7 @@ The network has 6,888 _weights_: the values that the training can change. They a
 
 At step 1,000 the network gets 96% of the studied sums right. If I had looked only at the blue line, I would have stopped the training there.
 
-It gets 0.2% of the new sums right, and a blind guess would get about 2%. So the network has memorized the studied sums, and that does not help it with the new ones.
+But it gets only 0.2% of the new sums right, and a blind guess would get about 2%. So the network has memorized the studied sums, and that does not help it with the new ones.
 
 For the next 3,000 steps the red line hardly moves. Then it climbs: 34% at step 5,000 and 85% at step 6,000. It falls back to 71% at step 8,250, and it ends at 100%.
 
@@ -60,9 +60,9 @@ Each number from 0 to 52 has 28 weights of its own, which the network uses every
 
 At step 1,000 I see no order. At step 12,000 the numbers form a circle.
 
-Start at 0 and go around: 6, 12, 18, 24. Each number is 6 more than the one before. So to add 6, you move one place, from any number. After 48 comes 1, because 48 + 6 = 54, and 54 mod 53 is 1. The last number is 47, and after it comes 0 again, because 47 + 6 = 53, and 53 mod 53 is 0. The circle closes, and no number is left out.
+Start at 0 and go around: 6, 12, 18, 24. Each number is 6 more than the one before. So to add 6, you move 1 place, from any number. To add 12, you move 2 places. After 48 comes 1, because 48 + 6 = 54, and 54 mod 53 is 1. The last number is 47, and after it comes 0 again, because 47 + 6 = 53, and 53 mod 53 is 0. The circle closes, and no number is left out.
 
-That is why a circle is useful here. The same move works for all the numbers, so it also works for the new sums.
+That is why a circle is useful here. The same moves work for all the numbers, so they also work for the new sums.
 
 The network uses 3 circles like this one, each with the numbers in a different order. To check that they matter, I removed parts of the weights of the numbers and tested the new sums again:
 
@@ -75,7 +75,7 @@ The network uses 3 circles like this one, each with the numbers in a different o
 
 I repeated the training 4 times, with other random weights at the start and other studied sums. The circles appeared every time: 3 of the networks ended with 3 circles, and the other with 4.
 
-This check has a limit. It shows that the network needs the circles, but I did not follow how it calculates with them. The paper by Nanda et al., in the further reading, does that for a similar network.
+The check in the table has a limit. It shows that the network needs the circles, but I did not follow how it calculates with them. The paper by Nanda et al., in the further reading, does that for a similar network.
 
 ## Why it does not stop at memorizing
 
@@ -95,7 +95,7 @@ I also trained the same network without _weight decay_. It memorized all the stu
 
 The studied sums did not tell me if the network had memorized them or had learned the rule. I could only see it with the new sums, and later in the circles.
 
-I also learned how much this depends on the details. When I repeated the training, the jump came earlier or later, and some networks ended a little below 100%. This is also a tiny network, and its task has one exact rule. I would not assume that a large model behaves in the same way.
+I also learned how much this depends on the details. When I repeated the training, the jump came earlier or later, and some networks ended a little below 100%. And this is a tiny network, with a task that has one exact rule, so I would not assume that a large model behaves in the same way.
 
 ## Run it
 
