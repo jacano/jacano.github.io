@@ -47,7 +47,7 @@ One step makes real time possible: converting NV21 (YUV420sp) to RGB in native c
 
 [CameraAnalyzer](https://github.com/jacano/CameraTF/blob/master/src/CameraTF/Camera/CameraAnalyzer.cs) runs the stages. From the RGB frame, it scales to the model input (300×300) and rotates to fix the camera orientation. [SkiaSharp](https://github.com/mono/SkiaSharp) does the image work at native speed.
 
-![The CameraTF pipeline: camera2 previews NV21 frames at about 30 fps, native code converts them to RGB, SkiaSharp scales the frame to 300×300 and rotates it, and the TFLite interpreter with SSD MobileNet returns four tensors, bounding boxes, class index, confidence and object count. On a Pixel XL the whole path runs at about 7 fps, and the Nokia 6.1 and LG G4 were tested but not measured.](/blog/cameratf-pipeline.svg)
+![The CameraTF pipeline: the camera preview gives NV21 frames at about 30 fps, native code converts them to RGB, SkiaSharp scales the frame to 300×300 and rotates it, and the TFLite interpreter with SSD MobileNet returns four tensors, bounding boxes, class index, confidence and object count. On a Pixel XL the whole path runs at about 7 fps, and the Nokia 6.1 and LG G4 were tested but not measured.](/blog/cameratf-pipeline.svg)
 
 Then it fills the input tensor, calls the interpreter and reads four output tensors:
 
