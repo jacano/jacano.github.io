@@ -13,11 +13,12 @@ This delayed jump is called _grokking_. I wanted to see it in a network small en
 
 The network reads `a` and `b`, both from 0 to 52, and gives one of 53 answers. Nobody tells it that they are numbers, or that the task is an addition. It only sees the right answer for some pairs.
 
-There are 53 × 53 = 2,809 sums, and I separate them into 3 groups:
+There are 53 × 53 = 2,809 sums. Two groups matter here:
 
 - **Studied sums** (562): the network trains with them, again and again.
-- **Reversed sums** (452): the studied sums in the other order. This network cannot tell `12 + 35` from `35 + 12`, so if it knows one, it knows the other.
-- **New sums** (1,795): the network studies neither these sums nor their reverse. They are the real test.
+- **New sums** (1,795): the network never studies them. They are the real test.
+
+The other 452 are studied sums with `a` and `b` exchanged. The order makes no difference to this network, so I do not count them as new. The figures call them _reversed_.
 
 The network has 6,888 _weights_: the values that the training can change. They are random at the start. In each step, the network answers some studied sums, and the training changes the weights a little to make those answers better. Everything the network learns is in its weights.
 
@@ -25,7 +26,7 @@ The network has 6,888 _weights_: the values that the training can change. They a
 
 ![Percentage of sums right against the training step. The studied sums are at 96% and the reversed sums at 95% at step 1,000, while the new sums are at 0.2%. The new sums then rise to 34% at step 5,000 and 85% at step 6,000, fall back to 71% at step 8,250, and reach 100% at step 12,000.](/blog/grokking-cliff.svg)
 
-*Figure 1. The studied sums (blue), the reversed sums (orange) and the new sums (red).*
+*Figure 1. The studied sums (blue) and the new sums (red). The reversed sums (orange) follow the studied ones.*
 
 At step 1,000 the network gets 96% of the studied sums right. If I had looked only at the blue line, I would have stopped the training there.
 
