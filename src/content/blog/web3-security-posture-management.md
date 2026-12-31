@@ -5,13 +5,13 @@ tag: 'Web3 Security'
 excerpt: 'An audit tells you that a system was safe on the day somebody checked it. The system keeps changing after that day.'
 ---
 
-A company publishes a Web3 product, a program that holds money on a public blockchain. Before the launch, experts review the code and find it safe. Months later, somebody steals the money, and the code that they reviewed has not changed.
+A company launches a Web3 product. Before the launch, an audit finds that the code is safe. Months later, somebody steals the money, and the audited code has not changed.
 
-How can both things be true? Because the review, called an audit, looks at the system on one day, and the system keeps changing after that day.
+How can both things be true? Because the audit looks at the system on one day, and the system keeps changing after that day.
 
 ## What the audit sees
 
-The rules of a Web3 product live in _smart contracts_, programs that move money on their own when their conditions are met. An audit is a careful review of that code by experts, and it is worth having.
+An audit is a careful review of the _smart contracts_, and it is worth having.
 
 But a contract does not work alone. Around it there are parts that people can change on any day:
 
@@ -40,7 +40,7 @@ The report State of Digital Asset Security for H1 2026 looks at where the money 
 
 It also says how fast it happens. On average, 12 minutes pass between the attack and the moment when the loss cannot be undone.
 
-That is very little time. Somebody has to see the alert, understand it, find the right people and act. An alert that arrives when the attack has started is usually too late. It is better to find the gap before anyone uses it.
+In that time, somebody has to see the alert, understand it, find the right people and act. An alert that arrives when the attack has started is usually too late. It is better to find the gap before anyone uses it.
 
 ## Check the live system
 

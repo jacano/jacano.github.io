@@ -25,7 +25,7 @@ Most homes in Spain have a tariff called [2.0TD](https://www.boe.es/buscar/act.p
 
 National holidays with a fixed date, such as 1 May, are off-peak all day. Easter and local holidays are not. In Ceuta and Melilla the hours are a little different.
 
-So 2 homes can use the same electricity in a month and pay different bills. The only difference can be the hours when they use it.
+So 2 homes can use the same electricity in a month and pay different bills.
 
 ## Your year is already recorded
 
@@ -53,13 +53,11 @@ The split between the 3 periods gives a first idea. It is only a starting point:
 
 Then put your numbers in a comparator, such as [luzfija.es](https://github.com/almax-es/luzfija.es), whose code is public.
 
-There is one problem with the data. Some hours in the record are **estimated**: the distributor did not have the real reading, so it filled the gap with a guess. The report marks them, and it finds the longest period with real data only. Use that period to compare. If it is much shorter than a year, remember that you do not use the same electricity in winter and in summer.
+There is one problem with the data. Some hours in the record are **estimated**: the distributor did not have the real reading, so it filled the gap with a guess. The report marks them, and it finds the longest period with real data only. Use that period to compare. If it is much shorter than a year, the comparison does not cover every season.
 
 ## The part you pay with the lights off
 
-There is another number on your bill: the **contracted power**. It is the most electricity that you can use at the same moment, and you pay for it every day, even when nobody is at home.
-
-It is not the same as the energy. The energy, in kWh, is all the electricity that you use in the month. The power, in kW, is how much you use at one moment. An oven and a heater turned on together need more power than one after the other, even if the energy is the same.
+There is another number on your bill: the **contracted power**. It is the limit, in kW, on what you can use at the same moment, and you pay for it every day, even when nobody is at home.
 
 - **Too high**, and you pay for power that you never use.
 - **Too low**, and the supply cuts off when you turn on too many things.

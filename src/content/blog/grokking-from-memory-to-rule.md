@@ -20,7 +20,7 @@ There are 53 × 53 = 2,809 sums. Two groups matter here:
 
 The other 452 are studied sums with `a` and `b` exchanged. The order makes no difference to this network, so I do not count them as new. The figures call them _reversed_.
 
-The network has 6,888 _weights_: the values that the training can change. They are random at the start. In each step, the network answers some studied sums, and the training changes the weights a little to make those answers better. Everything the network learns is in its weights.
+The network has 6,888 _weights_: the values that the training can change. They are random at the start. In each step, the network answers some studied sums, and the training changes the weights a little to make those answers better.
 
 ## What happens
 
