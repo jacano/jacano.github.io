@@ -11,15 +11,6 @@ This delayed jump is called _grokking_. I wanted to see it in a network small en
 
 ## The task
 
-Modular addition is addition that starts again from 0 when it reaches a limit. You add the 2 numbers, divide by 53 and keep the remainder:
-
-```
-(12 + 35) mod 53 = 47
-(40 + 30) mod 53 = 70 - 53 = 17
-```
-
-The hours of a clock work in the same way, with 12 instead of 53: 5 hours after 10 o'clock, it is 3 o'clock.
-
 The network reads `a` and `b`, both from 0 to 52, and gives one of 53 answers. Nobody tells it that they are numbers, or that the task is an addition. It only sees the right answer for some pairs.
 
 There are 53 × 53 = 2,809 sums, and I separate them into 3 groups:
@@ -52,7 +43,7 @@ Figure 2 shows the same change, sum by sum:
 
 To get the new sums right, the network needs a rule. I looked for it in its weights.
 
-Each number from 0 to 52 has 28 weights of its own, which the network uses every time it reads that number. If there were only 2, I could draw each number as a point on paper. With 28, I have to choose from which side to look. This is the side that best shows the order at the end of the training:
+Each number from 0 to 52 has 28 weights of its own, which the network uses every time it reads that number. To draw them, I have to project those 28 dimensions onto 2. This is the projection that best shows the order at the end of the training:
 
 ![The 53 numbers, placed by their weights. At step 1,000 they are scattered without order. At step 12,000 they form a circle, and each number is next to the one that is 6 larger: 0, 6, 12, 18, 24.](/blog/grokking-circle.svg)
 
@@ -60,7 +51,7 @@ Each number from 0 to 52 has 28 weights of its own, which the network uses every
 
 At step 1,000 I see no order. At step 12,000 the numbers form a circle.
 
-Start at 0 and go around: 6, 12, 18, 24. Each number is 6 more than the one before. So to add 6, you move 1 place, from any number. To add 12, you move 2 places. After 48 comes 1, because 48 + 6 = 54, and 54 mod 53 is 1. The last number is 47, and after it comes 0 again, because 47 + 6 = 53, and 53 mod 53 is 0. The circle closes, and no number is left out.
+Start at 0 and go around: 6, 12, 18, 24. Each number is 6 more than the one before. So to add 6, you move 1 place, from any number. To add 12, you move 2 places. After 48 comes 1, because 54 mod 53 is 1. The last number is 47, and after it comes 0 again. The circle closes, and no number is left out.
 
 That is why a circle is useful here. The same moves work for all the numbers, so they also work for the new sums.
 

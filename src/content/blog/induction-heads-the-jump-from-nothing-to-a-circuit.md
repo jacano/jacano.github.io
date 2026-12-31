@@ -36,9 +36,7 @@ Day 1 does not improve, because nothing in the weights or in the context tells t
 
 ## What the network finds
 
-How would you do it by hand? You are at the `bench`. You go back to the last time you passed the `bench`, and you check what came next.
-
-The network does something similar with _attention_: an operation that lets each word look at the earlier ones and take information from them. The parts that do it are called _heads_. This network has 6, in 3 blocks of 2, and the blocks work one after the other. The training decides which words each head looks at.
+To answer at the `bench` of day 2, the network has to find the `bench` of day 1 and check what came next. It does something similar with _attention_: an operation that lets each word look at the earlier ones and take information from them. The parts that do it are called _heads_. This network has 6, in 3 blocks of 2, and the blocks work one after the other. The training decides which words each head looks at.
 
 Two of these heads do most of the work:
 
