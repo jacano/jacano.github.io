@@ -8,20 +8,20 @@
   "stackoverflow": "https://stackoverflow.com/users/104185/juan-antonio-cano",
   "nuget": "https://www.nuget.org/profiles/jacanosalado",
   "pypi": "https://pypi.org/project/edistribucion-client/",
-  "summary": "I take software from the first idea to production, and I answer for all of it. I have {years}+ years of experience. Today I lead the engineering team at Dedge Security, where we build a Web3 Security Posture Management (W3SPM) platform. I work with AI every day.",
+  "summary": "I build products from the first idea to production, and I lead the teams behind them. I have {years}+ years of experience, and today I am Head of Engineering at Dedge Security.",
   "about": [
-    "I started with mobile apps in 2012, and I spent 6 years writing software for clients at Plain Concepts. After that I led teams at a startup, at CCC and at Trax Retail, and I was a software architect at Schneider Electric.",
-    "What I like most is to own the whole problem: understand what people need, choose the architecture, write the code, and take care of the security and the delivery.",
-    "AI is part of how I work. It lets me go from an idea to a working tool in days, but I decide the architecture, I review what it writes, and I answer for the result. I also train small models and look inside them, because I want to understand the tools that I use.",
-    "One of my own tools came from my electricity bill. edistribucion-client downloads all your hourly readings and turns them into one report. It is open source, and anybody can install it."
+    "I have worked at startups, a consultancy and larger companies, including Plain Concepts, Trax Retail, CCC and Schneider Electric. I started with mobile apps, spent years with C++ and .NET, and today I work with Go and the cloud.",
+    "What I enjoy most is to own a hard problem: understand it, design the architecture, build the solution with the team and keep it running in production.",
+    "I use AI every day to design, build and review software. It is easy to get code out of a model. The hard part is to choose the right architecture and to notice when the model is wrong. That is also why I train small models and look inside them.",
+    "Along the way I have led teams of 2 to 10 engineers, hired and mentored people, and worked directly with clients. But I still enjoy the technical side the most: debugging, reverse engineering and security competitions."
   ],
   "experience": [
     {
       "company": "Dedge Security",
       "role": "Head of Engineering",
-      "period": "2025 — Present",
+      "period": "Mar 2025 — Present",
       "location": "Remote",
-      "description": "I lead the engineering team that builds an ASPM/W3SPM platform for Web3. I own the architecture and the continuous delivery. I manage the security of the software lifecycle and engineering excellence.",
+      "description": "I lead the engineering team, between 4 and 10 engineers over time, that builds a Web3 Security Posture Management (W3SPM) platform. I own the architecture, the continuous delivery and the security of the software lifecycle.",
       "highlights": [
         "The platform provides continuous security from code to chain.",
         "It integrates into developer workflows and CI/CD.",
@@ -33,7 +33,7 @@
     {
       "company": "Schneider Electric",
       "role": "Software Architect, R&D Smart Water team",
-      "period": "2024 — 2025",
+      "period": "Jan 2024 — Mar 2025",
       "location": "Remote",
       "description": "I worked on a hydraulic simulator app. I handled the architecture, the maintenance and the cybersecurity.",
       "highlights": [
@@ -45,30 +45,31 @@
     {
       "company": "Trax Retail",
       "role": "Engineering Manager, DMX Supply and Recruitment",
-      "period": "2021 — 2023",
+      "period": "Sep 2021 — Dec 2023",
       "location": "Remote",
-      "description": "I managed the DMX Supply and Recruitment team.",
+      "description": "I managed the team that maintained and developed the Supply and Recruitment part of DMX, a complex product in production.",
       "highlights": [
         "I led a team of 4 engineers.",
-        "I worked with PostgreSQL and AWS services.",
-        "I designed new features and fixed the production issues."
+        "We delivered multiple features end to end, on PostgreSQL and AWS.",
+        "I started a new project inside the product.",
+        "I also wrote code, reviewed it and fixed production issues."
       ]
     },
     {
       "company": "Copyright Clearance Center (CCC)",
       "role": "Technical Lead, Right Find Enterprise",
-      "period": "2020 — 2021",
+      "period": "Sep 2020 — Sep 2021",
       "location": "Remote",
       "description": "I led an enterprise content management system through its full life cycle.",
       "highlights": [
         "I led a team of 6 engineers.",
-        "I hired the team and set up the process."
+        "I took part in hiring the engineers and in setting up the team."
       ]
     },
     {
       "company": "FORWARD by Iturri",
       "role": "Technical Lead, Springter",
-      "period": "2019 — 2020",
+      "period": "Jul 2019 — Sep 2020",
       "location": "Seville, Spain",
       "description": "I led the architecture and the development of Springter, a personal equipment management product, at a startup.",
       "highlights": [
@@ -79,7 +80,7 @@
     {
       "company": "Plain Concepts",
       "role": "Senior Software Engineer, R&D team",
-      "period": "2013 — 2019",
+      "period": "Oct 2013 — Aug 2019",
       "location": "Seville, Spain",
       "description": "I designed, built and delivered software for clients, alone or in small teams. The work was mobile app development in Xamarin and .NET.",
       "highlights": [
@@ -91,7 +92,7 @@
     {
       "company": "Icinetic",
       "role": "Junior Software Engineer",
-      "period": "2012 — 2013",
+      "period": "Sep 2012 — May 2013",
       "location": "Seville, Spain",
       "description": "My first professional role. I built mobile apps during a work-experience contract."
     }
