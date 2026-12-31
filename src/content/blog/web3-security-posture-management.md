@@ -36,7 +36,7 @@ An audit of the contract does not usually look at any of this.
 
 ## Where the losses come from
 
-The report State of Digital Asset Security for H1 2026 looks at where the money was lost. It attributes more than 75% of the losses to gaps in operations and configuration, and not to the contract itself. I read that as a sign that the infrastructure, and the mistakes around it, play an important part.
+My company, Dedge Security, publishes a report called [State of Digital Asset Security](https://dedgesecurity.com/report-2026). The one for H1 2026 looks at where the money was lost. It attributes more than 75% of the losses to gaps in operations and configuration, and not to the contract itself. I read that as a sign that the infrastructure, and the mistakes around it, play an important part.
 
 It also says how fast it happens. On average, 12 minutes pass between the attack and the moment when the loss cannot be undone.
 

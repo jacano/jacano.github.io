@@ -37,7 +37,7 @@ fixed (byte* dst = result)
 
 **Each side frees its own.** [ManagedXZLZMA](https://github.com/jacano/ManagedXZLZMA) decompresses a file piece by piece, so the C library has to remember where it was between one call and the next. When C# closes the file, it frees the memory that it asked for, and it calls the library so that the library frees the rest.
 
-**It depends on the object.** [Box2DCS](https://github.com/jacano/Box2DCS) connects C# to Box2D, a physics engine. You create a physics world, and you must free it. But the bodies inside belong to that world, and Box2D frees them with it. So every C# object keeps a boolean that says if C# has to free the native one.
+**It depends on the object.** [Box2DCS](https://github.com/jacano/Box2DCS), my fork of [the binding by vanoseva](https://github.com/vanoseva/Box2DCS), connects C# to Box2D, a physics engine. You create a physics world, and you must free it. But the bodies inside belong to that world, and Box2D frees them with it. So every C# object keeps a boolean that says if C# has to free the native one.
 
 ## What works for me
 
