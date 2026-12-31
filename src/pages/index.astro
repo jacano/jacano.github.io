@@ -13,7 +13,7 @@ const langColors: Record<string, string> = {
   'C#': '#9B4F96',
   'C++': '#f34b7d',
   C: '#555',
-  'Inno Setup': '#6366f1',
+  JavaScript: '#f1e05a',
   Python: '#3572A5',
 };
 /** Years of experience, derived from the timeline so the two always agree. */
@@ -25,6 +25,8 @@ const msGroups = ms.groups as MsGroup[];
 const msOther = ms.other as { label: string; url: string; note: string }[];
 const msOrgs = [...new Set(msGroups.map((group) => group.repo.split('/')[0]))];
 const allMerged = (group: MsGroup) => group.prs.every((pr) => pr.state === 'merged');
+/** The years of the pull requests, oldest first, so the text never claims a period the data does not have. */
+const msYears = msGroups.flatMap((group) => group.prs.map((pr) => pr.date.slice(0, 4))).sort();
 const msMerged = msGroups.flatMap((group) => group.prs).filter((pr) => pr.state === 'merged').length;
 ---
 
@@ -66,9 +68,6 @@ const msMerged = msGroups.flatMap((group) => group.prs).filter((pr) => pr.state 
           </a>
           <a href={cv.pypi} target="_blank" rel="noreferrer" class="social-link">
             <span class="mono">↗ PyPI</span> <strong>edistribucion-client</strong>
-          </a>
-          <a href={cv.leetcode} target="_blank" rel="noreferrer" class="social-link">
-            <span class="mono">↗ LeetCode</span> <strong>jacanosalado</strong>
           </a>
           <span class="social-link">
             <span class="mono">✉</span> {cv.email}
@@ -116,7 +115,11 @@ const msMerged = msGroups.flatMap((group) => group.prs).filter((pr) => pr.state 
       <div class="grid two">
         <div class="card interactive">
           <h3>About me</h3>
-          <p class="muted">{cv.about}</p>
+          {cv.about.map((text) => (
+            <p class="muted" style="margin-bottom:12px">
+              {text}
+            </p>
+          ))}
           <div class="chips">
             {Object.entries(cv.skills)
               .slice(0, 2)
@@ -215,30 +218,26 @@ const msMerged = msGroups.flatMap((group) => group.prs).filter((pr) => pr.state 
           <strong>Dedge Security</strong> · Head of Engineering
         </span>
         <span class="trust">
-          <strong>Microsoft</strong> · {ms.inMicrosoft} PRs, {msMerged} merged
-        </span>
-        <span class="trust">
           <strong>Trax Retail</strong> · Engineering Manager
         </span>
         <span class="trust">
           <strong>.NET</strong> · OSS, interop
         </span>
-        <span class="trust">ISO/IEC 27001 · Dedge Security (2025)</span>
       </div>
     </div>
   </section>
 
-  <!-- MICROSOFT COLLABORATION -->
+  <!-- PULL REQUESTS TO MICROSOFT REPOSITORIES -->
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <h2>Work with Microsoft</h2>
-        <span class="mono small muted">Verified via GitHub API · {ms.verified}</span>
+        <h2>Pull requests to Microsoft repositories</h2>
+        <span class="mono small muted">Checked with the GitHub API · {ms.verified}</span>
       </div>
       <div class="card">
         <p class="muted">
-          {ms.summary} The search was <code>author:jacano type:pr</code> with {ms.total} total results. {ms.inMicrosoft}{' '}
-          of them are in Microsoft orgs.{' '}
+          Between {msYears[0]} and {msYears[msYears.length - 1]} I opened {ms.inMicrosoft} pull requests in public
+          Microsoft repositories, and {msMerged} were merged. {ms.note}{' '}
           <a href={ms.searchUrl} target="_blank" rel="noreferrer" class="link">
             View on GitHub →
           </a>
@@ -291,7 +290,7 @@ const msMerged = msGroups.flatMap((group) => group.prs).filter((pr) => pr.state 
       </div>
 
       <details class="card expandable" style="margin-top:20px; background:var(--bg2)">
-        <summary class="link">Other verified PRs (total {ms.total})</summary>
+        <summary class="link">Other pull requests</summary>
         <p class="muted small">
           {msOther.map((pr, i) => (
             <span>
@@ -301,7 +300,7 @@ const msMerged = msGroups.flatMap((group) => group.prs).filter((pr) => pr.state 
               ({pr.note}){i < msOther.length - 1 ? ', ' : '. '}
             </span>
           ))}
-          Run <span class="mono">{ms.commandAll}</span> to see all {ms.total}.
+          Run <span class="mono">{ms.commandAll}</span> to see the full list.
         </p>
       </details>
     </div>
@@ -367,9 +366,6 @@ const msMerged = msGroups.flatMap((group) => group.prs).filter((pr) => pr.state 
           </a>
           <a href={cv.pypi} target="_blank" rel="noreferrer" class="btn btn-outline">
             PyPI
-          </a>
-          <a href={cv.leetcode} target="_blank" rel="noreferrer" class="btn btn-outline">
-            LeetCode
           </a>
         </div>
       </div>

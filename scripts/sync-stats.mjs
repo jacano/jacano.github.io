@@ -2,9 +2,8 @@
  * Take the numbers the CV shows from the services that own them.
  *
  * A static site copies a star count, a fork count or a download count at the
- * moment of the build. This script takes the copy again: GitHub owns the stars,
- * the forks and the search that counts pull requests, and NuGet owns the
- * downloads.
+ * moment of the build. This script takes the copy again: GitHub owns the stars
+ * and the forks, and NuGet owns the downloads.
  *
  * Run `npm run sync:stats` before a release, or `npm run sync:stats:check` to
  * report drift without writing. A field stays as written when its value cannot
@@ -44,9 +43,9 @@ async function statsOfRepository(url) {
   return { stars: repo.stargazers_count, forks: repo.forks_count };
 }
 
-/** The downloads of a NuGet package. */
-async function statsOfPackage(url) {
-  const [, id] = PACKAGE_URL.exec(url) ?? [];
+/** The downloads of a NuGet package, named by the `nuget` field or by the link of the project. */
+async function statsOfPackage(url, name) {
+  const id = name ?? PACKAGE_URL.exec(url)?.[1];
   if (!id) return null;
   const result = await read(
     `https://azuresearch-usnc.nuget.org/query?q=packageid:${encodeURIComponent(id)}&prerelease=true`,
@@ -83,9 +82,10 @@ for (const match of entries) {
   const entry = match[0];
   const name = /"name":\s*"([^"]+)"/.exec(entry)?.[1] ?? 'unnamed';
   const url = /"url":\s*"([^"]+)"/.exec(entry)?.[1] ?? '';
+  const nuget = /"nuget":\s*"([^"]+)"/.exec(entry)?.[1];
   let stats = null;
   try {
-    stats = (await statsOfRepository(url)) ?? (await statsOfPackage(url));
+    stats = { ...(await statsOfRepository(url)), ...(await statsOfPackage(url, nuget)) };
   } catch (error) {
     console.warn(`  ${name}: ${error.message}. The current values stay.`);
   }
@@ -95,7 +95,7 @@ for (const match of entries) {
     next = setField(next, 'forks', stats.forks, moves, name);
   }
   if (stats?.downloads !== undefined) {
-    next = setField(next, 'downloads', `${stats.downloads} on NuGet`, moves, name);
+    next = setField(next, 'downloads', `${stats.downloads.toLocaleString('en-US')} on NuGet`, moves, name);
   }
   rewritten.set(entry, next);
 }
@@ -105,10 +105,8 @@ for (const [entry, next] of rewritten) {
   if (entry !== next) after = after.replace(entry, next);
 }
 
-const contributions = await read('https://api.github.com/search/issues?q=author:jacano+type:pr&per_page=1');
 const inMicrosoft = (before.match(/"number":/g) ?? []).length;
 after = setField(after, 'verified', new Date().toISOString().slice(0, 10), moves, 'contributions');
-after = setField(after, 'total', contributions.total_count, moves, 'contributions');
 after = setField(after, 'inMicrosoft', inMicrosoft, moves, 'contributions');
 
 if (moves.length === 0) {

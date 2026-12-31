@@ -25,7 +25,6 @@ const contacts = [
   { label: 'Stack Overflow', url: cv.stackoverflow },
   { label: 'NuGet', url: cv.nuget },
   { label: 'PyPI · edistribucion-client', url: cv.pypi },
-  { label: 'LeetCode', url: cv.leetcode },
 ];
 ---
 
@@ -77,7 +76,9 @@ const contacts = [
         <section class="block block-summary">
           <h2>Summary</h2>
           <p class="muted">{withYears(cv.summary, years)}</p>
-          <p class="muted about">{cv.about}</p>
+          {cv.about.map((text) => (
+            <p class="muted about">{text}</p>
+          ))}
         </section>
 
         <section class="block block-exp">
@@ -163,12 +164,6 @@ const contacts = [
               <li>
                 {l.lang} — {l.level}
               </li>
-            ))}
-          </ul>
-          <h4>{cv.certifications.length === 1 ? 'Certification' : 'Certifications'}</h4>
-          <ul class="plain small muted">
-            {cv.certifications.map((c) => (
-              <li>{c}</li>
             ))}
           </ul>
         </div>
@@ -584,7 +579,7 @@ const contacts = [
         margin-top: 1pt;
       }
 
-      /* skills, education, languages, certifications */
+      /* skills, education, languages */
       .side-card > picture,
       .side-name,
       .side-role {

@@ -8,9 +8,13 @@
   "stackoverflow": "https://stackoverflow.com/users/104185/juan-antonio-cano",
   "nuget": "https://www.nuget.org/profiles/jacanosalado",
   "pypi": "https://pypi.org/project/edistribucion-client/",
-  "leetcode": "https://leetcode.com/u/jacanosalado/",
-  "summary": "I am a Software Engineer with {years}+ years of experience in product development, design and architecture. I design and deliver robust, scalable and secure solutions. I lead the engineering team at Dedge Security. We build a Web3 Security Posture Management (W3SPM) platform. I design and review software with AI every day.",
-  "about": "I am a highly motivated and self-confident engineer. My experience spans .NET and C++ desktop systems and cloud-native Web3 platforms. I worked in blockchain security, intellectual property, smart water and retail. My approach combines solid architecture, technical leadership and DevSecOps culture. I use AI to move from an idea to a working tool in days, and some of those tools are public and open source.",
+  "summary": "I take software from the first idea to production, and I answer for all of it. I have {years}+ years of experience. Today I lead the engineering team at Dedge Security, where we build a Web3 Security Posture Management (W3SPM) platform. I work with AI every day.",
+  "about": [
+    "I started with mobile apps in 2012, and I spent 6 years writing software for clients at Plain Concepts. After that I led teams at a startup, at CCC and at Trax Retail, and I was a software architect at Schneider Electric.",
+    "What I like most is to own the whole problem: understand what people need, choose the architecture, write the code, and take care of the security and the delivery.",
+    "AI is part of how I work. It lets me go from an idea to a working tool in days, but I decide the architecture, I review what it writes, and I answer for the result. I also train small models and look inside them, because I want to understand the tools that I use.",
+    "One of my own tools came from my electricity bill. edistribucion-client downloads all your hourly readings and turns them into one report. It is open source, and anybody can install it."
+  ],
   "experience": [
     {
       "company": "Dedge Security",
@@ -107,14 +111,20 @@
     "Security": ["Web3 Security", "ASPM / W3SPM", "DevSecOps", "Secure SDLC", "Blockchain / DLT"],
     "Other": ["Technical leadership", "Mentoring", "Product Development", "AI-assisted development", "Agile"]
   },
-  "certifications": [
-    "ISO/IEC 27001 — Dedge Security (2025)"
-  ],
   "languages": [
     { "lang": "Spanish", "level": "Native" },
     { "lang": "English", "level": "Professional" }
   ],
   "projects": [
+    {
+      "name": "agent-skills",
+      "description": "Procedures that an AI agent follows, each with the code that it needs. One reads the web with your own Chrome, and another publishes a site.",
+      "url": "https://github.com/jacano/agent-skills",
+      "lang": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "updated": "2026"
+    },
     {
       "name": "edistribucion-client",
       "description": "It is an unofficial Python client for the e-distribucion portal. It reads your real hourly electricity use, so you can compare tariffs and cut your bill.",
@@ -125,41 +135,53 @@
       "updated": "2026"
     },
     {
+      "name": "induction-heads",
+      "description": "It trains a small transformer from zero and shows how it learns to use its context. It is the code of an article on this site.",
+      "url": "https://github.com/jacano/induction-heads",
+      "lang": "C#",
+      "stars": 0,
+      "forks": 0,
+      "updated": "2026"
+    },
+    {
+      "name": "grokking-modular-addition",
+      "description": "It trains a tiny transformer that first memorizes and later finds the rule. It is the code of an article on this site.",
+      "url": "https://github.com/jacano/grokking-modular-addition",
+      "lang": "C#",
+      "stars": 0,
+      "forks": 0,
+      "updated": "2026"
+    },
+    {
+      "name": "ManagedCrunch",
+      "description": "It is a managed C# wrapper for crnlib. It decompresses textures.",
+      "url": "https://github.com/jacano/ManagedCrunch",
+      "lang": "C++",
+      "stars": 4,
+      "forks": 2,
+      "updated": "2018",
+      "nuget": "ManagedCrunch",
+      "downloads": "14,786 on NuGet"
+    },
+    {
       "name": "CameraTF",
       "description": "It is a Xamarin.Android sample for real-time object detection with TensorFlow Lite. It uses SSD MobileNet and native YUV to RGB.",
       "url": "https://github.com/jacano/CameraTF",
       "lang": "C#",
       "stars": 11,
-      "forks": 8,
+      "forks": 7,
       "updated": "2022"
     },
     {
-      "name": "WasmSample",
-      "description": "It is a sample WASM project with Mono.WebAssembly.Sdk. It shows .NET on WebAssembly in the browser.",
-      "url": "https://github.com/jacano/WasmSample",
-      "lang": "C#",
-      "stars": 0,
+      "name": "ManagedXZLZMA",
+      "description": "It is a managed wrapper for the XZ LZMA stream decoder.",
+      "url": "https://github.com/jacano/ManagedXZLZMA",
+      "lang": "C",
+      "stars": 1,
       "forks": 0,
-      "updated": "2019"
-    },
-    {
-      "name": "ManagedCrunch",
-      "description": "It is a managed C# wrapper for crnlib. It compresses textures.",
-      "url": "https://github.com/jacano/ManagedCrunch",
-      "lang": "C++",
-      "stars": 4,
-      "forks": 2,
-      "updated": "2018"
-    },
-    {
-      "name": "innosetup-tool",
-      "description": "It is a .NET global tool wrapper for Inno Setup 6.2.2. It targets .NET 6.0 and has no dependencies.",
-      "url": "https://www.nuget.org/packages/innosetup-tool",
-      "lang": "Inno Setup",
-      "stars": 0,
-      "forks": 0,
-      "updated": "2023",
-      "downloads": "579 on NuGet"
+      "updated": "2018",
+      "nuget": "ManagedXZLZMA",
+      "downloads": "8,704 on NuGet"
     },
     {
       "name": "PdbRewriter",
@@ -169,22 +191,12 @@
       "stars": 0,
       "forks": 0,
       "updated": "2017"
-    },
-    {
-      "name": "ManagedXZLZMA",
-      "description": "It is a managed wrapper for the XZ LZMA stream decoder.",
-      "url": "https://github.com/jacano/ManagedXZLZMA",
-      "lang": "C",
-      "stars": 1,
-      "forks": 0,
-      "updated": "2018"
     }
   ],
   "microsoftContributions": {
-    "verified": "2026-09-29",
-    "total": 17,
+    "verified": "2026-12-31",
     "inMicrosoft": 13,
-    "summary": "I opened 13 pull requests in Microsoft repositories. All data is verified via the GitHub API.",
+    "note": "The ones in TailwindTraders-Mobile were part of my work at Plain Concepts.",
     "searchUrl": "https://github.com/search?q=author%3Ajacano+type%3Apr&type=pullrequests",
     "command": "gh api search/issues?q=author:jacano+type:pr",
     "commandAll": "gh api search/issues?q=author:jacano+type:pr&per_page=100",
